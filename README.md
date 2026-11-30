@@ -2,7 +2,6 @@
 
 **Platform eksplorasi kuliner Nusantara lintas kota & kabupaten se-Pulau Jawa** — Membantu penikmat kuliner menemukan tempat makan autentik melalui peta interaktif, ulasan pengguna, program Membership, serta panel manajemen lengkap bagi Mitra Warung (Merchant) dan Kurator Admin.
 
-> Project ini dikembangkan untuk mata kuliah **Pemrograman Web Lanjut (PWL)** — Universitas Dian Nuswantoro.
 
 ---
 
@@ -270,8 +269,4 @@ Setelah menjalankan `php artisan migrate --seed`, akun berikut tersedia (semua p
   <img src="docs/screenshots/admin-dashboard.jpg" width="800" alt="Dashboard Admin JAVAFood">
 </p>
 
----
 
-## Lisensi
-
-Project ini dibuat untuk keperluan akademik mata kuliah Pemrograman Web Lanjut (PWL) — Universitas Dian Nuswantoro.

@@ -1,0 +1,24 @@
+.git
+.github
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/logs/*.log
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+database/*.sqlite*
+.env
+.env.*
+!.env.example
+rancangan
+Professional website design
+docs/superpowers
+.agents
+.gemini
+.claude
+.codex
+.vscode
+.idea
