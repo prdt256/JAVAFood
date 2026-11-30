@@ -11,7 +11,18 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'avatar'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'role',
+    'avatar',
+    'subscription_tier',
+    'subscription_plan',
+    'subscription_expires_at',
+    'subscription_streak_months',
+    'buah_tangan_claims',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -23,7 +34,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): ?string
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            return '/storage/' . ltrim($this->avatar, '/');
         }
         return null;
     }
@@ -38,7 +49,15 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'subscription_expires_at' => 'datetime',
+            'subscription_streak_months' => 'integer',
+            'buah_tangan_claims' => 'array',
         ];
+    }
+
+    public function supportMessages()
+    {
+        return $this->hasMany(SupportMessage::class);
     }
 
     public function reviews()

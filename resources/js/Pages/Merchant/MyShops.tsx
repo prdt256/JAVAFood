@@ -7,6 +7,9 @@ interface ShopEntry {
     name: string;
     description: string;
     price: number;
+    status?: string;
+    image_url?: string | null;
+    menu_items?: any[] | null;
     is_promoted: boolean;
     average_rating: number;
     review_count: number;
@@ -60,23 +63,54 @@ export default function MyShops() {
                                 key={shop.id}
                                 className="bg-surface rounded-2xl border border-ink-300 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group"
                             >
-                                {/* Shop Image placeholder */}
+                                {/* Shop Image */}
                                 <div className="h-40 bg-chip relative overflow-hidden">
-                                    <div className="absolute inset-0 flex items-center justify-center">
-                                        <span className="material-symbols-outlined text-6xl text-primary/25">storefront</span>
-                                    </div>
+                                    {shop.image_url ? (
+                                        <img 
+                                            src={shop.image_url} 
+                                            alt={shop.name} 
+                                            className="w-full h-full object-cover" 
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.src = '/images/food/nasi.jpg';
+                                            }}
+                                        />
+                                    ) : (
+                                        <img 
+                                            src="/images/food/nasi.jpg" 
+                                            alt={shop.name} 
+                                            className="w-full h-full object-cover" 
+                                        />
+                                    )}
                                     {/* Status Badges */}
-                                    <div className="absolute top-3 left-3 flex gap-2">
-                                        {shop.is_promoted && (
+                                    <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+                                        {shop.is_promoted && shop.status === 'approved' && (
                                             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-secondary text-white shadow-sm">
                                                 <span className="material-symbols-outlined text-[12px]">star</span>
                                                 Dipromosikan
                                             </span>
                                         )}
-                                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-surface text-secondary-700">
-                                            <span className="material-symbols-outlined text-[12px]">check_circle</span>
-                                            Aktif
-                                        </span>
+                                        {shop.status === 'pending' ? (
+                                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 shadow-sm">
+                                                <span className="material-symbols-outlined text-[12px]">hourglass_top</span>
+                                                Menunggu Verifikasi Admin
+                                            </span>
+                                        ) : shop.status === 'rejected' ? (
+                                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white shadow-sm">
+                                                <span className="material-symbols-outlined text-[12px]">cancel</span>
+                                                Ditolak Admin
+                                            </span>
+                                        ) : shop.status === 'closed' ? (
+                                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-ink-800 text-white shadow-sm">
+                                                <span className="material-symbols-outlined text-[12px]">block</span>
+                                                Tutup
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-surface text-secondary-700 shadow-sm">
+                                                <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                                                Tayang Publik
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
 
@@ -108,27 +142,41 @@ export default function MyShops() {
 
                                     {/* Actions */}
                                     <div className="flex items-center gap-2 pt-4 border-t border-ink-300">
-                                        <Link
-                                            href={`/culinary/${shop.id}`}
-                                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-ink-600 bg-ink-100 hover:bg-ink-200 transition-colors"
-                                        >
-                                            <span className="material-symbols-outlined text-[16px]">visibility</span>
-                                            Lihat
-                                        </Link>
-                                        <Link
-                                            href={`/merchant/shop/${shop.id}/edit`}
-                                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-secondary-700 bg-secondary/10 hover:bg-secondary/20 transition-colors"
-                                        >
-                                            <span className="material-symbols-outlined text-[16px]">edit</span>
-                                            Edit
-                                        </Link>
-                                        <Link
-                                            href="/merchant/promotion"
-                                            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
-                                        >
-                                            <span className="material-symbols-outlined text-[16px]">campaign</span>
-                                            Promosi
-                                        </Link>
+                                        {shop.status === 'rejected' ? (
+                                            <Link
+                                                href={`/merchant/shop/${shop.id}/edit`}
+                                                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-colors"
+                                            >
+                                                <span className="material-symbols-outlined text-[16px]">edit</span>
+                                                Perbaiki &amp; Ajukan Ulang
+                                            </Link>
+                                        ) : (
+                                            <>
+                                                <Link
+                                                    href={`/spot/${shop.id}`}
+                                                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-ink-600 bg-ink-100 hover:bg-ink-200 transition-colors"
+                                                >
+                                                    <span className="material-symbols-outlined text-[16px]">visibility</span>
+                                                    Lihat
+                                                </Link>
+                                                <Link
+                                                    href={`/merchant/shop/${shop.id}/edit`}
+                                                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-secondary-700 bg-secondary/10 hover:bg-secondary/20 transition-colors"
+                                                >
+                                                    <span className="material-symbols-outlined text-[16px]">edit</span>
+                                                    Menu &amp; SEO
+                                                </Link>
+                                                {shop.status === 'approved' && (
+                                                    <Link
+                                                        href="/merchant/promotion"
+                                                        className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
+                                                    >
+                                                        <span className="material-symbols-outlined text-[16px]">campaign</span>
+                                                        Promosi
+                                                    </Link>
+                                                )}
+                                            </>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -140,4 +188,8 @@ export default function MyShops() {
     );
 }
 
-MyShops.layout = (page: React.ReactNode) => <MerchantLayout activeNav="shops">{page}</MerchantLayout>;
+MyShops.layout = (page: React.ReactNode) => (
+    <MerchantLayout activeNav="shops" pollOnly={['auth', 'shops']}>
+        {page}
+    </MerchantLayout>
+);

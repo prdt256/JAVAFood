@@ -1,12 +1,40 @@
+import 'leaflet/dist/leaflet.css';
 import React, { FormEvent, useState, useEffect, useCallback, useRef } from 'react';
 import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { WhatsAppIcon, TelegramIcon, ThreadsIcon, InstagramIcon } from '@/Components/BrandIcons';
+import { getCategoryFallbackImage } from '@/Components/SpotCard';
+
+interface MenuItem {
+    name: string;
+    price: number;
+    original_price?: number;
+    badge?: string;
+    desc?: string;
+    image?: string;
+}
+
+interface SocialLinks {
+    whatsapp?: string;
+    telegram?: string;
+    instagram?: string;
+    threads?: string;
+    x_twitter?: string;
+}
 
 interface Review {
     id: number;
-    user: { id: number; name: string };
+    user: {
+        id: number;
+        name: string;
+        role?: string;
+        subscription_tier?: string;
+        subscription_plan?: string | null;
+    };
     rating: number;
     comment: string;
+    owner_reply?: string | null;
+    owner_replied_at?: string | null;
     is_verified: boolean;
     is_editable: boolean;
     created_at: string;
@@ -34,10 +62,13 @@ interface SpotData {
     tags?: { id: number; name: string; slug: string }[];
     reviews: Review[];
     media?: { id: number; original_url: string }[];
+    gallery_urls?: string[];
+    menu_items?: MenuItem[];
+    social_links?: SocialLinks;
 }
 
 export default function CulinarySpotDetail() {
-    const { spot, auth } = usePage<{ spot: SpotData; auth: { user?: { id: number; name: string; role: string }, favorite_spots?: number[] } }>().props;
+    const { spot, auth } = usePage<{ spot: SpotData; auth: { user?: { id: number; name: string; role: string; subscription_tier?: string }, favorite_spots?: number[] } }>().props;
     const [showReviewForm, setShowReviewForm] = useState(false);
     
     // Edit Review State
@@ -52,6 +83,25 @@ export default function CulinarySpotDetail() {
     // Closure Report State
     const [isReportingClose, setIsReportingClose] = useState(false);
     const [reportReason, setReportReason] = useState('');
+
+    // Official Owner Reply State (Merchant / Admin)
+    const [replyingReviewId, setReplyingReviewId] = useState<number | null>(null);
+    const [ownerReplyText, setOwnerReplyText] = useState('');
+
+    const submitOwnerReply = (reviewId: number) => {
+        if (!ownerReplyText.trim()) return;
+        router.post(
+            `/reviews/${reviewId}/reply`,
+            { owner_reply: ownerReplyText },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setReplyingReviewId(null);
+                    setOwnerReplyText('');
+                },
+            }
+        );
+    };
 
     const isFavorite = auth.favorite_spots?.includes(spot.id) || false;
 
@@ -168,17 +218,48 @@ export default function CulinarySpotDetail() {
         setCurrentLightboxIndex((prev) => (prev - 1 + lightboxImages.length) % lightboxImages.length);
     }, [lightboxImages.length]);
 
-    // Keyboard support for Lightbox
+    const handleGoBack = useCallback(() => {
+        if (typeof window !== 'undefined' && window.history.length > 1) {
+            window.history.back();
+        } else {
+            router.visit('/');
+        }
+    }, []);
+
+    // Keyboard support: Escape key to go back, plus Lightbox navigation
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (lightboxImages.length === 0) return;
-            if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowRight') nextImage();
-            if (e.key === 'ArrowLeft') prevImage();
+            // Lightbox keys take priority
+            if (lightboxImages.length > 0) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') nextImage();
+                if (e.key === 'ArrowLeft') prevImage();
+                return;
+            }
+
+            // Don't trigger back when typing in form fields
+            const target = e.target as HTMLElement;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+                return;
+            }
+
+            if (isReportingClose) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setIsReportingClose(false);
+                }
+                return;
+            }
+
+            // Escape key automatically navigates back
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                handleGoBack();
+            }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [lightboxImages, closeLightbox, nextImage, prevImage]);
+    }, [lightboxImages, isReportingClose, closeLightbox, nextImage, prevImage, handleGoBack]);
 
     // Safety net: always restore scroll when component unmounts
     useEffect(() => {
@@ -197,15 +278,70 @@ export default function CulinarySpotDetail() {
     const isKnownSpot = spot.name.match(/(Lekker Paimo|Lumpia Gang Lombok|Mie Kopyok Pak Dhuwur|Nasi Gandul Pak Memet|Soto Bangkong|Toko Oen Semarang)/i);
     const folderName = spot.name.toUpperCase().replace(/\s+/g, '_');
 
-    const heroImages: string[] = spot.media && spot.media.length > 0
+    const defaultFallback = getCategoryFallbackImage(spot.category?.name, spot.name);
+
+    const rawHero: string[] = spot.media && spot.media.length > 0
         ? spot.media.map(m => m.original_url)
-        : isKnownSpot
-            ? [
-                `/images/merchants/${folderName}/unnamed.webp`,
-                `/images/merchants/${folderName}/unnamed (1).webp`,
-                `/images/merchants/${folderName}/unnamed (2).webp`,
-            ]
-            : [];
+        : spot.gallery_urls && spot.gallery_urls.length > 0
+            ? spot.gallery_urls
+            : isKnownSpot
+                ? [
+                    `/images/merchants/${folderName}/unnamed.webp`,
+                    `/images/merchants/${folderName}/unnamed (1).webp`,
+                    `/images/merchants/${folderName}/unnamed (2).webp`,
+                ]
+                : [defaultFallback];
+
+    const heroImages: string[] = rawHero.length > 0 ? rawHero : [defaultFallback];
+
+    const [desktopSlideIndex, setDesktopSlideIndex] = useState(0);
+    const [galleryMode, setGalleryMode] = useState<'slider' | 'grid'>('slider');
+    const menuSliderRef = useRef<HTMLDivElement>(null);
+
+    const basePrice = Number(spot.price) || 20000;
+    const menuList: MenuItem[] = spot.menu_items && spot.menu_items.length > 0
+        ? spot.menu_items
+        : [
+            {
+                name: `Paket Spesial ${spot.name}`,
+                price: basePrice,
+                original_price: Math.round(basePrice * 1.15),
+                badge: 'Best Seller',
+                desc: 'Sajian utama racikan khas Jawa dengan bumbu autentik warisan turun-temurun.',
+                image: heroImages[0] || '',
+            },
+            {
+                name: 'Paket Komplit + Lauk Pendamping Jawa',
+                price: basePrice + 8000,
+                original_price: Math.round((basePrice + 8000) * 1.15),
+                badge: 'Porsi Puas',
+                desc: 'Dilengkapi sate bacem, tempe mendoan/garit hangat, dan minuman tradisional.',
+                image: heroImages[1] || heroImages[0] || '',
+            },
+            {
+                name: 'Paket Besek Oleh-Oleh / Buah Tangan',
+                price: basePrice * 4,
+                original_price: Math.round(basePrice * 4.5),
+                badge: 'Buah Tangan',
+                desc: 'Dikemas rapi dalam besek bambu tradisional siap dibawa pulang untuk keluarga.',
+                image: heroImages[2] || heroImages[0] || '',
+            },
+        ];
+
+    const waNumber = spot.social_links?.whatsapp || '6281575885658';
+    const teleHandle = spot.social_links?.telegram || '+6281575885658';
+    const igHandle = spot.social_links?.instagram || 'java_food_technopreunership';
+    const threadsHandle = spot.social_links?.threads || 'javafood_technopreunership';
+
+    const scrollMenuSlider = (dir: 'left' | 'right') => {
+        if (!menuSliderRef.current) return;
+        const amount = dir === 'left' ? -320 : 320;
+        menuSliderRef.current.scrollBy({ left: amount, behavior: 'smooth' });
+    };
+
+    const openCsCoordination = () => {
+        router.visit('/profile#cs');
+    };
 
     const timeAgo = (dateStr: string) => {
         const diff = Date.now() - new Date(dateStr).getTime();
@@ -220,8 +356,42 @@ export default function CulinarySpotDetail() {
     return (
         <>
             <Head title={spot.name} />
-            <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden bg-background-light text-ink-900">
-                {/* Mobile-native hero — swipeable gallery, floating back/share/favorite, overlapping meta sheet */}
+            <div className="relative flex h-auto min-h-screen w-full flex-col bg-background-light text-ink-900">
+                {/* Mobile Sticky Top Navigation — nempel di atas saat scroll */}
+                <div className="md:hidden sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-ink-200/80 px-4 py-2.5 flex items-center justify-between shadow-xs">
+                    <button
+                        type="button"
+                        onClick={handleGoBack}
+                        className="h-10 px-3 rounded-xl bg-surface border border-ink-300 hover:border-primary text-ink-800 flex items-center gap-1.5 text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+                        aria-label="Kembali"
+                    >
+                        <span className="material-symbols-outlined text-lg text-primary">arrow_back</span>
+                        <span>Kembali</span>
+                    </button>
+                    <span className="font-display font-bold text-xs text-ink-800 truncate max-w-[160px]">
+                        {spot.name}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => navigator.share ? navigator.share({ title: spot.name, url: window.location.href }) : navigator.clipboard.writeText(window.location.href)}
+                            className="h-9 w-9 rounded-xl bg-surface border border-ink-300 flex items-center justify-center text-ink-800 shadow-xs active:scale-95 transition-all cursor-pointer"
+                            aria-label="Bagikan"
+                        >
+                            <span className="material-symbols-outlined text-[18px]">ios_share</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleFavorite}
+                            className="h-9 w-9 rounded-xl bg-surface border border-ink-300 flex items-center justify-center shadow-xs active:scale-95 transition-all cursor-pointer"
+                            aria-label="Favorit"
+                        >
+                            <span className={`material-symbols-outlined text-[18px] ${isFavorite ? 'text-primary fill-icon' : 'text-ink-800'}`}>favorite</span>
+                        </button>
+                    </div>
+                </div>
+
+                {/* Mobile-native hero — swipeable gallery, overlapping meta sheet */}
                 <div className="md:hidden relative">
                     <div
                         className="relative h-[280px] overflow-x-auto no-scrollbar flex snap-x snap-mandatory"
@@ -243,28 +413,6 @@ export default function CulinarySpotDetail() {
                             {mobilePhotoIndex + 1} / {heroImages.length}
                         </div>
                     )}
-
-                    <div className="absolute top-3 left-0 right-0 z-20 flex items-center justify-between px-4">
-                        <Link href="/" className="h-10 w-10 rounded-xl bg-surface/90 backdrop-blur-sm flex items-center justify-center text-ink-900 shadow-sm">
-                            <span className="material-symbols-outlined">arrow_back</span>
-                        </Link>
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => navigator.share ? navigator.share({ title: spot.name, url: window.location.href }) : navigator.clipboard.writeText(window.location.href)}
-                                className="h-10 w-10 rounded-xl bg-surface/90 backdrop-blur-sm flex items-center justify-center text-ink-900 shadow-sm"
-                                aria-label="Bagikan"
-                            >
-                                <span className="material-symbols-outlined">ios_share</span>
-                            </button>
-                            <button
-                                onClick={toggleFavorite}
-                                className="h-10 w-10 rounded-xl bg-surface/90 backdrop-blur-sm flex items-center justify-center shadow-sm"
-                                aria-label="Favorit"
-                            >
-                                <span className={`material-symbols-outlined ${isFavorite ? 'text-primary fill-icon' : 'text-ink-900'}`}>favorite</span>
-                            </button>
-                        </div>
-                    </div>
 
                     {/* Meta sheet — overlaps the hero */}
                     <div className="relative -mt-6 bg-background-light rounded-t-[26px] px-[18px] pt-5 pb-1">
@@ -307,22 +455,35 @@ export default function CulinarySpotDetail() {
                     </div>
                 </div>
 
-                {/* Top Navigation — desktop only */}
-                <header className="hidden md:block sticky top-0 z-50 bg-surface/85 backdrop-blur-md border-b border-primary/10 px-4 md:px-20 py-3">
+                {/* Top Navigation — desktop only (Selalu nempel kokoh di atas saat scroll) */}
+                <header className="hidden md:block sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-primary/10 px-4 md:px-12 py-3 shadow-xs">
                     <div className="max-w-[1200px] mx-auto flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <Link href="/" className="flex items-center gap-3">
-                                <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center text-white">
-                                    <span className="material-symbols-outlined">restaurant</span>
-                                </div>
-                                <h2 className="font-display text-lg font-bold leading-tight tracking-tight">
+                            <button
+                                type="button"
+                                onClick={handleGoBack}
+                                className="h-10 px-4 rounded-xl border border-ink-300 hover:border-primary bg-surface flex items-center gap-2 text-ink-800 hover:text-primary font-bold text-xs transition-all shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
+                                aria-label="Kembali"
+                                title="Kembali"
+                            >
+                                <span className="material-symbols-outlined text-lg">arrow_back</span>
+                                <span>Kembali</span>
+                            </button>
+
+                            <Link href="/" className="flex items-center gap-2.5 pl-2">
+                                <img
+                                    src="/images/javafood-logo.png?v=3"
+                                    alt="JAVAFood Logo"
+                                    className="h-10 w-10 rounded-xl object-contain bg-white border border-primary/20 p-0.5 shadow-sm"
+                                />
+                                <h2 className="font-display text-lg font-bold leading-tight tracking-tight text-ink-900">
                                     {spot.name}
                                 </h2>
                             </Link>
                         </div>
                         <div className="flex gap-3 items-center">
                             {auth.user ? (
-                                <span className="text-sm text-ink-500">Hi, {auth.user.name}</span>
+                                <span className="text-sm text-ink-500 font-medium">Hi, {auth.user.name}</span>
                             ) : (
                                 <Link href="/login" className="text-sm font-bold text-primary hover:underline">Login</Link>
                             )}
@@ -331,38 +492,156 @@ export default function CulinarySpotDetail() {
                 </header>
 
                 <main className="max-w-[1200px] mx-auto w-full px-4 py-6 pb-28 md:pb-6">
-                    {/* Hero Gallery — desktop only */}
+                    {/* Hero Gallery — Interactive Photo Slider + Grid Toggle (Desktop) */}
                     <div className="hidden md:block mb-8">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-[300px] md:h-[450px]">
-                            <div
-                                className="md:col-span-2 relative overflow-hidden rounded-2xl bg-ink-300 bg-cover bg-center cursor-pointer flex items-center justify-center"
-                                style={heroImages[0] ? { backgroundImage: `url("${heroImages[0]}")` } : undefined}
-                                onClick={() => heroImages.length > 0 && openLightbox(heroImages, 0)}
-                            >
-                                {!heroImages[0] && (
-                                    <span className="material-symbols-outlined text-ink-400 text-6xl">restaurant</span>
-                                )}
-                                {spot.is_promoted && (
-                                    <div className="absolute top-4 left-4 bg-secondary text-[#241a06] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                                        Pilihan
-                                    </div>
-                                )}
+                        <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2 text-xs font-bold text-ink-600">
+                                <span className="material-symbols-outlined text-primary text-base">photo_library</span>
+                                <span>Slide Foto Makanan & Suasana ({heroImages.length} Foto)</span>
                             </div>
-                            <div className="hidden md:grid grid-rows-2 gap-4">
-                                <div className="relative overflow-hidden rounded-2xl bg-ink-300 bg-cover bg-center cursor-pointer flex items-center justify-center"
-                                    style={heroImages[1] ? { backgroundImage: `url("${heroImages[1]}")` } : undefined}
-                                    onClick={() => heroImages[1] && openLightbox(heroImages, 1)}
+                            <div className="flex items-center gap-1.5 bg-surface border border-ink-300 p-1 rounded-xl">
+                                <button
+                                    type="button"
+                                    onClick={() => setGalleryMode('slider')}
+                                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                                        galleryMode === 'slider' ? 'bg-primary text-white shadow-sm' : 'text-ink-600 hover:bg-ink-100'
+                                    }`}
                                 >
-                                    {!heroImages[1] && <span className="material-symbols-outlined text-ink-400 text-3xl">restaurant</span>}
-                                </div>
-                                <div className="relative overflow-hidden rounded-2xl bg-ink-300 bg-cover bg-center cursor-pointer flex items-center justify-center"
-                                    style={heroImages[2] ? { backgroundImage: `url("${heroImages[2]}")` } : undefined}
-                                    onClick={() => heroImages[2] && openLightbox(heroImages, 2)}
+                                    <span className="material-symbols-outlined text-[15px]">view_carousel</span>
+                                    Slide Foto
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setGalleryMode('grid')}
+                                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                                        galleryMode === 'grid' ? 'bg-primary text-white shadow-sm' : 'text-ink-600 hover:bg-ink-100'
+                                    }`}
                                 >
-                                    {!heroImages[2] && <span className="material-symbols-outlined text-ink-400 text-3xl">restaurant</span>}
-                                </div>
+                                    <span className="material-symbols-outlined text-[15px]">grid_view</span>
+                                    Grid
+                                </button>
                             </div>
                         </div>
+
+                        {galleryMode === 'slider' ? (
+                            <div className="relative rounded-3xl overflow-hidden bg-ink-900 h-[430px] shadow-lg group">
+                                {heroImages[desktopSlideIndex] ? (
+                                    <img
+                                        src={heroImages[desktopSlideIndex] || defaultFallback}
+                                        alt={`${spot.name} slide ${desktopSlideIndex + 1}`}
+                                        className="w-full h-full object-cover cursor-pointer transition-all duration-500"
+                                        onClick={() => openLightbox(heroImages, desktopSlideIndex)}
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = defaultFallback;
+                                        }}
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center bg-ink-300">
+                                        <span className="material-symbols-outlined text-ink-500 text-6xl">restaurant</span>
+                                    </div>
+                                )}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20" />
+
+                                {spot.is_promoted && (
+                                    <div className="absolute top-4 left-4 bg-secondary text-[#241a06] px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider shadow-md">
+                                        ★ Pilihan Kuliner Jawa
+                                    </div>
+                                )}
+
+                                <div className="absolute top-4 right-4 bg-black/55 backdrop-blur-md text-white text-xs font-bold px-3.5 py-1.5 rounded-full">
+                                    Foto {desktopSlideIndex + 1} / {Math.max(1, heroImages.length)}
+                                </div>
+
+                                {heroImages.length > 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDesktopSlideIndex((prev) => (prev - 1 + heroImages.length) % heroImages.length)}
+                                            className="absolute left-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-surface/90 hover:bg-white text-ink-900 flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+                                            aria-label="Slide sebelumnya"
+                                        >
+                                            <span className="material-symbols-outlined">chevron_left</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDesktopSlideIndex((prev) => (prev + 1) % heroImages.length)}
+                                            className="absolute right-4 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-surface/90 hover:bg-white text-ink-900 flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+                                            aria-label="Slide berikutnya"
+                                        >
+                                            <span className="material-symbols-outlined">chevron_right</span>
+                                        </button>
+                                    </>
+                                )}
+
+                                {/* Bottom Thumbnail Strip inside Slider */}
+                                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
+                                    <div className="text-white">
+                                        <p className="text-xs uppercase tracking-wider text-amber-300 font-bold">
+                                            {spot.category?.name || 'Kuliner Khas Jawa'}
+                                        </p>
+                                        <h3 className="font-display text-xl font-bold drop-shadow">{spot.name}</h3>
+                                    </div>
+                                    {heroImages.length > 1 && (
+                                        <div className="flex gap-2">
+                                            {heroImages.map((imgUrl, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    onClick={() => setDesktopSlideIndex(idx)}
+                                                    className={`h-14 w-20 rounded-xl overflow-hidden border-2 transition-all ${
+                                                        idx === desktopSlideIndex
+                                                            ? 'border-amber-400 scale-105 shadow-lg'
+                                                            : 'border-white/40 opacity-70 hover:opacity-100'
+                                                    }`}
+                                                >
+                                                    <img 
+                                                        src={imgUrl} 
+                                                        alt="thumb" 
+                                                        className="w-full h-full object-cover" 
+                                                        onError={(e) => {
+                                                            e.currentTarget.onerror = null;
+                                                            e.currentTarget.src = defaultFallback;
+                                                        }}
+                                                    />
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-[300px] md:h-[430px]">
+                                <div
+                                    className="md:col-span-2 relative overflow-hidden rounded-2xl bg-ink-300 bg-cover bg-center cursor-pointer flex items-center justify-center"
+                                    style={heroImages[0] ? { backgroundImage: `url("${heroImages[0]}")` } : undefined}
+                                    onClick={() => heroImages.length > 0 && openLightbox(heroImages, 0)}
+                                >
+                                    {!heroImages[0] && (
+                                        <span className="material-symbols-outlined text-ink-400 text-6xl">restaurant</span>
+                                    )}
+                                    {spot.is_promoted && (
+                                        <div className="absolute top-4 left-4 bg-secondary text-[#241a06] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                                            Pilihan
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="hidden md:grid grid-rows-2 gap-4">
+                                    <div className="relative overflow-hidden rounded-2xl bg-ink-300 bg-cover bg-center cursor-pointer flex items-center justify-center"
+                                        style={heroImages[1] ? { backgroundImage: `url("${heroImages[1]}")` } : undefined}
+                                        onClick={() => heroImages[1] && openLightbox(heroImages, 1)}
+                                    >
+                                        {!heroImages[1] && <span className="material-symbols-outlined text-ink-400 text-3xl">restaurant</span>}
+                                    </div>
+                                    <div className="relative overflow-hidden rounded-2xl bg-ink-300 bg-cover bg-center cursor-pointer flex items-center justify-center"
+                                        style={heroImages[2] ? { backgroundImage: `url("${heroImages[2]}")` } : undefined}
+                                        onClick={() => heroImages[2] && openLightbox(heroImages, 2)}
+                                    >
+                                        {!heroImages[2] && <span className="material-symbols-outlined text-ink-400 text-3xl">restaurant</span>}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -402,25 +681,162 @@ export default function CulinarySpotDetail() {
                                 </div>
                             </div>
 
-                            {/* Stats Bar — desktop only, mobile has its own compact stats row in the hero sheet */}
-                            <div className="hidden md:flex flex-wrap gap-4 mb-8">
-                                {[
-                                    { icon: 'star', value: spot.average_rating > 0 ? spot.average_rating.toString() : '-', label: 'Rating' },
-                                    { icon: 'reviews', value: spot.review_count.toString(), label: 'Reviews' },
-                                    { icon: 'payments', value: `Rp ${Number(spot.price).toLocaleString('id-ID')}`, label: 'Harga Rata-rata' },
-                                ].map((stat) => (
-                                    <div key={stat.label} className="flex-1 min-w-[140px] bg-surface border border-ink-300 rounded-2xl p-4 flex flex-col items-center text-center">
-                                        <span className="material-symbols-outlined text-primary mb-1">{stat.icon}</span>
-                                        <span className="font-display text-2xl font-bold">{stat.value}</span>
-                                        <span className="text-xs text-ink-500 uppercase tracking-wider">{stat.label}</span>
+                            {/* Stats Bar & Polished Price Highlight */}
+                            <div className="hidden md:grid grid-cols-3 gap-4 mb-8">
+                                <div className="bg-surface border border-ink-300 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm">
+                                    <span className="material-symbols-outlined text-primary mb-1 fill-icon">star</span>
+                                    <span className="font-display text-2xl font-bold">{spot.average_rating > 0 ? spot.average_rating.toString() : '4.8'}</span>
+                                    <span className="text-xs text-ink-500 uppercase tracking-wider">{spot.review_count} Ulasan Komunitas</span>
+                                </div>
+                                <div className="bg-gradient-to-br from-amber-50 via-surface to-orange-50/70 border-2 border-primary/40 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm relative overflow-hidden">
+                                    <span className="bg-primary text-white text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">
+                                        Harga Spesial Member
+                                    </span>
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="font-display text-2xl font-extrabold text-primary">
+                                            Rp {Number(spot.price).toLocaleString('id-ID')}
+                                        </span>
+                                        <span className="text-xs text-ink-500 font-medium line-through">
+                                            Rp {Math.round(Number(spot.price) * 1.15).toLocaleString('id-ID')}
+                                        </span>
                                     </div>
-                                ))}
+                                    <span className="text-[11.5px] text-ink-600 font-medium mt-0.5">Rata-rata per Porsi · Termasuk Promo</span>
+                                </div>
+                                <div className="bg-surface border border-ink-300 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm">
+                                    <span className="material-symbols-outlined text-primary mb-1">restaurant_menu</span>
+                                    <span className="font-display text-2xl font-bold">{menuList.length} Menu</span>
+                                    <span className="text-xs text-ink-600 font-bold uppercase tracking-wider">Hidangan Khas Jawa</span>
+                                </div>
                             </div>
 
-                            {/* Description */}
-                            <div className="mb-12">
-                                <h3 className="font-display text-xl font-bold mb-4">Tentang Tempat Ini</h3>
-                                <p className="text-ink-600 leading-relaxed whitespace-pre-wrap">{spot.description}</p>
+                            {/* Cerita di Balik Masakan (2 Kalimat Kisah & Warisan Rasa) */}
+                            <div className="mb-10 bg-gradient-to-br from-surface to-ink-100/60 border border-primary/25 rounded-3xl p-5 md:p-7 shadow-sm">
+                                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full mb-3">
+                                    <span className="material-symbols-outlined text-[16px]">auto_stories</span>
+                                    <span>Cerita di Balik Masakan Ini</span>
+                                </div>
+                                <h3 className="font-display text-xl md:text-2xl font-black text-ink-900 mb-3">
+                                    Kisah &amp; Warisan Rasa {spot.name}
+                                </h3>
+                                <p className="text-ink-800 text-sm md:text-base leading-relaxed font-medium italic border-l-4 border-primary pl-4 py-1">
+                                    "{spot.description}"
+                                </p>
+                            </div>
+
+                            {/* Slide Foto Makanan, Menu & Daftar Harga yang Dipernis */}
+                            <div className="mb-12 bg-surface border border-ink-300 rounded-3xl p-5 md:p-6 shadow-sm">
+                                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                    <div>
+                                        <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full mb-1">
+                                            <span className="material-symbols-outlined text-[14px]">menu_book</span>
+                                            Slide Menu & Daftar Harga
+                                        </div>
+                                        <h3 className="font-display text-xl font-bold text-ink-900">
+                                            Menu Andalan & Harga Spesial
+                                        </h3>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => scrollMenuSlider('left')}
+                                            className="h-9 w-9 rounded-full border border-ink-300 bg-background-light hover:bg-primary hover:text-white flex items-center justify-center transition-colors"
+                                            aria-label="Geser menu ke kiri"
+                                        >
+                                            <span className="material-symbols-outlined text-lg">chevron_left</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => scrollMenuSlider('right')}
+                                            className="h-9 w-9 rounded-full border border-ink-300 bg-background-light hover:bg-primary hover:text-white flex items-center justify-center transition-colors"
+                                            aria-label="Geser menu ke kanan"
+                                        >
+                                            <span className="material-symbols-outlined text-lg">chevron_right</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div
+                                    ref={menuSliderRef}
+                                    className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
+                                >
+                                    {menuList.map((item, idx) => {
+                                        const menuImg = item.image || heroImages[idx % Math.max(1, heroImages.length)] || '';
+                                        const waOrderText = encodeURIComponent(
+                                            `Halo ${spot.name}, saya melihat menu "${item.name}" (Rp ${Number(item.price).toLocaleString('id-ID')}) di JAVAFood dan ingin memesan...`
+                                        );
+                                        return (
+                                            <div
+                                                key={idx}
+                                                className="flex-none w-[265px] sm:w-[285px] snap-start rounded-2xl border border-ink-300 bg-background-light overflow-hidden flex flex-col justify-between hover:shadow-md transition-all group"
+                                            >
+                                                <div>
+                                                    <div className="relative h-40 w-full bg-ink-200 overflow-hidden">
+                                                        {menuImg ? (
+                                                            <img
+                                                                src={menuImg}
+                                                                alt={item.name}
+                                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                                onError={(e) => {
+                                                                    e.currentTarget.onerror = null;
+                                                                    e.currentTarget.src = defaultFallback;
+                                                                }}
+                                                            />
+                                                        ) : (
+                                                            <img
+                                                                src={defaultFallback}
+                                                                alt={item.name}
+                                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                            />
+                                                        )}
+                                                        {item.badge && (
+                                                            <span className="absolute top-2.5 left-2.5 bg-ink-900/85 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-sm">
+                                                                {item.badge}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="p-4">
+                                                        <h4 className="font-display font-bold text-sm text-ink-900 leading-snug">
+                                                            {item.name}
+                                                        </h4>
+                                                        {item.desc && (
+                                                            <p className="text-xs text-ink-500 mt-1.5 leading-relaxed line-clamp-2">
+                                                                {item.desc}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <div className="px-4 pb-4 pt-2 border-t border-ink-200/80 flex items-center justify-between gap-2">
+                                                    <div>
+                                                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-ink-600 block">
+                                                            Harga Porsi
+                                                        </span>
+                                                        <div className="flex items-baseline gap-1.5">
+                                                            <span className="font-display font-extrabold text-base text-primary">
+                                                                Rp {Number(item.price).toLocaleString('id-ID')}
+                                                            </span>
+                                                            {item.original_price && (
+                                                                <span className="text-[11px] text-ink-500 font-medium line-through">
+                                                                    Rp {Number(item.original_price).toLocaleString('id-ID')}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    <a
+                                                        href={`https://wa.me/${waNumber}?text=${waOrderText}`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] hover:opacity-90 text-white text-xs font-bold shadow-sm transition-all"
+                                                    >
+                                                        <WhatsAppIcon size={15} />
+                                                        Pesan
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             </div>
 
                             {/* Reviews Section */}
@@ -550,13 +966,24 @@ export default function CulinarySpotDetail() {
                                                             {review.user.name.charAt(0)}
                                                         </div>
                                                         <div>
-                                                            <p className="font-bold text-sm text-ink-900">{review.user.name}</p>
-                                                            <p className="text-xs text-ink-400 font-medium">{timeAgo(review.created_at)}</p>
+                                                            <div className="flex items-center gap-2 flex-wrap">
+                                                                <p className="font-bold text-sm text-ink-900">{review.user.name}</p>
+                                                                {review.user.role === 'admin' ? (
+                                                                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold">
+                                                                        Kurator Admin
+                                                                    </span>
+                                                                ) : review.user.subscription_tier === 'paid' ? (
+                                                                    <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-extrabold">
+                                                                        ★ Member JAVAFood
+                                                                    </span>
+                                                                ) : null}
+                                                            </div>
+                                                            <p className="text-xs text-ink-500 font-semibold">{timeAgo(review.created_at)}</p>
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-1">
                                                         {[...Array(5)].map((_, i) => (
-                                                            <span key={i} className={`text-lg md:text-xl leading-none ${i < review.rating ? 'text-yellow-400' : 'text-ink-200'}`}>★</span>
+                                                            <span key={i} className={`text-lg md:text-xl leading-none ${i < review.rating ? 'text-amber-500' : 'text-ink-300'}`}>★</span>
                                                         ))}
                                                         {review.is_verified && (
                                                             <span className="ml-2 text-[10px] bg-green-50 text-green-600 border border-green-200/50 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Terverifikasi</span>
@@ -604,6 +1031,77 @@ export default function CulinarySpotDetail() {
                                                     )
                                                 )}
                                                 
+                                                {/* Official Owner Reply (Balasan Resmi Pemilik Toko / Merchant) */}
+                                                {review.owner_reply && replyingReviewId !== review.id && (
+                                                    <div className="mt-3 p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-xs">
+                                                        <div className="flex items-center justify-between mb-1">
+                                                            <span className="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                                                                <span className="material-symbols-outlined text-sm text-emerald-600">verified</span>
+                                                                Balasan Resmi Pemilik Toko ({spot.name})
+                                                            </span>
+                                                            {(auth.user?.role === 'merchant' || auth.user?.role === 'admin') && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setReplyingReviewId(review.id);
+                                                                        setOwnerReplyText(review.owner_reply || '');
+                                                                    }}
+                                                                    className="text-[11px] font-bold text-primary hover:underline"
+                                                                >
+                                                                    Ubah Balasan
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-emerald-950 leading-relaxed">{review.owner_reply}</p>
+                                                    </div>
+                                                )}
+
+                                                {(auth.user?.role === 'merchant' || auth.user?.role === 'admin') && (
+                                                    replyingReviewId === review.id ? (
+                                                        <div className="mt-3 p-3 rounded-xl bg-ink-50 border border-ink-200 space-y-2">
+                                                            <textarea
+                                                                rows={2}
+                                                                value={ownerReplyText}
+                                                                onChange={(e) => setOwnerReplyText(e.target.value)}
+                                                                placeholder="Tulis balasan resmi pemilik toko untuk pelanggan..."
+                                                                className="w-full px-3 py-2 rounded-lg border border-ink-300 text-xs bg-surface"
+                                                            />
+                                                            <div className="flex gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => submitOwnerReply(review.id)}
+                                                                    className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold"
+                                                                >
+                                                                    Kirim Balasan Pemilik
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setReplyingReviewId(null)}
+                                                                    className="px-3 py-1.5 rounded-lg border border-ink-300 text-ink-600 text-xs font-bold"
+                                                                >
+                                                                    Batal
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        !review.owner_reply && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setReplyingReviewId(review.id);
+                                                                    setOwnerReplyText(
+                                                                        `Matur nuwun sanget Kak ${review.user?.name || ''} sudah mampir ke ${spot.name}! Ditunggu kedatangannya kembali bersama keluarga ya 🙏`
+                                                                    );
+                                                                }}
+                                                                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline"
+                                                            >
+                                                                <span className="material-symbols-outlined text-sm">reply</span>
+                                                                Balas Ulasan (Pemilik Toko)
+                                                            </button>
+                                                        )
+                                                    )
+                                                )}
+
                                                 {/* Review Photos */}
                                                 {review.media && review.media.length > 0 && (
                                                     <div className="flex flex-wrap gap-2 mt-3">
@@ -636,8 +1134,8 @@ export default function CulinarySpotDetail() {
                                     ) : (
                                         <div className="text-center py-16 bg-ink-50/50 border border-dashed border-ink-200 rounded-2xl">
                                             <span className="material-symbols-outlined text-5xl text-ink-300 mb-3 block">rate_review</span>
-                                            <p className="text-ink-500 font-medium">Belum ada ulasan untuk tempat ini.</p>
-                                            <p className="text-ink-400 text-sm mt-1">Jadilah yang pertama menceritakan pengalaman Anda!</p>
+                                            <p className="text-ink-700 font-bold">Belum ada ulasan untuk tempat ini.</p>
+                                            <p className="text-ink-600 text-sm mt-1">Jadilah yang pertama menceritakan pengalaman Anda!</p>
                                         </div>
                                     )}
                                 </div>
@@ -646,6 +1144,94 @@ export default function CulinarySpotDetail() {
 
                         {/* Sidebar */}
                         <div className="lg:col-span-1 space-y-6">
+                            {/* Clickable Direct Contact & Social Channels (WA, Tele, X, IG) + CS Coordination */}
+                            <div className="bg-surface rounded-2xl border border-ink-300 p-5 shadow-sm">
+                                <h3 className="font-display font-bold text-lg mb-1.5 flex items-center gap-2 text-ink-900">
+                                    <span className="material-symbols-outlined text-primary">contact_phone</span>
+                                    Kontak & Media Sosial
+                                </h3>
+                                <p className="text-xs text-ink-500 mb-4 leading-relaxed">
+                                    Hubungi tempat ini atau tanyakan ketersediaan menu lewat kanal berikut:
+                                </p>
+                                <div className="grid grid-cols-2 gap-2.5 mb-3">
+                                    <a
+                                        href={spot.social_links?.whatsapp ? `https://wa.me/${spot.social_links.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Halo ${spot.name}, saya dari JAVAFood ingin tanya info menu & ketersediaan tempat...`)}` : 'https://whatsapp.com/channel/0029VbDtLar0QeamTbcJme1F'}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 p-2.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366] text-[#128C7E] hover:text-white font-bold text-xs transition-all border border-[#25D366]/30"
+                                        title="WhatsApp JAVAFood"
+                                    >
+                                        <WhatsAppIcon size={17} />
+                                        <span>WhatsApp</span>
+                                    </a>
+                                    <a
+                                        href={spot.social_links?.telegram ? (spot.social_links.telegram.startsWith('http') ? spot.social_links.telegram : `https://t.me/${spot.social_links.telegram.replace(/^@/, '')}`) : 'https://t.me/+6281575885658'}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 p-2.5 rounded-xl bg-[#0088cc]/15 hover:bg-[#0088cc] text-[#0088cc] hover:text-white font-bold text-xs transition-all border border-[#0088cc]/30"
+                                        title="Telegram JavaFood (+62 815 7588 5658)"
+                                    >
+                                        <TelegramIcon size={17} />
+                                        <span>Telegram</span>
+                                    </a>
+                                    <a
+                                        href={spot.social_links?.threads ? (spot.social_links.threads.startsWith('http') ? spot.social_links.threads : `https://www.threads.com/@${spot.social_links.threads.replace(/^@/, '')}`) : 'https://www.threads.com/@javafood_technopreunership'}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 p-2.5 rounded-xl bg-ink-900/10 hover:bg-ink-900 text-ink-900 hover:text-white font-bold text-xs transition-all border border-ink-300"
+                                        title="Threads @javafood_technopreunership"
+                                    >
+                                        <ThreadsIcon size={16} />
+                                        <span>Threads</span>
+                                    </a>
+                                    <a
+                                        href={spot.social_links?.instagram ? (spot.social_links.instagram.startsWith('http') ? spot.social_links.instagram : `https://instagram.com/${spot.social_links.instagram.replace(/^@/, '')}`) : 'https://www.instagram.com/java_food_technopreunership?utm_source=qr&exln=MXJsdWs4dnIxMjI4YQ=='}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 p-2.5 rounded-xl bg-pink-500/10 hover:bg-pink-600 text-pink-600 hover:text-white font-bold text-xs transition-all border border-pink-300"
+                                        title="Instagram @java_food_technopreunership"
+                                    >
+                                        <InstagramIcon size={17} />
+                                        <span>Instagram</span>
+                                    </a>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={openCsCoordination}
+                                    className="w-full py-2.5 px-4 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition-all flex items-center justify-center gap-2 shadow-sm"
+                                >
+                                    <span className="material-symbols-outlined text-[18px]">support_agent</span>
+                                    Hubungi CS JAVAFood
+                                </button>
+                            </div>
+
+                            {/* Membership & Bonus Buah Tangan Card */}
+                            <div
+                                className="rounded-2xl p-5 text-white shadow-md"
+                                style={{
+                                    background: 'linear-gradient(135deg, #78350f 0%, #b45309 65%, #d97706 100%)',
+                                }}
+                            >
+                                <div className="flex items-center gap-2 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">
+                                    <span className="material-symbols-outlined text-base">redeem</span>
+                                    Membership
+                                </div>
+                                <h4 className="font-display font-bold text-base leading-snug">
+                                    Buah Tangan & Layanan CS Prioritas
+                                </h4>
+                                <p className="text-xs text-white/85 mt-1.5 leading-relaxed mb-4">
+                                    Langganan mulai Rp 29.000/bulan untuk klaim buah tangan khas Jawa, panduan SEO toko, dan layanan CS tanpa batas.
+                                </p>
+                                <Link
+                                    href={auth?.user?.subscription_tier === 'paid' ? '/membership' : '/profile'}
+                                    className="block w-full py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-amber-950 font-extrabold text-xs text-center transition-all"
+                                >
+                                    {auth?.user?.subscription_tier === 'paid'
+                                        ? 'Buka Membership'
+                                        : 'Lihat Paket di Profil'}
+                                </Link>
+                            </div>
+
                             {/* Map */}
                             <div className="bg-surface rounded-xl border border-primary/10 p-5 shadow-sm">
                                 <h3 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
@@ -696,52 +1282,57 @@ export default function CulinarySpotDetail() {
                                 </div>
                             </div>
 
-                            {/* Laporkan Tutup Card */}
-                            {spot.status !== 'closed' && spot.status !== 'pending_close' && (
-                                <div className="bg-surface rounded-xl border border-red-100 p-5 shadow-sm">
-                                    <h3 className="font-display font-bold text-lg mb-2 flex items-center gap-2 text-red-600">
-                                        <span className="material-symbols-outlined">report</span>
-                                        Toko Tutup Permanen?
+                            {/* Kontrol Langsung Admin (Admin Only) */}
+                            {auth.user?.role === 'admin' && (
+                                <div className="bg-surface rounded-xl border border-secondary-300 p-5 shadow-sm">
+                                    <div className="flex items-center gap-1.5 text-secondary-700 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                                        <span className="material-symbols-outlined text-sm">admin_panel_settings</span>
+                                        Kontrol Admin
+                                    </div>
+                                    <h3 className="font-display font-bold text-base mb-2 text-ink-900">
+                                        Kelola Tempat Ini
                                     </h3>
-                                    <p className="text-xs text-ink-500 mb-4 leading-relaxed">
-                                        Jika Anda mengetahui bahwa tempat kuliner ini sudah tutup secara permanen, harap laporkan agar kami dapat memverifikasi.
+                                    <p className="text-xs text-ink-500 mb-3 leading-relaxed">
+                                        Ubah data tempat kuliner di Panel Admin atau perbarui status operasionalnya.
                                     </p>
-                                    {auth.user ? (
-                                        isReportingClose ? (
-                                            <form onSubmit={handleReportCloseSubmit} className="space-y-3">
-                                                <textarea
-                                                    value={reportReason}
-                                                    onChange={e => setReportReason(e.target.value)}
-                                                    placeholder="Alasan penutupan (misal: Ruko disewakan / pindah kota)..."
-                                                    rows={3}
-                                                    className="w-full px-3 py-2 text-xs border border-ink-200 rounded-lg outline-none focus:ring-1 focus:ring-red-500"
-                                                    required
-                                                />
-                                                <div className="flex gap-2">
-                                                    <button type="submit" style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: '#ef4444', color: '#fff', border: 'none', cursor: 'pointer' }}>
-                                                        Kirim Laporan
-                                                    </button>
-                                                    <button type="button" onClick={() => setIsReportingClose(false)} style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: '#e2e8f0', color: '#475569', border: 'none', cursor: 'pointer' }}>
-                                                        Batal
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        ) : (
-                                            <button
-                                                onClick={() => setIsReportingClose(true)}
-                                                className="w-full py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold text-xs transition-all text-center"
-                                            >
-                                                🚫 Laporkan Tutup Permanen
-                                            </button>
-                                        )
-                                    ) : (
+                                    <div className="space-y-2">
                                         <Link
-                                            href="/login"
-                                            className="block w-full py-2 bg-ink-50 text-ink-500 border border-ink-200 rounded-lg font-semibold text-xs text-center text-decoration-none"
+                                            href="/admin/dashboard"
+                                            className="flex items-center justify-center gap-1.5 w-full py-2 bg-secondary-600 hover:bg-secondary-700 text-white rounded-lg font-bold text-xs transition-all text-center"
                                         >
-                                            Login untuk melaporkan tutup
+                                            <span className="material-symbols-outlined text-sm">dashboard</span>
+                                            Panel Admin
                                         </Link>
-                                    )}
+                                        {spot.status !== 'closed' && (
+                                            isReportingClose ? (
+                                                <form onSubmit={handleReportCloseSubmit} className="space-y-2 pt-2">
+                                                    <textarea
+                                                        value={reportReason}
+                                                        onChange={e => setReportReason(e.target.value)}
+                                                        placeholder="Alasan penutupan..."
+                                                        rows={2}
+                                                        className="w-full px-3 py-2 text-xs border border-ink-200 rounded-lg outline-none focus:ring-1 focus:ring-red-500"
+                                                        required
+                                                    />
+                                                    <div className="flex gap-2">
+                                                        <button type="submit" style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: '#ef4444', color: '#fff', border: 'none', cursor: 'pointer' }}>
+                                                            Simpan
+                                                        </button>
+                                                        <button type="button" onClick={() => setIsReportingClose(false)} style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: '#e2e8f0', color: '#475569', border: 'none', cursor: 'pointer' }}>
+                                                            Batal
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            ) : (
+                                                <button
+                                                    onClick={() => setIsReportingClose(true)}
+                                                    className="w-full py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg font-bold text-xs transition-all text-center"
+                                                >
+                                                    Tandai Tutup Permanen
+                                                </button>
+                                            )
+                                        )}
+                                    </div>
                                 </div>
                             )}
 
@@ -791,14 +1382,16 @@ export default function CulinarySpotDetail() {
                 {/* Footer */}
                 <footer className="mt-20 border-t border-primary/10 bg-surface py-10 px-4">
                     <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-4 text-center">
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 bg-primary/20 rounded flex items-center justify-center text-primary">
-                                <span className="material-symbols-outlined text-[18px]">restaurant</span>
-                            </div>
-                            <span className="font-bold">Semarang Food Explorer</span>
+                        <div className="flex items-center gap-2.5">
+                            <img
+                                src="/favicon-32x32.png"
+                                alt="JAVAFood Logo"
+                                className="h-8 w-8 rounded-lg object-contain bg-white border border-primary/20 p-0.5 shadow-sm"
+                            />
+                            <span className="font-bold">JAVAFood Explorer</span>
                         </div>
                         <div className="text-ink-500 text-sm">
-                            © {new Date().getFullYear()} Semarang Food Explorer. All rights reserved.
+                            © {new Date().getFullYear()} JAVAFood Explorer. All rights reserved.
                         </div>
                     </div>
                 </footer>
@@ -835,9 +1428,13 @@ export default function CulinarySpotDetail() {
                             onClick={closeLightbox}
                         >
                             <img
-                                src={lightboxImages[currentLightboxIndex]}
+                                src={lightboxImages[currentLightboxIndex] || defaultFallback}
                                 alt="Galeri Ulasan"
                                 className="max-w-full max-h-full object-contain drop-shadow-2xl select-none animate-in zoom-in-95 duration-300"
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.src = defaultFallback;
+                                }}
                                 onClick={(e) => {
                                     e.stopPropagation(); // Prevent close on image click
                                     if (lightboxImages.length > 1) {

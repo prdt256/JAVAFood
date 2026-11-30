@@ -9,14 +9,33 @@ export default function Orders() {
         <>
             <Head title="Orders" />
 
-            <div className="flex-1 flex flex-col items-center justify-center px-6 py-20">
-                {/* Hero illustration */}
-                <div
-                    className="w-28 h-28 rounded-3xl flex items-center justify-center mb-8"
-                    style={{
-                        background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, color-mix(in srgb, var(--color-primary-300) 8%, transparent) 100%)',
-                    }}
-                >
+            <div className="flex-1 flex flex-col w-full max-w-4xl mx-auto px-6 py-6 pb-20">
+                <div className="flex items-center justify-between mb-4">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-ink-300 hover:border-primary text-ink-700 hover:text-primary font-bold text-xs bg-surface shadow-sm transition-all hover:scale-105 active:scale-95"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                        <span>Kembali</span>
+                    </Link>
+                    <Link
+                        href="/"
+                        className="w-9 h-9 rounded-full border border-ink-300 flex items-center justify-center hover:bg-ink-100 text-ink-500 hover:text-ink-900 transition-colors shadow-sm"
+                        aria-label="Tutup"
+                        title="Tutup & ke Beranda"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">close</span>
+                    </Link>
+                </div>
+
+                <div className="flex-1 flex flex-col items-center justify-center py-12">
+                    {/* Hero illustration */}
+                    <div
+                        className="w-28 h-28 rounded-3xl flex items-center justify-center mb-8"
+                        style={{
+                            background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, color-mix(in srgb, var(--color-primary-300) 8%, transparent) 100%)',
+                        }}
+                    >
                     <span
                         className="material-symbols-outlined fill-icon"
                         style={{ fontSize: '56px', color: 'var(--color-primary)' }}
@@ -67,6 +86,7 @@ export default function Orders() {
                         </Link>
                     </>
                 )}
+                </div>
             </div>
         </>
     );

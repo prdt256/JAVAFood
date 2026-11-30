@@ -2,10 +2,16 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Models\Category;
+use App\Models\CulinarySpot;
+use App\Models\Review;
+use App\Models\Tag;
+use App\Support\CatalogCache;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,5 +35,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by($request->email ?: $request->ip());
         });
+
+        // Automatically flush catalog cache whenever content or ratings change
+        $invalidateCatalog = static fn () => CatalogCache::bump();
+
+        foreach ([CulinarySpot::class, Category::class, Tag::class, Review::class, Media::class] as $modelClass) {
+            $modelClass::saved($invalidateCatalog);
+            $modelClass::deleted($invalidateCatalog);
+        }
     }
 }

@@ -36,6 +36,8 @@ class GeofenceController extends Controller
         $haversine = \App\Libraries\GeofenceLibrary::getHaversineSql($lat, $lng);
 
         $spots = CulinarySpot::select('*')
+            ->approved()
+            ->active()
             ->with(['media', 'category'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')

@@ -98,3 +98,11 @@ test_media.php
 
 # ── Local DB dumps/backups (never commit database contents) ─────
 /backup/
+
+# ── Internal planning docs & Python seeder scratch files ───────
+/rancangan/
+__pycache__/
+*.pyc
+/database/seeders/*.py
+/database/seeders/crawled_images_map.json
+/database/seeders/two_sentence_stories.json

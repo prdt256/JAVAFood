@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\Transaction;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -26,23 +25,29 @@ class PaymentConfirmationNotification extends Notification
 
     /**
      * Get the mail representation of the notification.
-     * (Will be logged to storage/logs/laravel.log since MAIL_MAILER=log)
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $spot = $this->transaction->culinarySpot;
+        $isMembership = $this->transaction->type === 'membership';
+        $targetLabel = $isMembership
+            ? ($this->transaction->package_name ?? 'Membership JAVAFood')
+            : ($this->transaction->culinarySpot->name ?? 'Toko Anda');
 
         return (new MailMessage)
-            ->subject('Pembayaran Promosi Berhasil — Semarang Food Explorer')
+            ->subject('Pembayaran Disetujui Admin — JAVAFood Explorer')
             ->greeting('Halo, ' . $notifiable->name . '!')
-            ->line('Pembayaran promosi untuk **' . ($spot->name ?? 'toko Anda') . '** telah berhasil diverifikasi.')
+            ->line('Pembayaran untuk **' . $targetLabel . '** telah diverifikasi dan disetujui oleh Admin JAVAFood.')
             ->line('Detail Transaksi:')
             ->line('- Order ID: ' . $this->transaction->order_id)
-            ->line('- Jumlah: Rp ' . number_format($this->transaction->amount, 0, ',', '.'))
-            ->line('- Status: **PAID** ✅')
-            ->line('- Waktu Bayar: ' . $this->transaction->paid_at->format('d M Y H:i'))
-            ->action('Lihat Dashboard', url('/merchant/dashboard'))
-            ->line('Toko Anda kini tampil sebagai **Promoted** di halaman utama! Terima kasih telah menggunakan Semarang Food Explorer.');
+            ->line('- Jumlah: Rp ' . number_format((float) $this->transaction->amount, 0, ',', '.'))
+            ->line('- Metode: ' . ($this->transaction->payment_method ?? 'Transfer Manual'))
+            ->line('- Status: **DISETUJUI / LUNAS**')
+            ->line('- Waktu Konfirmasi: ' . ($this->transaction->paid_at?->format('d M Y H:i') ?? now()->format('d M Y H:i')))
+            ->action(
+                $isMembership ? 'Buka Ruang Membership' : 'Lihat Dashboard Merchant',
+                url($isMembership ? '/membership' : '/merchant/dashboard')
+            )
+            ->line('Terima kasih telah menggunakan JAVAFood Explorer!');
     }
 
     /**
@@ -50,12 +55,25 @@ class PaymentConfirmationNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
+        $isMembership = $this->transaction->type === 'membership';
+        $spotName = $this->transaction->culinarySpot->name ?? null;
+        $label = $isMembership
+            ? ($this->transaction->package_name ?? 'Paket Membership')
+            : (($this->transaction->package_name ?? 'Promosi Toko') . ($spotName ? " — {$spotName}" : ''));
+
         return [
+            'category' => 'receipt',
+            'title' => "Pembayaran Disetujui Admin — {$label}",
+            'message' => "Transaksi {$this->transaction->order_id} sebesar Rp " . number_format((float) $this->transaction->amount, 0, ',', '.') . " telah disetujui oleh Admin JAVAFood dan layanan Anda kini aktif.",
             'transaction_id' => $this->transaction->id,
+            'invoice_id' => $this->transaction->order_id,
             'order_id' => $this->transaction->order_id,
-            'amount' => $this->transaction->amount,
-            'spot_name' => $this->transaction->culinarySpot->name ?? '',
-            'message' => 'Pembayaran promosi berhasil!',
+            'plan_name' => $label,
+            'amount' => 'Rp ' . number_format((float) $this->transaction->amount, 0, ',', '.'),
+            'payment_method' => $this->transaction->payment_method ?? 'Verifikasi Admin',
+            'expires_at' => $this->transaction->paid_at?->format('d M Y') ?? now()->format('d M Y'),
+            'spot_name' => $spotName ?? '',
+            'action_url' => $isMembership ? '/merchant/membership' : '/merchant/promotion',
         ];
     }
 }

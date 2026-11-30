@@ -21,7 +21,27 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'resources/js'),
         },
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) return undefined;
+                    if (id.includes('leaflet') || id.includes('@react-leaflet')) {
+                        return 'vendor-leaflet';
+                    }
+                    if (id.includes('recharts') || id.includes('d3-') || id.includes('redux')) {
+                        return 'vendor-charts';
+                    }
+                    if (id.includes('react-dom') || id.includes('/react/') || id.includes('@inertiajs')) {
+                        return 'vendor-react';
+                    }
+                    return undefined;
+                },
+            },
+        },
+    },
     server: {
+        host: '127.0.0.1',
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

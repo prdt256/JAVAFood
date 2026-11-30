@@ -1,61 +1,94 @@
 import React, { useState } from 'react';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import MerchantLayout from '@/Layouts/MerchantLayout';
 
 interface TransactionEntry {
     id: number;
     order_id: string;
+    type?: 'spot_promotion' | 'membership' | string;
+    package_name?: string | null;
+    payment_method?: string | null;
+    sender_note?: string | null;
+    admin_note?: string | null;
     status: string;
     amount: string;
     created_at: string;
     paid_at: string | null;
-    culinary_spot?: { name: string };
+    culinary_spot?: { name: string } | null;
 }
 
 export default function Payments() {
-    const { transactions } = usePage<{ transactions: TransactionEntry[] }>().props;
+    const { transactions, flash } = usePage<{
+        transactions: TransactionEntry[];
+        flash?: { success?: string };
+    }>().props;
     const [filterStatus, setFilterStatus] = useState<string>('all');
 
-    const filtered = filterStatus === 'all' ? transactions : transactions.filter(t => t.status === filterStatus);
+    const filtered =
+        filterStatus === 'all'
+            ? transactions
+            : filterStatus === 'rejected'
+              ? transactions.filter((t) => t.status === 'rejected' || t.status === 'failed')
+              : transactions.filter((t) => t.status === filterStatus);
 
-    const totalSpent = transactions.filter(t => t.status === 'paid').reduce((sum, t) => sum + Number(t.amount), 0);
-    const activePromos = transactions.filter(t => t.status === 'paid').length;
-    const pendingPayments = transactions.filter(t => t.status === 'pending').length;
+    const totalSpent = transactions
+        .filter((t) => t.status === 'paid')
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+    const approvedCount = transactions.filter((t) => t.status === 'paid').length;
+    const pendingPayments = transactions.filter((t) => t.status === 'pending').length;
 
     const stats = [
-        { label: 'Total Pengeluaran', value: `Rp ${totalSpent.toLocaleString('id-ID')}`, icon: 'account_balance_wallet' },
-        { label: 'Promosi Aktif', value: activePromos.toString(), icon: 'campaign' },
-        { label: 'Menunggu Bayar', value: pendingPayments.toString(), icon: 'pending' },
+        { label: 'Total Disetujui', value: `Rp ${totalSpent.toLocaleString('id-ID')}`, icon: 'account_balance_wallet' },
+        { label: 'Transaksi Aktif', value: approvedCount.toString(), icon: 'verified' },
+        { label: 'Menunggu Approval Admin', value: pendingPayments.toString(), icon: 'pending_actions' },
     ];
 
     const statusColors: Record<string, string> = {
-        paid: 'bg-secondary/15 text-secondary-700 border-secondary/25',
-        pending: 'bg-primary/10 text-primary border-primary/25',
-        failed: 'bg-red-50 text-red-700 border-red-100',
-        expired: 'bg-ink-200 text-ink-500 border-ink-300',
+        paid: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        pending: 'bg-amber-50 text-amber-900 border-amber-300',
+        rejected: 'bg-red-50 text-red-700 border-red-200',
+        failed: 'bg-red-50 text-red-700 border-red-200',
     };
 
     const statusLabels: Record<string, string> = {
-        paid: 'Lunas',
-        pending: 'Menunggu',
-        failed: 'Gagal',
-        expired: 'Kadaluarsa',
+        paid: 'Disetujui Admin',
+        pending: 'Menunggu Admin',
+        rejected: 'Ditolak Admin',
+        failed: 'Ditolak',
     };
 
     return (
         <>
             <Head title="Riwayat Pembayaran" />
             <div className="max-w-5xl mx-auto px-4 md:px-8 py-8">
-                <div className="mb-8">
-                    <h1 className="font-display text-3xl font-bold tracking-tight text-ink-900">Riwayat Pembayaran</h1>
-                    <p className="text-ink-500 mt-1">Lacak semua transaksi pembayaran promosi toko Anda</p>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <h1 className="font-display text-3xl font-bold tracking-tight text-ink-900">Riwayat Pembayaran</h1>
+                        <p className="text-ink-500 mt-1">
+                            Pantau status persetujuan Admin untuk pengajuan Promosi Toko maupun Membership Anda
+                        </p>
+                    </div>
+                    <Link
+                        href="/merchant/promotion"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-sm transition-colors shrink-0"
+                    >
+                        <span className="material-symbols-outlined text-[16px]">campaign</span>
+                        <span>Ajukan Promosi Baru</span>
+                    </Link>
                 </div>
+
+                {flash?.success && (
+                    <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                        <span className="material-symbols-outlined text-emerald-600 text-xl shrink-0">check_circle</span>
+                        <span>{flash.success}</span>
+                    </div>
+                )}
 
                 {/* Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
                     {stats.map((stat) => (
                         <div key={stat.label} className="bg-surface rounded-2xl border border-ink-300 p-5 flex items-center gap-4">
-                            <div className="h-12 w-12 rounded-xl bg-chip text-primary flex items-center justify-center flex-shrink-0">
+                            <div className="h-12 w-12 rounded-xl bg-chip text-primary flex items-center justify-center shrink-0">
                                 <span className="material-symbols-outlined text-xl">{stat.icon}</span>
                             </div>
                             <div>
@@ -67,30 +100,36 @@ export default function Payments() {
                 </div>
 
                 {/* Filter Tabs */}
-                <div
-                    className="flex gap-2 mb-6 overflow-x-auto no-scrollbar"
-                    onWheel={(e) => {
-                        if (e.deltaY === 0) return;
-                        e.currentTarget.scrollLeft += e.deltaY;
-                        e.preventDefault();
-                    }}
-                >
-                    {['all', 'paid', 'pending', 'failed', 'expired'].map((status) => (
-                        <button
-                            key={status}
-                            onClick={() => setFilterStatus(status)}
-                            className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                                filterStatus === status
-                                    ? 'bg-primary text-white shadow-md shadow-primary/20'
-                                    : 'bg-surface border border-ink-300 text-ink-600 hover:border-primary/50'
-                            }`}
-                        >
-                            {status === 'all' ? 'Semua' : statusLabels[status] || status}
-                            {status !== 'all' && (
-                                <span className="ml-1.5 opacity-70">({transactions.filter(t => t.status === status).length})</span>
-                            )}
-                        </button>
-                    ))}
+                <div className="flex flex-wrap gap-2 mb-6">
+                    {[
+                        { id: 'all', label: 'Semua' },
+                        { id: 'pending', label: 'Menunggu Admin' },
+                        { id: 'paid', label: 'Disetujui Admin' },
+                        { id: 'rejected', label: 'Ditolak' },
+                    ].map((f) => {
+                        const count =
+                            f.id === 'all'
+                                ? transactions.length
+                                : f.id === 'rejected'
+                                  ? transactions.filter((t) => t.status === 'rejected' || t.status === 'failed').length
+                                  : transactions.filter((t) => t.status === f.id).length;
+
+                        return (
+                            <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => setFilterStatus(f.id)}
+                                className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                    filterStatus === f.id
+                                        ? 'bg-primary text-white shadow-md shadow-primary/20'
+                                        : 'bg-surface border border-ink-300 text-ink-600 hover:border-primary/50'
+                                }`}
+                            >
+                                {f.label}
+                                {f.id !== 'all' && <span className="ml-1.5 opacity-75">({count})</span>}
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {/* Table */}
@@ -100,34 +139,71 @@ export default function Payments() {
                             <table className="w-full text-sm text-left">
                                 <thead>
                                     <tr className="bg-ink-100 text-ink-500 font-bold text-xs uppercase tracking-wider">
-                                        <th className="py-4 px-6">Status</th>
-                                        <th className="py-4 px-6">Order ID</th>
-                                        <th className="py-4 px-6">Toko</th>
-                                        <th className="py-4 px-6">Nominal</th>
-                                        <th className="py-4 px-6 text-right">Tanggal</th>
+                                        <th className="py-4 px-5">Status</th>
+                                        <th className="py-4 px-5">Order ID</th>
+                                        <th className="py-4 px-5">Layanan / Toko</th>
+                                        <th className="py-4 px-5">Metode</th>
+                                        <th className="py-4 px-5">Nominal</th>
+                                        <th className="py-4 px-5 text-right">Tanggal</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {filtered.map((tx) => (
-                                        <tr key={tx.id} className="border-b border-ink-200 hover:bg-ink-100/50 transition-colors">
-                                            <td className="py-4 px-6">
-                                                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border ${statusColors[tx.status] || statusColors.pending}`}>
-                                                    <span className={`w-1.5 h-1.5 rounded-full ${
-                                                        tx.status === 'paid' ? 'bg-secondary' :
-                                                        tx.status === 'pending' ? 'bg-primary' :
-                                                        tx.status === 'failed' ? 'bg-red-500' : 'bg-ink-400'
-                                                    }`} />
-                                                    {statusLabels[tx.status] || tx.status}
-                                                </span>
-                                            </td>
-                                            <td className="py-4 px-6 font-mono text-xs text-ink-500">{tx.order_id}</td>
-                                            <td className="py-4 px-6 font-display font-bold text-ink-900">{tx.culinary_spot?.name || '-'}</td>
-                                            <td className="py-4 px-6 font-bold text-ink-700">Rp {Number(tx.amount).toLocaleString('id-ID')}</td>
-                                            <td className="py-4 px-6 text-ink-400 text-right text-xs">
-                                                {new Date(tx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {filtered.map((tx) => {
+                                        const isMembership = tx.type === 'membership';
+                                        const itemLabel = isMembership
+                                            ? tx.package_name || 'Paket Membership'
+                                            : `${tx.package_name || 'Promosi Toko'}${tx.culinary_spot?.name ? ` — ${tx.culinary_spot.name}` : ''}`;
+
+                                        return (
+                                            <tr
+                                                key={tx.id}
+                                                className="border-b border-ink-200 hover:bg-ink-100/40 transition-colors"
+                                            >
+                                                <td className="py-4 px-5">
+                                                    <span
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                                                            statusColors[tx.status] || statusColors.pending
+                                                        }`}
+                                                    >
+                                                        <span
+                                                            className={`w-1.5 h-1.5 rounded-full ${
+                                                                tx.status === 'paid'
+                                                                    ? 'bg-emerald-600'
+                                                                    : tx.status === 'pending'
+                                                                      ? 'bg-amber-600'
+                                                                      : 'bg-red-600'
+                                                            }`}
+                                                        />
+                                                        {statusLabels[tx.status] || tx.status}
+                                                    </span>
+                                                </td>
+                                                <td className="py-4 px-5 font-mono text-xs text-ink-600 font-semibold">
+                                                    {tx.order_id}
+                                                </td>
+                                                <td className="py-4 px-5">
+                                                    <div className="font-display font-bold text-ink-900">{itemLabel}</div>
+                                                    {tx.admin_note && (
+                                                        <p className="text-xs text-ink-500 mt-0.5 italic">
+                                                            Catatan Admin: {tx.admin_note}
+                                                        </p>
+                                                    )}
+                                                </td>
+                                                <td className="py-4 px-5 text-xs text-ink-600 font-medium">
+                                                    {tx.payment_method || 'Transfer Manual'}
+                                                </td>
+                                                <td className="py-4 px-5 font-bold text-ink-900 tabular-nums">
+                                                    Rp {Number(tx.amount).toLocaleString('id-ID')}
+                                                </td>
+                                                <td className="py-4 px-5 text-ink-500 text-right text-xs">
+                                                    {new Date(tx.created_at).toLocaleDateString('id-ID', {
+                                                        day: 'numeric',
+                                                        month: 'short',
+                                                        year: 'numeric',
+                                                    })}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -136,7 +212,7 @@ export default function Payments() {
                             <span className="material-symbols-outlined text-5xl text-ink-200 mb-3 block">receipt_long</span>
                             <p className="text-ink-500 font-bold">Tidak ada transaksi</p>
                             <p className="text-ink-400 text-sm mt-1">
-                                {filterStatus !== 'all' ? 'Coba ubah filter status' : 'Belum ada riwayat pembayaran'}
+                                {filterStatus !== 'all' ? 'Coba ubah filter status' : 'Belum ada riwayat pengajuan pembayaran'}
                             </p>
                         </div>
                     )}
@@ -146,4 +222,8 @@ export default function Payments() {
     );
 }
 
-Payments.layout = (page: React.ReactNode) => <MerchantLayout activeNav="payments">{page}</MerchantLayout>;
+Payments.layout = (page: React.ReactNode) => (
+    <MerchantLayout activeNav="payments" pollOnly={['auth', 'transactions']}>
+        {page}
+    </MerchantLayout>
+);

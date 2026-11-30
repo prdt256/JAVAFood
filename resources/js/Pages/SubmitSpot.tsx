@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import AppLayout from '@/Layouts/AppLayout';
+import React, { useMemo, useState } from 'react';
+import { Head, useForm, usePage } from '@inertiajs/react';
+import AdminLayout from '@/Layouts/AdminLayout';
+import LocationPickerMap from '@/Components/LocationPickerMap';
+import { formatRibuan, parseRibuan, splitTagsByRegion } from '@/utils/tagHelpers';
 
 interface Category {
     id: number;
@@ -13,8 +15,21 @@ interface Tag {
     slug: string;
 }
 
+interface MenuItemForm {
+    name: string;
+    price: string;
+    original_price: string;
+    badge: string;
+    desc: string;
+}
+
 export default function SubmitSpot() {
-    const { categories, tags } = usePage<{ categories: Category[]; tags: Tag[] }>().props;
+    const { categories = [], tags = [] } = usePage<{ categories: Category[]; tags: Tag[] }>().props;
+    const { regionTags, attributeTags } = useMemo(() => splitTagsByRegion(tags), [tags]);
+
+    const [selectedRegionTagId, setSelectedRegionTagId] = useState<string>('');
+    const [selectedAttrTagIds, setSelectedAttrTagIds] = useState<number[]>([]);
+    const [previewImages, setPreviewImages] = useState<string[]>([]);
 
     const { data, setData, post, processing, errors } = useForm({
         name: '',
@@ -24,56 +39,57 @@ export default function SubmitSpot() {
         latitude: '',
         longitude: '',
         price: '',
+        opening_hours: '',
+        contact_phone: '',
+        menu_items: [{ name: '', price: '', original_price: '', badge: '', desc: '' }] as MenuItemForm[],
         tags: [] as number[],
         photos: [] as File[],
     });
 
-    const [previewImages, setPreviewImages] = useState<string[]>([]);
-    const [geocodeLoading, setGeocodeLoading] = useState(false);
-    const [addressInput, setAddressInput] = useState('');
-    const [geocodeFound, setGeocodeFound] = useState(false);
+    const updateMenuItem = (idx: number, field: keyof MenuItemForm, value: string) => {
+        const updated = [...data.menu_items];
+        updated[idx] = { ...updated[idx], [field]: value };
+        setData('menu_items', updated);
+    };
+
+    const addMenuItem = () => {
+        setData('menu_items', [
+            ...data.menu_items,
+            { name: '', price: '', original_price: '', badge: '', desc: '' },
+        ]);
+    };
+
+    const removeMenuItem = (idx: number) => {
+        setData(
+            'menu_items',
+            data.menu_items.filter((_, i) => i !== idx)
+        );
+    };
+
+    const syncAllTags = (regionIdStr: string, attrIds: number[]) => {
+        const merged = regionIdStr ? [Number(regionIdStr), ...attrIds] : [...attrIds];
+        setData('tags', merged);
+    };
+
+    const handleRegionChange = (regionIdStr: string) => {
+        setSelectedRegionTagId(regionIdStr);
+        syncAllTags(regionIdStr, selectedAttrTagIds);
+    };
 
     const handleTagToggle = (tagId: number) => {
-        const current = data.tags;
-        if (current.includes(tagId)) {
-            setData('tags', current.filter(id => id !== tagId));
-        } else {
-            setData('tags', [...current, tagId]);
-        }
+        const updated = selectedAttrTagIds.includes(tagId)
+            ? selectedAttrTagIds.filter((id) => id !== tagId)
+            : [...selectedAttrTagIds, tagId];
+        setSelectedAttrTagIds(updated);
+        syncAllTags(selectedRegionTagId, updated);
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files) {
             const filesArray = Array.from(e.target.files).slice(0, 3);
             setData('photos', filesArray);
-            setPreviewImages(filesArray.map(f => URL.createObjectURL(f)));
+            setPreviewImages(filesArray.map((f) => URL.createObjectURL(f)));
         }
-    };
-
-    const handleGeocode = async () => {
-        if (!addressInput.trim()) return;
-        setGeocodeLoading(true);
-        setGeocodeFound(false);
-        try {
-            const response = await fetch(
-                `/api/geocode/search?q=${encodeURIComponent(addressInput + ' Semarang')}`
-            );
-            const res = await response.json();
-            if (res.success && res.data) {
-                setData(prev => ({
-                    ...prev,
-                    latitude: String(res.data.latitude),
-                    longitude: String(res.data.longitude),
-                    address: addressInput,
-                }));
-                setGeocodeFound(true);
-            } else {
-                alert('Alamat tidak ditemukan. Coba lebih spesifik.');
-            }
-        } catch {
-            alert('Gagal mencari koordinat.');
-        }
-        setGeocodeLoading(false);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -83,192 +99,491 @@ export default function SubmitSpot() {
         });
     };
 
-    const inputClass = 'w-full h-[50px] px-3.5 border-[1.5px] border-ink-300 rounded-2xl bg-surface text-ink-900 text-sm font-medium placeholder:text-ink-400 outline-none focus:border-primary transition-colors';
+    const cardStyle: React.CSSProperties = {
+        background: 'var(--color-admin-surface)',
+        border: '1px solid var(--color-admin-line)',
+        borderRadius: 18,
+        padding: 24,
+    };
+
+    const inputStyle: React.CSSProperties = {
+        width: '100%',
+        padding: '11px 14px',
+        fontSize: 13.5,
+        borderRadius: 12,
+        border: '1px solid var(--color-admin-line)',
+        background: 'var(--color-admin-bg)',
+        color: 'var(--color-admin-ink)',
+        outline: 'none',
+        fontFamily: 'var(--font-sans)',
+    };
+
+    const labelStyle: React.CSSProperties = {
+        display: 'block',
+        fontSize: 13,
+        fontWeight: 700,
+        color: 'var(--color-admin-ink)',
+        marginBottom: 6,
+    };
 
     return (
-        <AppLayout>
-            <Head title="Submit Tempat Kuliner" />
-            <div className="max-w-xl mx-auto px-4 py-8">
-                <Link href="/" className="inline-flex items-center gap-1 text-sm text-ink-500 hover:text-primary mb-4 transition-colors">
-                    <span className="material-symbols-outlined text-base">arrow_back</span>
-                    Kembali ke Explorer
-                </Link>
+        <AdminLayout title="Tambah Tempat">
+            <Head title="Tambah Tempat Kuliner — Admin" />
 
-                <h1 className="font-display text-[22px] font-bold tracking-tight text-ink-900 mb-4">
-                    Ajukan Tempat Baru
-                </h1>
-
-                {/* Info Banner */}
-                <div className="flex gap-2.5 bg-chip border border-ink-300 rounded-2xl px-3.5 py-3 mb-6 text-[12px] leading-relaxed text-chip-ink">
-                    <span className="material-symbols-outlined text-base shrink-0">shield</span>
-                    Setiap tempat yang diajukan akan ditinjau admin dulu (biasanya &lt;1x24 jam) sebelum tampil ke publik — supaya rekomendasi tetap bisa dipercaya.
+            <div className="max-w-4xl">
+                <div className="mb-6">
+                    <h1
+                        className="hidden md:block"
+                        style={{ fontFamily: 'var(--font-admin-display)', fontSize: 22, fontWeight: 700, marginBottom: 4 }}
+                    >
+                        Tambah Tempat Kuliner
+                    </h1>
+                    <p style={{ fontSize: 12.5, color: 'var(--color-admin-mut)' }}>
+                        Tempat kuliner yang ditambahkan oleh Admin akan langsung disetujui dan tampil di halaman Jelajah.
+                    </p>
                 </div>
 
-                <form onSubmit={handleSubmit}>
-                    {/* Name */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">Nama Tempat *</label>
-                        <input
-                            type="text"
-                            value={data.name}
-                            onChange={e => setData('name', e.target.value)}
-                            placeholder="contoh: Warung Soto Bangkong"
-                            className={inputClass}
-                        />
-                        {errors.name && <p className="text-red-600 text-xs mt-1">{errors.name}</p>}
-                    </div>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Info Dasar */}
+                    <div style={cardStyle} className="space-y-4">
+                        <h2 style={{ fontFamily: 'var(--font-admin-display)', fontSize: 15.5, fontWeight: 700 }}>
+                            Informasi Tempat
+                        </h2>
 
-                    {/* Description */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">Deskripsi *</label>
-                        <textarea
-                            value={data.description}
-                            onChange={e => setData('description', e.target.value)}
-                            placeholder="Ceritakan tentang tempat ini..."
-                            rows={4}
-                            className={`${inputClass} !h-auto min-h-[90px] py-3 resize-y`}
-                        />
-                        {errors.description && <p className="text-red-600 text-xs mt-1">{errors.description}</p>}
-                    </div>
-
-                    {/* Category */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">Kategori *</label>
-                        <select
-                            value={data.category_id}
-                            onChange={e => setData('category_id', e.target.value)}
-                            className={inputClass}
-                        >
-                            <option value="">Pilih kategori...</option>
-                            {categories.map(cat => (
-                                <option key={cat.id} value={cat.id}>{cat.name}</option>
-                            ))}
-                        </select>
-                        {errors.category_id && <p className="text-red-600 text-xs mt-1">{errors.category_id}</p>}
-                    </div>
-
-                    {/* Tags */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">
-                            Tag <span className="text-ink-500 font-medium">(pilih yang sesuai)</span>
-                        </label>
-                        <div className="flex flex-wrap gap-2">
-                            {tags.map(tag => (
-                                <button
-                                    key={tag.id}
-                                    type="button"
-                                    onClick={() => handleTagToggle(tag.id)}
-                                    className={`text-[11.5px] font-semibold px-3.5 py-2 rounded-full border-[1.5px] transition-colors ${
-                                        data.tags.includes(tag.id)
-                                            ? 'border-primary bg-primary/10 text-primary'
-                                            : 'border-ink-300 bg-surface text-ink-500'
-                                    }`}
-                                >
-                                    {tag.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Address / Geocoding */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">Alamat</label>
-                        <div className="flex gap-2">
+                        <div>
+                            <label style={labelStyle}>Nama Tempat *</label>
                             <input
                                 type="text"
-                                value={addressInput}
-                                onChange={e => { setAddressInput(e.target.value); setGeocodeFound(false); }}
-                                placeholder="contoh: Jl. Pandanaran No. 1"
-                                className={`${inputClass} flex-1`}
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                placeholder="Contoh: Warung Soto Bangkong Semarang"
+                                style={inputStyle}
+                                required
                             />
-                            <button
-                                type="button"
-                                onClick={handleGeocode}
-                                disabled={geocodeLoading}
-                                className="h-[50px] px-3.5 rounded-2xl bg-ink-900 text-background-light text-xs font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-50 transition-opacity"
-                            >
-                                <span className="material-symbols-outlined text-base">my_location</span>
-                                {geocodeLoading ? '...' : 'Cari'}
-                            </button>
+                            {errors.name && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.name}</p>}
                         </div>
-                        {geocodeFound && (
-                            <div className="flex items-start gap-1.5 mt-2 text-[10.5px] font-semibold leading-relaxed text-secondary-700">
-                                <span className="material-symbols-outlined text-sm">check_circle</span>
-                                Koordinat ditemukan: {data.latitude}, {data.longitude} — geser pin di peta kalau kurang tepat.
+
+                        <div>
+                            <label style={labelStyle}>Deskripsi *</label>
+                            <textarea
+                                value={data.description}
+                                onChange={(e) => setData('description', e.target.value)}
+                                placeholder="Ceritakan cita rasa, menu andalan, dan keunikan tempat kuliner ini..."
+                                rows={4}
+                                style={{ ...inputStyle, resize: 'vertical' }}
+                                required
+                            />
+                            {errors.description && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.description}</p>}
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label style={labelStyle}>Kategori *</label>
+                                <select
+                                    value={data.category_id}
+                                    onChange={(e) => setData('category_id', e.target.value)}
+                                    style={inputStyle}
+                                    required
+                                >
+                                    <option value="">-- Pilih kategori --</option>
+                                    {categories.map((cat) => (
+                                        <option key={cat.id} value={cat.id}>
+                                            {cat.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.category_id && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.category_id}</p>}
+                            </div>
+
+                            <div>
+                                <label style={labelStyle}>Wilayah / Daerah</label>
+                                <select
+                                    value={selectedRegionTagId}
+                                    onChange={(e) => handleRegionChange(e.target.value)}
+                                    style={inputStyle}
+                                >
+                                    <option value="">-- Pilih wilayah / kota --</option>
+                                    {regionTags.map((region) => (
+                                        <option key={region.id} value={region.id}>
+                                            {region.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Culinary Attribute Tags (non-region only) */}
+                        {attributeTags.length > 0 && (
+                            <div>
+                                <label style={labelStyle}>
+                                    Tag Kuliner{' '}
+                                    <span style={{ fontWeight: 500, color: 'var(--color-admin-mut)', fontSize: 12 }}>
+                                        (opsional — ciri khas tempat &amp; makanan)
+                                    </span>
+                                </label>
+                                <div className="flex flex-wrap gap-2">
+                                    {attributeTags.map((tag) => {
+                                        const active = selectedAttrTagIds.includes(tag.id);
+                                        return (
+                                            <button
+                                                key={tag.id}
+                                                type="button"
+                                                onClick={() => handleTagToggle(tag.id)}
+                                                style={{
+                                                    padding: '7px 13px',
+                                                    borderRadius: 999,
+                                                    fontSize: 12,
+                                                    fontWeight: active ? 700 : 500,
+                                                    cursor: 'pointer',
+                                                    border: active
+                                                        ? '1.5px solid var(--color-admin-accent)'
+                                                        : '1px solid var(--color-admin-line)',
+                                                    background: active ? 'rgba(224,138,62,.18)' : 'var(--color-admin-bg)',
+                                                    color: active ? 'var(--color-admin-accent)' : 'var(--color-admin-mut)',
+                                                    transition: 'all 0.15s',
+                                                }}
+                                            >
+                                                {tag.name}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
                         )}
                     </div>
 
-                    {/* Lat/Lng */}
-                    <div className="grid grid-cols-2 gap-3 mb-4">
+                    {/* Lokasi & Peta Interaktif */}
+                    <div style={cardStyle} className="space-y-4">
                         <div>
-                            <label className="block text-sm font-bold text-ink-700 mb-1.5">Latitude *</label>
-                            <input type="text" value={data.latitude} onChange={e => setData('latitude', e.target.value)} className={inputClass} placeholder="-6.9822" />
-                            {errors.latitude && <p className="text-red-600 text-xs mt-1">{errors.latitude}</p>}
+                            <h2 style={{ fontFamily: 'var(--font-admin-display)', fontSize: 15.5, fontWeight: 700 }}>
+                                Lokasi &amp; Titik Peta
+                            </h2>
+                            <p style={{ fontSize: 12, color: 'var(--color-admin-mut)', marginTop: 2 }}>
+                                Cari alamat, gunakan GPS, atau klik langsung pada peta untuk menentukan titik koordinat.
+                            </p>
                         </div>
-                        <div>
-                            <label className="block text-sm font-bold text-ink-700 mb-1.5">Longitude *</label>
-                            <input type="text" value={data.longitude} onChange={e => setData('longitude', e.target.value)} className={inputClass} placeholder="110.4180" />
-                            {errors.longitude && <p className="text-red-600 text-xs mt-1">{errors.longitude}</p>}
-                        </div>
-                    </div>
 
-                    {/* Price */}
-                    <div className="mb-4">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">Harga Rata-rata (Rp) *</label>
-                        <input
-                            type="number"
-                            value={data.price}
-                            onChange={e => setData('price', e.target.value)}
-                            placeholder="15000"
-                            className={inputClass}
+                        <LocationPickerMap
+                            theme="dark"
+                            latitude={data.latitude}
+                            longitude={data.longitude}
+                            onChangeCoords={(lat, lng) => {
+                                setData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
+                            }}
+                            onAddressFound={(foundAddr) => {
+                                if (!data.address.trim()) {
+                                    setData('address', foundAddr);
+                                }
+                            }}
                         />
-                        {errors.price && <p className="text-red-600 text-xs mt-1">{errors.price}</p>}
+
+                        <div>
+                            <label style={labelStyle}>Alamat Lengkap</label>
+                            <input
+                                type="text"
+                                value={data.address}
+                                onChange={(e) => setData('address', e.target.value)}
+                                placeholder="Contoh: Jl. Brigjen Katamso No. 1, Semarang"
+                                style={inputStyle}
+                            />
+                            {errors.address && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.address}</p>}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label style={labelStyle}>Latitude *</label>
+                                <input
+                                    type="text"
+                                    value={data.latitude}
+                                    onChange={(e) => setData('latitude', e.target.value)}
+                                    placeholder="-6.982200"
+                                    style={inputStyle}
+                                    required
+                                />
+                                {errors.latitude && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.latitude}</p>}
+                            </div>
+                            <div>
+                                <label style={labelStyle}>Longitude *</label>
+                                <input
+                                    type="text"
+                                    value={data.longitude}
+                                    onChange={(e) => setData('longitude', e.target.value)}
+                                    placeholder="110.418000"
+                                    style={inputStyle}
+                                    required
+                                />
+                                {errors.longitude && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.longitude}</p>}
+                            </div>
+                        </div>
                     </div>
 
-                    {/* Photos */}
-                    <div className="mb-7">
-                        <label className="block text-sm font-bold text-ink-700 mb-1.5">
-                            Foto <span className="text-ink-500 font-medium">(maks. 3, JPG/PNG di bawah 5MB)</span>
-                        </label>
+                    {/* Harga, Jam, Kontak & Foto */}
+                    <div style={cardStyle} className="space-y-4">
+                        <h2 style={{ fontFamily: 'var(--font-admin-display)', fontSize: 15.5, fontWeight: 700 }}>
+                            Harga, Operasional &amp; Foto
+                        </h2>
 
-                        {previewImages.length > 0 && (
-                            <div className="flex flex-wrap gap-2.5 mb-3">
-                                {previewImages.map((src, idx) => (
-                                    <div key={idx} className="relative w-14 h-14 rounded-xl overflow-hidden border border-ink-300">
-                                        <img src={src} alt="preview" className="w-full h-full object-cover" />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label style={labelStyle}>Harga Rata-rata (Rp) *</label>
+                                <div className="relative">
+                                    <span
+                                        style={{
+                                            position: 'absolute',
+                                            left: 14,
+                                            top: '50%',
+                                            transform: 'translateY(-50%)',
+                                            fontSize: 13,
+                                            fontWeight: 700,
+                                            color: 'var(--color-admin-mut)',
+                                        }}
+                                    >
+                                        Rp
+                                    </span>
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={formatRibuan(data.price)}
+                                        onChange={(e) => setData('price', parseRibuan(e.target.value))}
+                                        placeholder="25.000"
+                                        style={{ ...inputStyle, paddingLeft: 42 }}
+                                        required
+                                    />
+                                </div>
+                                {errors.price && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.price}</p>}
+                            </div>
+
+                            <div>
+                                <label style={labelStyle}>Jam Operasional</label>
+                                <input
+                                    type="text"
+                                    value={data.opening_hours}
+                                    onChange={(e) => setData('opening_hours', e.target.value)}
+                                    placeholder="Contoh: 08:00 - 22:00 WIB"
+                                    style={inputStyle}
+                                />
+                            </div>
+
+                            <div>
+                                <label style={labelStyle}>No. WhatsApp Tempat</label>
+                                <input
+                                    type="text"
+                                    value={data.contact_phone}
+                                    onChange={(e) => setData('contact_phone', e.target.value)}
+                                    placeholder="Contoh: 6281234567890"
+                                    style={inputStyle}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Daftar Menu & Harga */}
+                        <div
+                            style={{
+                                background: 'var(--color-admin-bg)',
+                                border: '1px solid var(--color-admin-line)',
+                                borderRadius: 16,
+                                padding: 16,
+                            }}
+                            className="space-y-4"
+                        >
+                            <div className="flex items-center justify-between gap-3">
+                                <div>
+                                    <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--color-admin-accent)', display: 'block' }}>
+                                        Daftar Menu (Opsional)
+                                    </span>
+                                    <h3 style={{ fontFamily: 'var(--font-admin-display)', fontSize: 15, fontWeight: 700 }}>
+                                        Menu &amp; Harga ({data.menu_items.length})
+                                    </h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={addMenuItem}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 4,
+                                        padding: '8px 13px',
+                                        borderRadius: 10,
+                                        background: 'var(--color-admin-accent)',
+                                        color: '#fff',
+                                        fontSize: 12,
+                                        fontWeight: 700,
+                                        border: 'none',
+                                        cursor: 'pointer',
+                                    }}
+                                >
+                                    <span className="material-symbols-outlined text-sm">add</span>
+                                    Tambah Menu
+                                </button>
+                            </div>
+
+                            <div className="space-y-3">
+                                {data.menu_items.map((item, idx) => (
+                                    <div
+                                        key={idx}
+                                        style={{
+                                            background: 'var(--color-admin-surface)',
+                                            border: '1px solid var(--color-admin-line)',
+                                            borderRadius: 14,
+                                            padding: 14,
+                                        }}
+                                        className="space-y-3"
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-admin-accent)' }}>
+                                                Menu #{idx + 1}
+                                            </span>
+                                            {data.menu_items.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeMenuItem(idx)}
+                                                    style={{ fontSize: 12, fontWeight: 700, color: '#ff8a68', background: 'none', border: 'none', cursor: 'pointer' }}
+                                                >
+                                                    Hapus Menu
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                            <div className="sm:col-span-2">
+                                                <label style={{ ...labelStyle, fontSize: 11.5 }}>Nama Menu</label>
+                                                <input
+                                                    type="text"
+                                                    value={item.name}
+                                                    onChange={(e) => updateMenuItem(idx, 'name', e.target.value)}
+                                                    placeholder="Contoh: Soto Ayam Komplit"
+                                                    style={{ ...inputStyle, padding: '9px 12px', fontSize: 12.5 }}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label style={{ ...labelStyle, fontSize: 11.5 }}>Harga Jual (Rp)</label>
+                                                <input
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={formatRibuan(item.price)}
+                                                    onChange={(e) => updateMenuItem(idx, 'price', parseRibuan(e.target.value))}
+                                                    placeholder="25.000"
+                                                    style={{ ...inputStyle, padding: '9px 12px', fontSize: 12.5 }}
+                                                />
+                                            </div>
+                                            <div>
+                                                <label style={{ ...labelStyle, fontSize: 11.5 }}>Harga Coret (Rp)</label>
+                                                <input
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={formatRibuan(item.original_price)}
+                                                    onChange={(e) => updateMenuItem(idx, 'original_price', parseRibuan(e.target.value))}
+                                                    placeholder="30.000"
+                                                    style={{ ...inputStyle, padding: '9px 12px', fontSize: 12.5 }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div>
+                                                <label style={{ ...labelStyle, fontSize: 11.5 }}>Label Badge</label>
+                                                <input
+                                                    type="text"
+                                                    value={item.badge}
+                                                    onChange={(e) => updateMenuItem(idx, 'badge', e.target.value)}
+                                                    placeholder="Contoh: Best Seller"
+                                                    style={{ ...inputStyle, padding: '9px 12px', fontSize: 12.5 }}
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-2">
+                                                <label style={{ ...labelStyle, fontSize: 11.5 }}>Deskripsi Singkat Menu</label>
+                                                <input
+                                                    type="text"
+                                                    value={item.desc}
+                                                    onChange={(e) => updateMenuItem(idx, 'desc', e.target.value)}
+                                                    placeholder="Contoh: Kuah rempah hangat dengan perkedel & sate kerang"
+                                                    style={{ ...inputStyle, padding: '9px 12px', fontSize: 12.5 }}
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
                                 ))}
                             </div>
-                        )}
+                        </div>
 
-                        <label className="flex flex-col items-center gap-1.5 text-center px-4 py-4 rounded-2xl border-[1.5px] border-dashed border-primary bg-primary/5 text-primary cursor-pointer transition-colors">
-                            <span className="material-symbols-outlined text-2xl">add_photo_alternate</span>
-                            <span className="text-sm font-bold">
-                                {previewImages.length > 0 ? 'Ganti Foto' : 'Seret foto ke sini atau ketuk untuk unggah'}
-                            </span>
-                            <span className="text-[11px] font-medium text-ink-500">Foto close-up makanan biasanya paling menarik perhatian</span>
-                            <input
-                                type="file"
-                                multiple
-                                accept="image/*"
-                                className="hidden"
-                                onChange={handleFileChange}
-                            />
-                        </label>
+                        <div>
+                            <label style={labelStyle}>
+                                Foto Tempat{' '}
+                                <span style={{ fontWeight: 500, color: 'var(--color-admin-mut)', fontSize: 12 }}>
+                                    (maks. 3 foto, JPG/PNG/WebP di bawah 5MB)
+                                </span>
+                            </label>
+
+                            {previewImages.length > 0 && (
+                                <div className="flex flex-wrap gap-3 mb-3">
+                                    {previewImages.map((src, idx) => (
+                                        <div
+                                            key={idx}
+                                            style={{
+                                                width: 72,
+                                                height: 72,
+                                                borderRadius: 12,
+                                                overflow: 'hidden',
+                                                border: '1px solid var(--color-admin-line)',
+                                            }}
+                                        >
+                                            <img src={src} alt="preview" className="w-full h-full object-cover" />
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <label
+                                className="flex flex-col items-center gap-1.5 text-center px-4 py-5 rounded-2xl cursor-pointer transition-colors"
+                                style={{
+                                    border: '1.5px dashed var(--color-admin-accent)',
+                                    background: 'rgba(224,138,62,.08)',
+                                    color: 'var(--color-admin-accent)',
+                                }}
+                            >
+                                <span className="material-symbols-outlined text-2xl">add_photo_alternate</span>
+                                <span style={{ fontSize: 13, fontWeight: 700 }}>
+                                    {previewImages.length > 0 ? 'Ganti Foto Terpilih' : 'Klik untuk unggah foto tempat'}
+                                </span>
+                                <span style={{ fontSize: 11.5, color: 'var(--color-admin-mut)' }}>
+                                    Foto close-up makanan biasanya paling menarik perhatian pengunjung
+                                </span>
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={handleFileChange}
+                                />
+                            </label>
+                        </div>
                     </div>
 
-                    {/* Submit */}
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="w-full h-[50px] rounded-2xl bg-primary text-white text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-primary/90 disabled:opacity-50 transition-colors"
-                    >
-                        <span className="material-symbols-outlined text-lg">send</span>
-                        {processing ? 'Mengirim...' : 'Ajukan Tempat Ini'}
-                    </button>
+                    <div className="flex justify-end">
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 8,
+                                padding: '12px 24px',
+                                borderRadius: 12,
+                                background: 'var(--color-admin-accent)',
+                                color: '#fff',
+                                fontSize: 13.5,
+                                fontWeight: 700,
+                                border: 'none',
+                                cursor: processing ? 'not-allowed' : 'pointer',
+                                opacity: processing ? 0.6 : 1,
+                            }}
+                        >
+                            <span className="material-symbols-outlined text-lg">publish</span>
+                            {processing ? 'Menyimpan...' : 'Simpan & Tayangkan Langsung'}
+                        </button>
+                    </div>
                 </form>
             </div>
-        </AppLayout>
+        </AdminLayout>
     );
 }

@@ -13,11 +13,15 @@ class SpotApiController extends Controller
      */
     public function index()
     {
-        $spots = CulinarySpot::with(['category', 'tags'])->paginate(10);
-        
+        $spots = CulinarySpot::with(['category', 'tags'])
+            ->approved()
+            ->active()
+            ->withRatingStats()
+            ->paginate(10);
+
         return response()->json([
             'success' => true,
-            'data' => $spots
+            'data' => $spots,
         ]);
     }
 
@@ -26,6 +30,14 @@ class SpotApiController extends Controller
      */
     public function store(Request $request)
     {
+        $role = $request->user()->role ?? 'user';
+        if (! in_array($role, ['merchant', 'admin'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Merchant atau Admin yang dapat menambahkan tempat kuliner.',
+            ], 403);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
@@ -33,38 +45,50 @@ class SpotApiController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'category_id' => 'required|exists:categories,id',
-            'price' => 'nullable|numeric'
+            'price' => 'nullable|numeric',
         ]);
 
         $validated['owner_id'] = $request->user()->id;
-        $validated['status'] = 'approved'; // Or pending, depending on business logic
+        $validated['submitted_by'] = $request->user()->id;
+        $validated['status'] = $role === 'admin' ? 'approved' : 'pending';
 
         $spot = CulinarySpot::create($validated);
 
         return response()->json([
             'success' => true,
             'message' => 'Spot created successfully',
-            'data' => $spot
+            'data' => $spot,
         ], 201);
     }
 
     /**
      * Display the specified culinary spot
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $spot = CulinarySpot::with(['category', 'tags', 'reviews'])->find($id);
 
-        if (!$spot) {
+        if (! $spot) {
             return response()->json([
                 'success' => false,
-                'message' => 'Spot not found'
+                'message' => 'Spot not found',
+            ], 404);
+        }
+
+        $user = $request->user();
+        $isAdmin = $user && $user->role === 'admin';
+        $isOwner = $user && (int) $spot->owner_id === (int) $user->id;
+
+        if ($spot->status !== 'approved' && ! $isAdmin && ! ($spot->status === 'pending' && $isOwner)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Spot not found',
             ], 404);
         }
 
         return response()->json([
             'success' => true,
-            'data' => $spot
+            'data' => $spot,
         ]);
     }
 

@@ -9,7 +9,7 @@ class Favorite extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'culinary_spot_id'];
+    protected $fillable = ['user_id', 'culinary_spot_id', 'folder_name'];
 
     public function user()
     {

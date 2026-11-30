@@ -28,7 +28,7 @@ class GeocodeController extends Controller
 
         $data = Cache::remember($cacheKey, now()->addDay(), function () use ($address) {
             $response = Http::withHeaders([
-                'User-Agent' => 'SemarangFoodExplorer/1.0 (contact@semarangfoodexplorer.test)'
+                'User-Agent' => 'JAVAFoodExplorer/1.0 (contact@javafood.id)'
             ])->get('https://nominatim.openstreetmap.org/search', [
                 'q' => $address,
                 'format' => 'json',
@@ -80,7 +80,7 @@ class GeocodeController extends Controller
 
         $data = Cache::remember($cacheKey, now()->addDay(), function () use ($request) {
             $response = Http::withHeaders([
-                'User-Agent' => 'SemarangFoodExplorer/1.0',
+                'User-Agent' => 'JAVAFoodExplorer/1.0',
             ])->get('https://nominatim.openstreetmap.org/reverse', [
                 'lat' => $request->lat,
                 'lon' => $request->lng,

@@ -11,8 +11,12 @@ use Inertia\Inertia;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
+        if ($request->boolean('direct')) {
+            $request->session()->forget('url.intended');
+        }
+
         return Inertia::render('Auth/Login');
     }
 
@@ -27,11 +31,22 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
-            if ($user->isMerchant()) {
-                return redirect()->intended('/merchant/dashboard');
+            $intended = (string) $request->session()->pull('url.intended', '');
+            $intendedPath = parse_url($intended, PHP_URL_PATH) ?: '';
+
+            if ($user->isAdmin()) {
+                $targetUrl = str_starts_with($intendedPath, '/admin') ? $intended : '/admin/dashboard';
+            } elseif ($user->isMerchant()) {
+                $targetUrl = str_starts_with($intendedPath, '/merchant') ? $intended : '/merchant/dashboard';
+            } else {
+                $targetUrl = $intended !== '' ? $intended : '/';
             }
 
-            return redirect()->intended('/');
+            if ($request->header('X-Inertia')) {
+                return Inertia::location($targetUrl);
+            }
+
+            return redirect($targetUrl);
         }
 
         return back()->withErrors([
@@ -46,20 +61,27 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role' => ['nullable', 'string', 'in:user,merchant'],
         ]);
 
+        $role = $validated['role'] ?? 'user';
+
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'user',
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => $role,
         ]);
 
         Auth::login($user);
+
+        if ($role === 'merchant') {
+            return redirect('/merchant/dashboard');
+        }
 
         return redirect('/');
     }
@@ -69,6 +91,10 @@ class AuthController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($request->header('X-Inertia')) {
+            return Inertia::location('/');
+        }
 
         return redirect('/');
     }

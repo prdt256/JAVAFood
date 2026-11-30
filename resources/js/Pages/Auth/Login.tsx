@@ -20,15 +20,37 @@ export default function Login() {
             <div className="min-h-screen bg-background-light flex flex-col">
                 {/* Hero — plain warm gradient, no photo, so the text always stays legible */}
                 <div className="relative h-56 sm:h-64 shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--color-primary-100)_0%,var(--color-background-light)_65%)]">
-                    <Link href="/" className="absolute inset-x-0 bottom-7 text-center px-10">
-                        <p className="text-[10px] font-bold tracking-[0.24em] uppercase text-primary mb-3">
-                            Jelajah Kuliner
-                        </p>
-                        <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink-900">
-                            Semarang.
+                    {/* Top Navigation: Back / Close button */}
+                    <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
+                        <Link
+                            href="/"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/90 hover:bg-surface text-ink-700 hover:text-ink-950 font-bold text-xs shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+                            aria-label="Kembali ke Beranda"
+                        >
+                            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                            <span>Kembali</span>
+                        </Link>
+                        <Link
+                            href="/"
+                            className="w-8 h-8 rounded-full bg-surface/90 hover:bg-surface text-ink-500 hover:text-ink-900 flex items-center justify-center shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+                            aria-label="Tutup"
+                            title="Tutup & Kembali ke Beranda"
+                        >
+                            <span className="material-symbols-outlined text-[18px]">close</span>
+                        </Link>
+                    </div>
+
+                    <Link href="/" className="absolute inset-x-0 bottom-5 text-center px-10 flex flex-col items-center">
+                        <img
+                            src="/images/javafood-logo.png?v=3"
+                            alt="JAVAFood Logo"
+                            className="h-16 w-16 rounded-2xl object-contain bg-white border border-primary/20 p-1 shadow-md mb-2"
+                        />
+                        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink-900">
+                            JAVA<span className="text-primary">Food</span> Explorer
                         </h1>
-                        <p className="text-xs font-medium text-ink-500 mt-2.5 leading-relaxed">
-                            Temukan kuliner otentik kota Semarang — dari lumpia sampai tahu gimbal.
+                        <p className="text-xs font-medium text-ink-500 mt-1 leading-relaxed">
+                            Temukan kuliner otentik Jawa — lintas Kota & Kabupaten.
                         </p>
                     </Link>
                 </div>

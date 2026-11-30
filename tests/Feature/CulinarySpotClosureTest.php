@@ -12,7 +12,7 @@ class CulinarySpotClosureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_authenticated_user_can_report_closure(): void
+    public function test_normal_user_cannot_close_spot(): void
     {
         $user = User::factory()->create(['role' => 'user']);
         $category = Category::create(['name' => 'Restoran']);
@@ -31,10 +31,32 @@ class CulinarySpotClosureTest extends TestCase
             'reason' => 'Ruko dibongkar dan tutup selamanya'
         ]);
 
+        $response->assertForbidden();
+    }
+
+    public function test_admin_can_close_spot(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Restoran']);
+        
+        $spot = CulinarySpot::create([
+            'name' => 'Toko Enak Tutup',
+            'description' => 'Enak sekali',
+            'latitude' => -6.9822,
+            'longitude' => 110.4091,
+            'price' => 15000,
+            'category_id' => $category->id,
+            'status' => 'approved'
+        ]);
+
+        $response = $this->actingAs($admin)->post("/spot/{$spot->id}/report-close", [
+            'reason' => 'Ruko dibongkar dan tutup selamanya'
+        ]);
+
         $response->assertRedirect();
         
         $spot->refresh();
-        $this->assertEquals('pending_close', $spot->status);
+        $this->assertEquals('closed', $spot->status);
         $this->assertEquals('Ruko dibongkar dan tutup selamanya', $spot->closed_reason);
     }
 

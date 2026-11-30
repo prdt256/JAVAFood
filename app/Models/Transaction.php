@@ -12,7 +12,9 @@ class Transaction extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'is_extension' => 'boolean',
             'paid_at' => 'datetime',
+            'rejected_at' => 'datetime',
         ];
     }
 
@@ -24,6 +26,11 @@ class Transaction extends Model
     public function culinarySpot()
     {
         return $this->belongsTo(CulinarySpot::class, 'spot_id');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function isPaid(): bool

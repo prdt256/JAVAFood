@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CulinarySpotController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MerchantDashboardController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TransactionController;
@@ -13,8 +14,13 @@ use Illuminate\Support\Facades\Route;
 | Public Routes
 |--------------------------------------------------------------------------
 */
-Route::get('/', [CulinarySpotController::class, 'index']);
-Route::get('/spot/submit', [CulinarySpotController::class, 'createSubmission'])->middleware('auth')->name('spot.submit');
+Route::get('/', [CulinarySpotController::class, 'landing'])->name('home');
+Route::get('/jelajah', [CulinarySpotController::class, 'index'])->name('explore');
+Route::get('/about', function () {
+    return \Inertia\Inertia::render('About');
+})->name('about');
+Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
+Route::get('/spot/submit', [CulinarySpotController::class, 'createSubmission'])->middleware(['auth', 'role:admin'])->name('spot.submit');
 Route::get('/spot/{id}', [CulinarySpotController::class, 'show']);
 
 // Navigation pages moved to auth group
@@ -39,12 +45,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Navigation pages (Favorites, Orders, Profile)
+    // Navigation pages (Favorites, Profile — legacy /orders redirects cleanly to /favorites)
     Route::get('/favorites', [\App\Http\Controllers\FavoriteController::class, 'index'])->name('favorites');
-
-    Route::get('/orders', function () {
-        return \Inertia\Inertia::render('Orders');
-    })->name('orders');
+    Route::redirect('/orders', '/favorites')->name('orders');
 
     Route::get('/profile', function () {
         return \Inertia\Inertia::render('Profile');
@@ -53,17 +56,24 @@ Route::middleware('auth')->group(function () {
     // Reviews
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::post('/reviews/{id}/reply', [ReviewController::class, 'reply'])->middleware('role:merchant,admin')->name('reviews.reply');
 
-    // Submit Spot (User Contribution)
-    Route::post('/spot/submit', [CulinarySpotController::class, 'submit'])->name('spot.submit.store');
-    Route::post('/spot/{id}/report-close', [CulinarySpotController::class, 'reportClose'])->name('spot.report-close');
+    // Direct Spot Submission & Management (Admin Only)
+    Route::post('/spot/submit', [CulinarySpotController::class, 'submit'])->middleware('role:admin')->name('spot.submit.store');
+    Route::post('/spot/{id}/report-close', [CulinarySpotController::class, 'reportClose'])->middleware('role:admin')->name('spot.report-close');
 
-    // Transactions (Promoted Culinary)
+    // Transactions (Promoted Culinary — verified & approved by Admin)
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
-    Route::get('/transactions/{orderId}/simulate-paid', [TransactionController::class, 'webhookSimulate'])->name('transactions.simulate-paid');
 
-    // Favorites
+    // Favorites (and Member-only Folder organization)
     Route::post('/favorites/{id}', [\App\Http\Controllers\FavoriteController::class, 'toggle'])->name('favorites.toggle');
+    Route::put('/favorites/{id}/folder', [\App\Http\Controllers\FavoriteController::class, 'updateFolder'])->name('favorites.folder');
+
+    // Membership (Free Tier vs Paid Tier), Buah Tangan & CS Chat
+    Route::post('/membership/subscribe', [MembershipController::class, 'subscribe'])->name('membership.subscribe');
+    Route::post('/membership/claim-buah-tangan', [MembershipController::class, 'claimBuahTangan'])->name('membership.claim');
+    Route::post('/support/messages', [MembershipController::class, 'sendMessage'])->name('support.messages.store');
+    Route::post('/notifications/read-all', [MembershipController::class, 'markNotificationsRead'])->name('notifications.read-all');
 
     // Profile Management
     Route::get('/profile/edit', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
@@ -97,8 +107,15 @@ Route::middleware(['auth', 'role:merchant,admin'])->prefix('merchant')->group(fu
     // Promotion
     Route::get('/promotion', [MerchantDashboardController::class, 'promotion'])->name('merchant.promotion');
 
+    // Membership (inside Merchant panel)
+    Route::get('/membership', [MerchantDashboardController::class, 'membership'])->name('merchant.membership');
+    Route::post('/membership/apply-seo', [MerchantDashboardController::class, 'applySeo'])->name('merchant.membership.apply-seo');
+
     // Payments History
     Route::get('/payments', [MerchantDashboardController::class, 'payments'])->name('merchant.payments');
+
+    // Activity Logs
+    Route::get('/logs', [MerchantDashboardController::class, 'logs'])->name('merchant.logs');
 });
 
 /*
@@ -112,6 +129,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/spots/{id}/approve', [AdminController::class, 'approveSpot'])->name('admin.spots.approve');
     Route::post('/spots/{id}/reject', [AdminController::class, 'rejectSpot'])->name('admin.spots.reject');
     Route::post('/spots/{id}/close', [AdminController::class, 'markClosed'])->name('admin.spots.close');
+    Route::post('/spots/{id}/toggle-promote', [AdminController::class, 'togglePromote'])->name('admin.spots.toggle-promote');
+    Route::put('/spots/{id}/assign-owner', [AdminController::class, 'assignOwner'])->name('admin.spots.assign-owner');
+    Route::put('/users/{id}/role', [AdminController::class, 'updateUserRole'])->name('admin.users.role');
+    Route::post('/transactions/{id}/approve', [AdminController::class, 'approveTransaction'])->name('admin.transactions.approve');
+    Route::post('/transactions/{id}/reject', [AdminController::class, 'rejectTransaction'])->name('admin.transactions.reject');
+    Route::post('/support/{userId}/reply', [AdminController::class, 'replySupport'])->name('admin.support.reply');
     Route::delete('/reviews/{id}', [AdminController::class, 'deleteReview'])->name('admin.reviews.delete');
 
     // Legacy admin CRUD

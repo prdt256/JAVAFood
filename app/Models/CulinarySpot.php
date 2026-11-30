@@ -14,7 +14,7 @@ class CulinarySpot extends Model implements HasMedia
 
     protected $guarded = [];
 
-    protected $appends = ['average_rating', 'review_count'];
+    protected $appends = ['average_rating', 'review_count', 'image_url'];
 
     protected function casts(): array
     {
@@ -23,6 +23,9 @@ class CulinarySpot extends Model implements HasMedia
             'latitude' => 'float',
             'longitude' => 'float',
             'price' => 'float',
+            'menu_items' => 'array',
+            'social_links' => 'array',
+            'gallery_urls' => 'array',
         ];
     }
 
@@ -83,19 +86,63 @@ class CulinarySpot extends Model implements HasMedia
     }
 
     /**
-     * Computed average rating from reviews.
+     * Scope: eager-load review aggregates in a single SQL query (prevents N+1).
      */
-    public function getAverageRatingAttribute(): float
+    public function scopeWithRatingStats($query)
     {
-        return round($this->reviews()->avg('rating') ?? 0, 1);
+        return $query->withAvg('reviews', 'rating')->withCount('reviews');
     }
 
     /**
-     * Computed review count.
+     * Computed average rating from reviews (uses eager-loaded value when available).
+     */
+    public function getAverageRatingAttribute(): float
+    {
+        if (array_key_exists('reviews_avg_rating', $this->attributes)) {
+            return round((float) ($this->attributes['reviews_avg_rating'] ?? 0), 1);
+        }
+
+        if ($this->relationLoaded('reviews')) {
+            return round((float) ($this->reviews->avg('rating') ?? 0), 1);
+        }
+
+        return round((float) ($this->reviews()->avg('rating') ?? 0), 1);
+    }
+
+    /**
+     * Computed review count (uses eager-loaded value when available).
      */
     public function getReviewCountAttribute(): int
     {
+        if (array_key_exists('reviews_count', $this->attributes)) {
+            return (int) ($this->attributes['reviews_count'] ?? 0);
+        }
+
+        if ($this->relationLoaded('reviews')) {
+            return $this->reviews->count();
+        }
+
         return $this->reviews()->count();
+    }
+
+    /**
+     * Computed primary image URL (uploaded Spatie media first, then seeded gallery_urls).
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        $firstMedia = $this->relationLoaded('media')
+            ? $this->media->first()
+            : $this->getFirstMedia('photos');
+
+        if ($firstMedia) {
+            return $firstMedia->getUrl();
+        }
+
+        if (is_array($this->gallery_urls) && ! empty($this->gallery_urls[0])) {
+            return (string) $this->gallery_urls[0];
+        }
+
+        return null;
     }
 
     /**
