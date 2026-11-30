@@ -40,7 +40,7 @@
 - **Dashboard Analitik (`/merchant/dashboard`)** — Statistik kunjungan/klik, grafik Recharts, Skor Kesehatan SEO per toko, serta fitur **Balasan Resmi Pemilik Toko** pada ulasan pelanggan.
 - **Toko Saya & Tambah/Edit Toko (`/merchant/shops`, `/merchant/shop/create`)** — Pengajuan dan pengelolaan toko lengkap dengan **Peta Interaktif (`LocationPickerMap`)**, dropdown Wilayah, tag kuliner terpisah, editor Daftar Menu & Harga (separator ribuan), dan pelacakan status (`Tayang Publik`, `Menunggu Verifikasi Admin`, `Ditolak Admin`, `Tutup`).
 - **Promosi Toko (`/merchant/promotion`)** — Daftar toko yang sudah aktif dipromosikan, status pengajuan menunggu, dan modal wizard paket **Silver / Gold / Platinum** dengan verifikasi langsung Admin.
-- **Membership Terintegrasi (`/merchant/membership`)** — Akses langsung Ruang Member (Tools SEO Toko, Riset Kata Kunci Lokal, Bank Template Iklan, Voucher Mitra, Klaim Buah Tangan, & Audit VIP Sultan) tanpa meninggalkan panel Merchant.
+- **Membership Terintegrasi (`/merchant/membership`)** — Akses langsung Ruang Member (Kalkulator Skor SEO Toko yang terhubung ke data toko asli & dapat menyimpan optimasi langsung, Riset Kata Kunci Lokal, Bank Template Iklan, Voucher Mitra, Klaim Buah Tangan, & Audit VIP Sultan) tanpa meninggalkan panel Merchant.
 - **Riwayat Pembayaran & Log Aktivitas (`/merchant/payments`, `/merchant/logs`)** — Pantau seluruh status pembayaran dan riwayat aktivitas toko maupun keputusan Admin.
 
 ### Panel Admin (`/admin/dashboard`, `/spot/submit`)
@@ -120,8 +120,8 @@ JAVAFood/
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/ZhengDhitoX002/semarang-food-explorer.git
-cd semarang-food-explorer
+git clone https://github.com/prdt256/JAVAFood.git
+cd JAVAFood
 ```
 
 ### 2. Install Dependencies
@@ -225,6 +225,7 @@ Setelah menjalankan `php artisan migrate --seed`, akun berikut tersedia (semua p
 | `GET` / `POST` | `/merchant/shop/create` | Merchant / Admin | Daftarkan toko baru + peta interaktif |
 | `GET` | `/merchant/promotion` | Merchant / Admin | Status promosi toko & modal paket |
 | `GET` | `/merchant/membership` | Merchant / Admin | Ruang Member di dalam panel Merchant |
+| `POST` | `/merchant/membership/apply-seo` | Merchant / Admin | Simpan optimasi nama & deskripsi dari Kalkulator SEO ke toko |
 | `GET` | `/merchant/payments` | Merchant / Admin | Riwayat pembayaran promosi & membership |
 | `GET` | `/merchant/logs` | Merchant / Admin | Log aktivitas merchant & keputusan Admin |
 | `GET` | `/admin/dashboard` | Admin | Panel Admin (moderasi, pembayaran, CS, log, dll.) |
@@ -251,19 +252,22 @@ Setelah menjalankan `php artisan migrate --seed`, akun berikut tersedia (semua p
 
 ## Screenshot
 
-### 1. Halaman Utama (Explorer & Maps)
+### 1. Beranda JAVAFood (Pengunjung & Member)
 <p align="center">
-  <img src="docs/screenshots/home.png" width="800" alt="Halaman Utama Explorer">
+  <img src="docs/screenshots/landing-guest.jpg" width="800" alt="Beranda JAVAFood Guest">
+</p>
+<p align="center">
+  <img src="docs/screenshots/landing-user.jpg" width="800" alt="Beranda JAVAFood Member">
 </p>
 
-### 2. Detail Tempat Kuliner & Ulasan
+### 2. Dashboard Merchant (Analitik, SEO & Promosi)
 <p align="center">
-  <img src="docs/screenshots/detail.png" width="800" alt="Halaman Detail Spot">
+  <img src="docs/screenshots/merchant-dashboard.jpg" width="800" alt="Dashboard Merchant JAVAFood">
 </p>
 
-### 3. Dashboard Merchant (Analitik)
+### 3. Dashboard Admin (Moderasi, Verifikasi & CS)
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" width="800" alt="Dashboard Merchant">
+  <img src="docs/screenshots/admin-dashboard.jpg" width="800" alt="Dashboard Admin JAVAFood">
 </p>
 
 ---

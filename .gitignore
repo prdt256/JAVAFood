@@ -1,11 +1,12 @@
 # ============================================================
-# Laravel .gitignore — Semarang Food Explorer
+# Laravel .gitignore — JAVAFood Explorer
 # ============================================================
 
 # ── Environment & Secrets ────────────────────────────────────
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+!.env.production.example
 /auth.json
 /storage/*.key
 
@@ -41,14 +42,17 @@
 # ── Database ─────────────────────────────────────────────────
 /database/*.sqlite
 /database/*.sqlite-journal
+/database/*.sqlite-shm
+/database/*.sqlite-wal
 
 # ── Scribe API Docs Cache ────────────────────────────────────
 /.scribe/endpoints.cache
 
-# ── Testing ──────────────────────────────────────────────────
+# ── Testing & TypeScript Cache ───────────────────────────────
 .phpunit.result.cache
 /.phpunit.cache
 /coverage
+tsconfig.tsbuildinfo
 
 # ── IDE & Editor ─────────────────────────────────────────────
 /.fleet
@@ -85,10 +89,16 @@ Homestead.yaml
 FOLDER_GAMBAR/
 
 # ── Agent Skills & Internal Scripts (JANGAN di-push) ────────────
+/.agent/
 /.agents/
 /.gemini/
 /.claude/
 /.codex/
+/.cursor/
+/.windsurf/
+/docs/superpowers/
+/Professional website design/
+skills-lock.json
 *.bat
 trigger.php
 test_media.php
