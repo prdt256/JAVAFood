@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import MerchantLayout from '@/Layouts/MerchantLayout';
-import { openMidtransSnap } from '@/utils/midtrans';
+import { openMidtransSnap, pushPaymentSuccessToast } from '@/utils/midtrans';
 
 interface PromoMeta {
     order_id: string;
@@ -184,6 +184,11 @@ export default function Promotion() {
                     onSuccess: async () => {
                         try {
                             await axios.post(`/payments/${encodeURIComponent(order_id)}/verify-midtrans`);
+                            pushPaymentSuccessToast({
+                                title: 'Pembayaran Promosi Berhasil!',
+                                message: `${selectedPkg.name} untuk ${targetSpot?.name || 'toko Anda'} sudah aktif.`,
+                                orderId: order_id,
+                            });
                         } finally {
                             router.visit('/merchant/payments');
                         }

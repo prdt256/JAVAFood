@@ -37,7 +37,7 @@ class TransactionApprovalService
             ]);
 
             if ($transaction->type === 'membership') {
-                self::activateMembership($transaction);
+                self::activateMembership($transaction, $admin);
             } else {
                 self::activateSpotPromotion($transaction);
             }
@@ -117,7 +117,7 @@ class TransactionApprovalService
         }
     }
 
-    private static function activateMembership(Transaction $transaction): void
+    private static function activateMembership(Transaction $transaction, ?User $admin = null): void
     {
         $user = $transaction->user;
         if (! $user) {
@@ -151,13 +151,15 @@ class TransactionApprovalService
         ]);
 
         $planLabel = $transaction->package_name ?: 'Membership JAVAFood';
+        $planDisplay = str_starts_with(strtolower($planLabel), 'paket ') ? $planLabel : "Paket {$planLabel}";
         $amountLabel = 'Rp ' . number_format((float) $transaction->amount, 0, ',', '.');
         $methodLabel = $transaction->payment_method ?: 'Verifikasi Admin';
+        $verifierLabel = $admin ? "disetujui Admin JAVAFood" : "terverifikasi otomatis oleh Midtrans";
 
         self::insertNotification($user->id, [
             'category' => 'receipt',
             'title' => "Tanda Terima Membership — {$planLabel}",
-            'message' => "Pembayaran {$amountLabel} ({$methodLabel}) telah disetujui Admin JAVAFood. Paket {$planLabel} aktif selama {$newStreak} bulan hingga " . $expiresAt->format('d M Y') . '.',
+            'message' => "Pembayaran {$amountLabel} ({$methodLabel}) telah {$verifierLabel}. {$planDisplay} aktif selama {$newStreak} bulan hingga " . $expiresAt->format('d M Y') . '.',
             'invoice_id' => $transaction->order_id,
             'plan_name' => $planLabel,
             'amount' => $amountLabel,
@@ -168,8 +170,8 @@ class TransactionApprovalService
         SupportMessage::create([
             'user_id' => $user->id,
             'sender_type' => 'cs',
-            'topic' => 'Balasan Kurator / Admin',
-            'message' => "Halo Kak {$user->name}! Pembayaran {$planLabel} Anda (Order ID: {$transaction->order_id}) telah disetujui oleh Admin. Seluruh benefit Membership sudah aktif hingga " . $expiresAt->format('d M Y') . '.',
+            'topic' => $admin ? 'Balasan Kurator / Admin' : 'Konfirmasi Pembayaran Otomatis',
+            'message' => "Halo Kak {$user->name}! Pembayaran {$planDisplay} Anda (Order ID: {$transaction->order_id}) telah {$verifierLabel}. Seluruh benefit Membership sudah aktif hingga " . $expiresAt->format('d M Y') . '.',
         ]);
     }
 

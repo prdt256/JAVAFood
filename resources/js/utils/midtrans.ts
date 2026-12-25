@@ -58,6 +58,37 @@ export function loadMidtransSnap(snapJsUrl: string, clientKey: string): Promise<
     return snapLoadPromise;
 }
 
+export interface PaymentSuccessToast {
+    title: string;
+    message: string;
+    orderId?: string;
+}
+
+const PAYMENT_TOAST_KEY = 'javafood:payment_success_toast';
+export const PAYMENT_TOAST_EVENT = 'javafood:payment-toast';
+
+export function pushPaymentSuccessToast(payload: PaymentSuccessToast): void {
+    if (typeof window === 'undefined') return;
+    try {
+        window.sessionStorage.setItem(PAYMENT_TOAST_KEY, JSON.stringify(payload));
+    } catch {
+        // Ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent<PaymentSuccessToast>(PAYMENT_TOAST_EVENT, { detail: payload }));
+}
+
+export function consumePaymentSuccessToast(): PaymentSuccessToast | null {
+    if (typeof window === 'undefined') return null;
+    try {
+        const raw = window.sessionStorage.getItem(PAYMENT_TOAST_KEY);
+        if (!raw) return null;
+        window.sessionStorage.removeItem(PAYMENT_TOAST_KEY);
+        return JSON.parse(raw) as PaymentSuccessToast;
+    } catch {
+        return null;
+    }
+}
+
 export async function openMidtransSnap(params: {
     snapToken: string;
     clientKey: string;

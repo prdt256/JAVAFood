@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, router, usePage } from '@inertiajs/react';
 
 interface PanelNotificationBellProps {
@@ -356,53 +357,56 @@ export default function PanelNotificationBell({
                     </div>
             )}
 
-            {/* Live Incoming Notification Toast */}
-            {toastNotif && (
-                <div
-                    className="fixed bottom-5 right-5 z-60 w-80 sm:w-96 rounded-2xl shadow-2xl p-4 flex items-start gap-3"
-                    style={
-                        isDark
-                            ? {
-                                  background: 'var(--color-admin-surface)',
-                                  border: '1.5px solid var(--color-admin-accent)',
-                                  color: 'var(--color-admin-ink)',
-                              }
-                            : {
-                                  background: '#fff',
-                                  border: '1.5px solid var(--color-primary-500, #b5471f)',
-                                  color: '#1c1917',
-                              }
-                    }
-                >
-                    <span
-                        className="material-symbols-outlined text-xl shrink-0 mt-0.5"
-                        style={{ color: isDark ? 'var(--color-admin-accent)' : 'var(--color-primary-500, #b5471f)' }}
+            {/* Live Incoming Notification Toast (portaled to body so header backdrop-filter never clips it) */}
+            {toastNotif &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                    <div
+                        className="fixed bottom-5 right-5 z-90 w-80 sm:w-96 rounded-2xl shadow-2xl p-4 flex items-start gap-3 animate-slideDown"
+                        style={
+                            isDark
+                                ? {
+                                      background: 'var(--color-admin-surface)',
+                                      border: '1.5px solid var(--color-admin-accent)',
+                                      color: 'var(--color-admin-ink)',
+                                  }
+                                : {
+                                      background: '#fff',
+                                      border: '1.5px solid var(--color-primary-500, #b5471f)',
+                                      color: '#1c1917',
+                                  }
+                        }
                     >
-                        notifications_active
-                    </span>
-                    <Link
-                        href={toastNotif.data?.action_url || resolveFallbackUrl(toastNotif.data?.category)}
-                        onClick={() => setToastNotif(null)}
-                        className="flex-1 min-w-0"
-                        style={{ textDecoration: 'none', color: 'inherit' }}
-                    >
-                        <p className="text-[10px] font-extrabold uppercase tracking-wider opacity-70">Notifikasi Baru</p>
-                        <p className="text-xs font-bold truncate mt-0.5">{toastNotif.data?.title || 'Pemberitahuan baru'}</p>
-                        {toastNotif.data?.message && (
-                            <p className="text-[11px] opacity-80 line-clamp-2 mt-0.5">{toastNotif.data.message}</p>
-                        )}
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={() => setToastNotif(null)}
-                        className="opacity-60 hover:opacity-100 cursor-pointer shrink-0"
-                        style={{ background: 'none', border: 'none', color: 'inherit' }}
-                        aria-label="Tutup notifikasi"
-                    >
-                        <span className="material-symbols-outlined text-base">close</span>
-                    </button>
-                </div>
-            )}
+                        <span
+                            className="material-symbols-outlined text-xl shrink-0 mt-0.5"
+                            style={{ color: isDark ? 'var(--color-admin-accent)' : 'var(--color-primary-500, #b5471f)' }}
+                        >
+                            notifications_active
+                        </span>
+                        <Link
+                            href={toastNotif.data?.action_url || resolveFallbackUrl(toastNotif.data?.category)}
+                            onClick={() => setToastNotif(null)}
+                            className="flex-1 min-w-0"
+                            style={{ textDecoration: 'none', color: 'inherit' }}
+                        >
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider opacity-70">Notifikasi Baru</p>
+                            <p className="text-xs font-bold truncate mt-0.5">{toastNotif.data?.title || 'Pemberitahuan baru'}</p>
+                            {toastNotif.data?.message && (
+                                <p className="text-[11px] opacity-80 line-clamp-2 mt-0.5">{toastNotif.data.message}</p>
+                            )}
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setToastNotif(null)}
+                            className="opacity-60 hover:opacity-100 cursor-pointer shrink-0"
+                            style={{ background: 'none', border: 'none', color: 'inherit' }}
+                            aria-label="Tutup notifikasi"
+                        >
+                            <span className="material-symbols-outlined text-base">close</span>
+                        </button>
+                    </div>,
+                    document.body
+                )}
         </div>
     );
 }

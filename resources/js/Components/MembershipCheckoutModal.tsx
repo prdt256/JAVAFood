@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import axios from 'axios';
-import { openMidtransSnap } from '@/utils/midtrans';
+import { openMidtransSnap, pushPaymentSuccessToast } from '@/utils/midtrans';
 
 export type PlanKey =
     | 'free'
@@ -326,6 +326,11 @@ export default function MembershipCheckoutModal({
                     onSuccess: async () => {
                         try {
                             await axios.post(`/payments/${encodeURIComponent(order_id)}/verify-midtrans`);
+                            pushPaymentSuccessToast({
+                                title: 'Pembayaran Membership Berhasil!',
+                                message: `${plan.name} (${plan.priceFormatted}) sudah aktif seketika.`,
+                                orderId: order_id,
+                            });
                         } finally {
                             router.reload();
                         }
