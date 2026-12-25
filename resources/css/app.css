@@ -2,8 +2,8 @@
 @import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/hanken-grotesk";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
 
 @theme {
     /* ===== Rempah - customer & merchant (warm/craft) ===== */
@@ -153,17 +153,19 @@
    dragging, especially on mobile). A single translucent overlay with
    mix-blend-mode achieves the same warm tint at a fraction of the cost,
    since it's one composited layer instead of a filter graph re-run per tile. */
-.leaflet-tile-pane {
-    position: relative;
-}
-.leaflet-tile-pane::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 250;
-    pointer-events: none;
-    background: rgba(181, 71, 31, 0.06);
-    mix-blend-mode: multiply;
+@media (min-width: 768px) {
+    .leaflet-tile-pane {
+        position: relative;
+    }
+    .leaflet-tile-pane::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 250;
+        pointer-events: none;
+        background: rgba(181, 71, 31, 0.05);
+        mix-blend-mode: multiply;
+    }
 }
 
 /* Custom price-pin marker (replaces default Leaflet blue pin) */
@@ -345,10 +347,6 @@
 /* ============================================================
    HUMAN ACCESSIBILITY & SMOOTH UX
    ============================================================ */
-html {
-    scroll-behavior: smooth;
-}
-
 /* Skip layout & paint work for offscreen culinary cards while keeping smooth scroll */
 .spot-card-cv {
     content-visibility: auto;
@@ -467,6 +465,13 @@ html {
     height: 1px;
     background: rgba(0, 0, 0, 0.45);
     pointer-events: none;
+}
+
+@media (max-width: 767px) {
+    .badge-shine::after {
+        animation: none !important;
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
-const CACHE_NAME = 'javafood-cache-v6';
+const CACHE_NAME = 'javafood-cache-v7';
 const MAP_CACHE_NAME = 'javafood-map-tiles-v2';
-const IMG_CACHE_NAME = 'javafood-images-v1';
+const IMG_CACHE_NAME = 'javafood-images-v2';
 const VALID_CACHES = new Set([CACHE_NAME, MAP_CACHE_NAME, IMG_CACHE_NAME]);
 const MAX_TILE_ENTRIES = 250;
 const MAX_IMAGE_ENTRIES = 350;

@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import MerchantLayout from '@/Layouts/MerchantLayout';
 import LocationPickerMap from '@/Components/LocationPickerMap';
-import { formatRibuan, isRegionTag, parseRibuan, splitTagsByRegion } from '@/utils/tagHelpers';
+import { formatRibuan, isRegionTag, matchRegionTag, parseRibuan, splitTagsByRegion } from '@/utils/tagHelpers';
 
 interface Category {
     id: number;
@@ -45,6 +45,8 @@ export default function RegisterShop() {
     );
     const [selectedAttrTagIds, setSelectedAttrTagIds] = useState<number[]>(initialAttrTagIds);
     const [previewImage, setPreviewImage] = useState<string | null>(shop?.image_url || null);
+    const [addressEditedManually, setAddressEditedManually] = useState<boolean>(Boolean(shop?.address));
+    const [suggestedMapAddress, setSuggestedMapAddress] = useState<string>('');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const defaultMenus: MenuItemForm[] =
@@ -330,26 +332,56 @@ export default function RegisterShop() {
 
                             <LocationPickerMap
                                 theme="light"
+                                autoLocate={!shop}
                                 latitude={data.latitude}
                                 longitude={data.longitude}
                                 initialSearch={data.address}
                                 onChangeCoords={(lat, lng) => {
                                     setData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
                                 }}
-                                onAddressFound={(foundAddr) => {
-                                    if (!data.address.trim()) {
-                                        setData('address', foundAddr);
+                                onReverseGeocode={({ shortAddress, regionHints }) => {
+                                    if (shortAddress) {
+                                        if (!addressEditedManually) {
+                                            setData((prev) => ({ ...prev, address: shortAddress }));
+                                            setSuggestedMapAddress('');
+                                        } else {
+                                            setSuggestedMapAddress(shortAddress);
+                                        }
+                                    }
+                                    if (regionHints.length > 0) {
+                                        const matched = matchRegionTag(regionHints, regionTags);
+                                        if (matched && !selectedRegionTagId) {
+                                            handleRegionChange(String(matched.id));
+                                        }
                                     }
                                 }}
                             />
 
                             <div>
-                                <label className={labelClass}>Alamat Lengkap</label>
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <label className="text-sm font-bold text-ink-700">Alamat Lengkap</label>
+                                    {suggestedMapAddress && suggestedMapAddress !== data.address && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setData('address', suggestedMapAddress);
+                                                setAddressEditedManually(false);
+                                                setSuggestedMapAddress('');
+                                            }}
+                                            className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                                        >
+                                            Pakai alamat dari titik peta
+                                        </button>
+                                    )}
+                                </div>
                                 <textarea
                                     value={data.address}
-                                    onChange={(e) => setData('address', e.target.value)}
+                                    onChange={(e) => {
+                                        setAddressEditedManually(e.target.value.trim().length > 0);
+                                        setData('address', e.target.value);
+                                    }}
                                     className={`${inputClass} min-h-20 resize-none`}
-                                    placeholder="Contoh: Jl. Pandanaran No. 12, Semarang Tengah"
+                                    placeholder="Otomatis terisi mengikuti titik peta / GPS — bisa Anda koreksi manual"
                                 />
                             </div>
 

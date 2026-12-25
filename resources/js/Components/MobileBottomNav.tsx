@@ -30,11 +30,9 @@ export default function MobileBottomNav({ activeTab = 'home' }: MobileBottomNavP
         <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden" aria-label="Navigasi seluler">
             <div
                 style={{
-                    background: 'rgba(250, 243, 229, 0.94)',
-                    backdropFilter: 'blur(20px) saturate(180%)',
-                    WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-                    borderTop: '1px solid color-mix(in srgb, var(--color-primary) 10%, transparent)',
-                    boxShadow: '0 -4px 30px rgba(0, 0, 0, 0.06)',
+                    background: 'rgba(253, 250, 243, 0.98)',
+                    borderTop: '1px solid color-mix(in srgb, var(--color-primary) 12%, transparent)',
+                    boxShadow: '0 -4px 20px rgba(38, 25, 17, 0.06)',
                 }}
                 className="flex h-17 w-full items-center justify-around px-1.5 pb-safe"
             >
@@ -47,8 +45,7 @@ export default function MobileBottomNav({ activeTab = 'home' }: MobileBottomNavP
                         <Link
                             key={item.id}
                             href={href}
-                            prefetch={item.id !== 'favorites' && item.id !== 'profile'}
-                            className="relative flex flex-col items-center justify-center gap-0.5 py-1 px-2.5 rounded-2xl transition-all duration-200"
+                            className="relative flex flex-col items-center justify-center gap-0.5 py-1 px-2.5 rounded-2xl transition-colors duration-150"
                             style={{
                                 minWidth: '58px',
                                 background: isActive ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent',

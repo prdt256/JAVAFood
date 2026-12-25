@@ -11,9 +11,10 @@ class OptimizeImagesCommand extends Command
 {
     protected $signature = 'javafood:optimize-images
                             {--dir=public/images : Target directory relative to project root}
-                            {--max-width=960 : Maximum width in pixels before proportional downscaling}
-                            {--quality=80 : Compression quality (1-100)}
-                            {--min-kb=90 : Only process files larger than this size in KB}
+                            {--max-width=720 : Maximum width in pixels before proportional downscaling}
+                            {--quality=76 : Compression quality (1-100)}
+                            {--min-kb=20 : Only process files larger than this size in KB}
+                            {--to-webp : Convert JPEG/PNG images to lightweight WebP and remove original}
                             {--dry-run : Report potential savings without modifying files}';
 
     protected $description = 'Resize and compress oversized culinary images in-place safely without breaking URLs';
@@ -35,8 +36,15 @@ class OptimizeImagesCommand extends Command
 
         $maxWidth = max(320, (int) $this->option('max-width'));
         $quality = max(40, min(95, (int) $this->option('quality')));
-        $minBytes = max(10, (int) $this->option('min-kb')) * 1024;
+        $minBytes = max(1, (int) $this->option('min-kb')) * 1024;
+        $toWebp = (bool) $this->option('to-webp');
         $dryRun = (bool) $this->option('dry-run');
+
+        if ($toWebp && ! function_exists('imagewebp')) {
+            $this->error('PHP GD WebP support is required for --to-webp.');
+
+            return self::FAILURE;
+        }
 
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($targetDir, RecursiveDirectoryIterator::SKIP_DOTS)
@@ -59,7 +67,10 @@ class OptimizeImagesCommand extends Command
 
             $scanned++;
             $origSize = $file->getSize();
-            if ($origSize < $minBytes) {
+            if (! $toWebp && $origSize < $minBytes) {
+                continue;
+            }
+            if ($toWebp && $ext === 'webp' && $origSize < $minBytes) {
                 continue;
             }
 
@@ -97,11 +108,12 @@ class OptimizeImagesCommand extends Command
             imagecopyresampled($canvas, $src, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
             ob_start();
-            if ($type === IMAGETYPE_JPEG) {
+            $convertToWebp = $toWebp && in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG], true);
+            if ($convertToWebp || ($type === IMAGETYPE_WEBP && function_exists('imagewebp'))) {
+                imagewebp($canvas, null, $quality);
+            } elseif ($type === IMAGETYPE_JPEG) {
                 imageinterlace($canvas, true);
                 imagejpeg($canvas, null, $quality);
-            } elseif ($type === IMAGETYPE_WEBP && function_exists('imagewebp')) {
-                imagewebp($canvas, null, $quality);
             } elseif ($type === IMAGETYPE_PNG) {
                 imagepng($canvas, null, 8);
             }
@@ -115,12 +127,22 @@ class OptimizeImagesCommand extends Command
             }
 
             $newSize = strlen($encoded);
-            // Only keep compressed output when it saves at least 8%
-            if ($newSize < ($origSize * 0.92)) {
+            if ($convertToWebp) {
+                $webpPath = preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
+                $bytesSaved += max(0, $origSize - $newSize);
+                $optimized++;
+
+                if (! $dryRun && $webpPath) {
+                    file_put_contents($webpPath, $encoded);
+                    if ($webpPath !== $path) {
+                        @unlink($path);
+                    }
+                }
+            } elseif ($newSize < ($origSize * 0.92)) {
                 $bytesSaved += ($origSize - $newSize);
                 $optimized++;
 
-                if (!$dryRun) {
+                if (! $dryRun) {
                     file_put_contents($path, $encoded);
                 }
             }

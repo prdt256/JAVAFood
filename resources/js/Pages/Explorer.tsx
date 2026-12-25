@@ -1,37 +1,19 @@
-import 'leaflet/dist/leaflet.css';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import SpotCard, { CulinarySpot, getCategoryFallbackImage } from '@/Components/SpotCard';
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
+import type { ExplorerMapHandle } from '@/Components/ExplorerMap';
+import {
+    COORDS_UPDATED_EVENT,
+    FALLBACK_COORDS,
+    getCachedUserCoords,
+    requestUserLocation,
+    type UserCoords,
+} from '@/utils/geolocation';
 
-// Fix default Leaflet marker icon paths in React
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-});
+const ExplorerMap = lazy(() => import('@/Components/ExplorerMap'));
 
-// Cached price-pill markers so Leaflet never allocates duplicate DivIcon objects
-const pricePinCache = new Map<number, L.DivIcon>();
-const createPricePin = (price: number) => {
-    const bucket = Math.round(price / 1000);
-    let cached = pricePinCache.get(bucket);
-    if (!cached) {
-        cached = L.divIcon({
-            className: '',
-            html: `<div class="map-pin"><span class="dot"></span>Rp ${bucket}rb</div>`,
-            iconSize: undefined,
-            iconAnchor: [34, 14],
-        });
-        pricePinCache.set(bucket, cached);
-    }
-    return cached;
-};
-
-// Client-side Haversine distance in meters (< 0.2ms for 290 spots)
+// Client-side Haversine distance in meters (< 0.2ms for ~350 spots)
 function computeDistanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
     const R = 6371000;
     const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -41,6 +23,12 @@ function computeDistanceMeters(lat1: number, lng1: number, lat2: number, lng2: n
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
         Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceLabel(meters: number): string {
+    if (meters < 1000) return `${Math.max(50, Math.round(meters / 10) * 10)} m`;
+    if (meters < 10000) return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+    return `${Math.round(meters / 1000)} km`;
 }
 
 // Deterministic daily PRNG so "Rekomendasi Hari Ini" feels freshly randomized each day
@@ -82,11 +70,9 @@ interface CulinarySpotDB {
     review_count: number;
     category?: Category | null;
     tags?: TagData[];
+    image_url?: string | null;
     media?: { id: number; original_url: string }[];
     gallery_urls?: string[];
-    menu_count?: number;
-    menu_items?: { name: string; price: number }[];
-    social_links?: { whatsapp?: string } | null;
 }
 
 interface PaginatedData {
@@ -100,14 +86,15 @@ interface PaginatedData {
 
 const CURATED_SPOTS = /(Lekker Paimo|Lumpia Gang Lombok|Mie Kopyok Pak Dhuwur|Nasi Gandul Pak Memet|Soto Bangkong|Toko Oen Semarang)/i;
 
-function resolveSpotImageUrl(name: string, media?: { original_url: string }[], galleryUrls?: string[], categoryOrTags?: string): string {
-    if (media && media.length > 0 && media[0].original_url) return media[0].original_url;
-    if (galleryUrls && galleryUrls.length > 0 && galleryUrls[0]) return galleryUrls[0];
-    if (CURATED_SPOTS.test(name)) {
-        const folderName = name.toUpperCase().replace(/\s+/g, '_');
+function resolveSpotImageUrl(spot: CulinarySpotDB): string {
+    if (spot.image_url) return spot.image_url;
+    if (spot.media && spot.media.length > 0 && spot.media[0].original_url) return spot.media[0].original_url;
+    if (spot.gallery_urls && spot.gallery_urls.length > 0 && spot.gallery_urls[0]) return spot.gallery_urls[0];
+    if (CURATED_SPOTS.test(spot.name)) {
+        const folderName = spot.name.toUpperCase().replace(/\s+/g, '_');
         return `/images/merchants/${folderName}/unnamed.webp`;
     }
-    return getCategoryFallbackImage(categoryOrTags, name);
+    return getCategoryFallbackImage(spot.category?.name, spot.name);
 }
 
 const PROVINCES = [
@@ -183,222 +170,22 @@ const CITY_REGIONS: { label: string; province: string; coords?: [number, number]
     { label: 'Pulau Madura', province: 'Jawa Timur', coords: [-7.0854, 113.2222], zoom: 12 },
 ];
 
-function mapSpotToCard(spot: CulinarySpotDB): CulinarySpot {
+function mapSpotToCard(spot: CulinarySpotDB, distanceLabel?: string): CulinarySpot {
     return {
         id: spot.id,
         name: spot.name,
         description: spot.description,
-        imageUrl: resolveSpotImageUrl(spot.name, spot.media, spot.gallery_urls, spot.category?.name),
-        galleryUrls: spot.gallery_urls || [],
+        imageUrl: resolveSpotImageUrl(spot),
         imageAlt: spot.name,
         rating: spot.average_rating || 4.8,
         location: spot.address || (spot.description ? spot.description.substring(0, 36) + '...' : 'Pulau Jawa'),
         tags: [spot.category?.name || 'Kuliner Jawa', ...(spot.tags?.map((t) => t.name) || [])],
         priceLevel: `Rp ${Math.round(Number(spot.price) / 1000)}rb`,
         rawPrice: Number(spot.price),
-        menuCount: spot.menu_count ?? spot.menu_items?.length ?? 0,
-        whatsapp: spot.social_links?.whatsapp,
         isVerified: spot.is_promoted,
+        distanceLabel,
     };
 }
-
-interface VisibleMapPin {
-    spot: CulinarySpotDB;
-    lat: number;
-    lng: number;
-}
-
-/**
- * Keep the original Rp XXrb price pills clean and readable across every zoom level:
- * - When zoomed out (zoom < 15), hide overlapping lower-priority pills so dense cities
- *   never pile pills on top of each other.
- * - As the user zooms in, previously hidden pills automatically appear as pixel space opens up.
- * - At street zoom (zoom >= 15), fan out spots sitting on nearly identical coordinates so every
- *   warung remains clickable without overlapping.
- */
-function declutterSpotsForZoom(spots: CulinarySpotDB[], zoom: number): VisibleMapPin[] {
-    const scale = 256 * Math.pow(2, zoom);
-    const minW = 74;
-    const minH = 32;
-
-    const prioritized = [...spots].sort((a, b) => {
-        if (Boolean(b.is_promoted) !== Boolean(a.is_promoted)) return b.is_promoted ? 1 : -1;
-        const ratingDiff = (Number(b.average_rating) || 0) - (Number(a.average_rating) || 0);
-        if (ratingDiff !== 0) return ratingDiff;
-        return a.id - b.id;
-    });
-
-    const placed: { x: number; y: number }[] = [];
-    const buckets = new Map<string, { x: number; y: number }[]>();
-    const result: VisibleMapPin[] = [];
-
-    const hasCollision = (px: number, py: number) => {
-        const cx = Math.floor(px / minW);
-        const cy = Math.floor(py / minH);
-        for (let dx = -1; dx <= 1; dx++) {
-            for (let dy = -1; dy <= 1; dy++) {
-                const cell = buckets.get(`${cx + dx},${cy + dy}`);
-                if (!cell) continue;
-                for (const p of cell) {
-                    if (Math.abs(px - p.x) < minW && Math.abs(py - p.y) < minH) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    };
-
-    const recordPlacement = (px: number, py: number) => {
-        const item = { x: px, y: py };
-        placed.push(item);
-        const key = `${Math.floor(px / minW)},${Math.floor(py / minH)}`;
-        const arr = buckets.get(key);
-        if (arr) arr.push(item);
-        else buckets.set(key, [item]);
-    };
-
-    for (const spot of prioritized) {
-        const lat = Number(spot.latitude);
-        const lng = Number(spot.longitude);
-        if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
-
-        const sinLat = Math.sin((lat * Math.PI) / 180);
-        const pxX = ((lng + 180) / 360) * scale;
-        const pxY = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
-
-        if (!hasCollision(pxX, pxY)) {
-            recordPlacement(pxX, pxY);
-            result.push({ spot, lat, lng });
-            continue;
-        }
-
-        // At street level (zoom >= 15), fan out nearby stalls so none stay hidden
-        if (zoom >= 15) {
-            let placedLatLng: { lat: number; lng: number } | null = null;
-            for (let ring = 1; ring <= 2 && !placedLatLng; ring++) {
-                for (let step = 0; step < 8; step++) {
-                    const angle = (Math.PI / 4) * step;
-                    const candX = pxX + Math.cos(angle) * (minW * 0.72 * ring);
-                    const candY = pxY + Math.sin(angle) * (minH * 1.15 * ring);
-                    if (!hasCollision(candX, candY)) {
-                        recordPlacement(candX, candY);
-                        const candLng = (candX / scale) * 360 - 180;
-                        const mercY = 0.5 - candY / scale;
-                        const candLat = (90 - (360 * Math.atan(Math.exp(-mercY * 2 * Math.PI))) / Math.PI);
-                        placedLatLng = { lat: candLat, lng: candLng };
-                        break;
-                    }
-                }
-            }
-            if (placedLatLng) {
-                result.push({ spot, lat: placedLatLng.lat, lng: placedLatLng.lng });
-            }
-        }
-    }
-
-    return result;
-}
-
-/**
- * Ensures scroll-wheel, touchpad two-finger scroll/pinch, and touch-pinch handlers
- * stay actively enabled on Leaflet regardless of initial mount mode.
- */
-function MapZoomSync() {
-    const map = useMap();
-    useEffect(() => {
-        map.scrollWheelZoom?.enable();
-        map.touchZoom?.enable();
-        map.doubleClickZoom?.enable();
-    }, [map]);
-    return null;
-}
-
-// Memoized Leaflet Marker layer keeping original clean Rp pills without stacking overlap
-const SpotMapMarkers = React.memo(function SpotMapMarkers({
-    spots,
-    targetMapRef,
-}: {
-    spots: CulinarySpotDB[];
-    targetMapRef: React.RefObject<L.Map | null>;
-}) {
-    const map = useMap();
-    const [zoom, setZoom] = useState<number>(() => map.getZoom());
-
-    useMapEvents({
-        zoomend: () => {
-            setZoom(map.getZoom());
-        },
-    });
-
-    const visiblePins = useMemo(() => declutterSpotsForZoom(spots, zoom), [spots, zoom]);
-
-    return (
-        <>
-            {visiblePins.map(({ spot, lat, lng }) => (
-                <Marker
-                    key={spot.id}
-                    position={[lat, lng]}
-                    icon={createPricePin(Number(spot.price))}
-                    eventHandlers={{
-                        click: () => {
-                            targetMapRef.current?.flyTo([lat, lng], Math.max(map.getZoom(), 15));
-                        },
-                    }}
-                >
-                    <Popup minWidth={220} maxWidth={260} className="custom-spot-popup">
-                        <div className="w-57.5 overflow-hidden rounded-2xl bg-surface">
-                            <div className="relative h-28 w-full overflow-hidden bg-ink-200">
-                                <img
-                                    src={resolveSpotImageUrl(spot.name, spot.media, spot.gallery_urls, spot.category?.name)}
-                                    alt={spot.name}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                        e.currentTarget.onerror = null;
-                                        e.currentTarget.src = getCategoryFallbackImage(spot.category?.name, spot.name);
-                                    }}
-                                />
-                                <div className="absolute top-2 left-2 flex items-center gap-1 bg-surface/90 px-2 py-0.5 rounded-md text-[11px] font-bold text-ink-900 border border-ink-300">
-                                    <span className="material-symbols-outlined text-[13px] text-amber-500 fill-icon">star</span>
-                                    <span className="font-extrabold text-[11px] text-ink-900">{spot.average_rating || 4.8}</span>
-                                </div>
-                            </div>
-                            <div className="p-3">
-                                <h4 className="font-display font-bold text-sm text-ink-900 leading-snug line-clamp-2 mb-1">
-                                    {spot.name}
-                                </h4>
-                                <p className="text-[11.5px] text-ink-600 font-medium line-clamp-1 mb-2">
-                                    {spot.address || 'Pulau Jawa'}
-                                </p>
-                                {spot.description && (
-                                    <p className="text-[10.5px] text-ink-700 leading-snug line-clamp-2 italic mb-2">
-                                        &ldquo;{spot.description}&rdquo;
-                                    </p>
-                                )}
-                                <div className="flex items-center justify-between pt-2 border-t border-ink-300 gap-2">
-                                    <span className="text-sm font-extrabold text-primary tabular-nums">
-                                        Rp {Math.round(Number(spot.price) / 1000)}rb
-                                    </span>
-                                    <Link
-                                        href={`/spot/${spot.id}`}
-                                        prefetch
-                                        className="spot-popup-btn inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold"
-                                        style={{ color: '#ffffff', backgroundColor: 'var(--color-primary)' }}
-                                    >
-                                        <span style={{ color: '#ffffff' }}>Lihat Detail</span>
-                                        <span className="material-symbols-outlined text-[14px]" style={{ color: '#ffffff' }}>arrow_forward</span>
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    </Popup>
-                </Marker>
-            ))}
-        </>
-    );
-});
 
 /**
  * Clean Editorial Section Header (Numberless across all devices)
@@ -408,25 +195,34 @@ function EditorialSectionHeader({
     italicAccent,
     subtitle,
     countText,
+    rightAction,
 }: {
     title: string;
     italicAccent?: string;
     subtitle?: string;
     countText?: string;
+    rightAction?: React.ReactNode;
 }) {
     return (
-        <div className="flex flex-col gap-1.5 mb-6">
-            <div className="flex items-center gap-3.5">
+        <div className="flex flex-col gap-1.5 mb-5 sm:mb-6">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
                 <div className="flex items-baseline gap-2 shrink-0">
                     <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink-900 tracking-tight">
                         {title}{' '}
-                        {italicAccent && <em className="serif-accent text-2xl sm:text-3xl text-primary font-normal">{italicAccent}</em>}
+                        {italicAccent && (
+                            <em className="serif-accent text-2xl sm:text-3xl text-primary font-normal">
+                                {italicAccent}
+                            </em>
+                        )}
                     </h2>
                 </div>
                 <div className="hidden sm:block flex-1 h-px bg-ink-300/80 mx-2" />
-                {countText && (
-                    <span className="ml-auto text-xs font-bold text-ink-500 tabular-nums shrink-0">{countText}</span>
-                )}
+                <div className="ml-auto flex items-center gap-2 shrink-0">
+                    {rightAction}
+                    {countText && (
+                        <span className="text-xs font-bold text-ink-500 tabular-nums shrink-0">{countText}</span>
+                    )}
+                </div>
             </div>
             {subtitle && <p className="text-xs sm:text-sm text-ink-500">{subtitle}</p>}
         </div>
@@ -434,6 +230,8 @@ function EditorialSectionHeader({
 }
 
 const SESSION_BATCH_SIZE = 12;
+const DAILY_POOL_SIZE = 50;
+const DAILY_RECOMMENDATION_LIMIT = 16;
 
 export default function Explorer() {
     const { spots, filters, auth, categories: serverCategories } = usePage<{
@@ -461,10 +259,12 @@ export default function Explorer() {
 
     // Search & Filters
     const [searchInput, setSearchInput] = useState(filters?.search || '');
+    const deferredSearch = useDeferredValue(searchInput);
     const [activeProvince, setActiveProvince] = useState(initialParams.prov);
     const [activeCity, setActiveCity] = useState('Semua Kota');
     const [activeCategory, setActiveCategory] = useState(initialParams.cat);
     const [maxPrice, setMaxPrice] = useState<number>(300000);
+    const deferredMaxPrice = useDeferredValue(maxPrice);
     const [minRating, setMinRating] = useState<number>(0);
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
@@ -485,27 +285,54 @@ export default function Explorer() {
         return () => window.clearInterval(timer);
     }, [promotedSlides.length, isSliderHovered]);
 
-    // GPS Location for "Rekomendasi Hari Ini" & "Dekat Saya" map centering
-    const [userCoords, setUserCoords] = useState<{ lat: number; lng: number }>({ lat: -6.9822, lng: 110.4091 });
-    const [hasLiveGps, setHasLiveGps] = useState(false);
+    // GPS Location (reads instant session cache populated on app load; listens for updates)
+    const initialCachedCoords = useMemo(() => getCachedUserCoords(), []);
+    const [userCoords, setUserCoords] = useState<UserCoords>(initialCachedCoords || FALLBACK_COORDS);
+    const [hasLiveGps, setHasLiveGps] = useState<boolean>(Boolean(initialCachedCoords));
+    const [locatingGps, setLocatingGps] = useState<boolean>(false);
 
     useEffect(() => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const onCoordsUpdated = (e: Event) => {
+            const detail = (e as CustomEvent<UserCoords>).detail;
+            if (detail && Number.isFinite(detail.lat) && Number.isFinite(detail.lng)) {
+                setUserCoords(detail);
                 setHasLiveGps(true);
-            },
-            () => {
-                // Default Central Java / Semarang anchor when GPS permission is declined
-            },
-            { maximumAge: 300000, timeout: 6000 }
-        );
-    }, []);
+            }
+        };
+        window.addEventListener(COORDS_UPDATED_EVENT, onCoordsUpdated);
 
-    // "Rekomendasi Hari Ini" — Prioritizes closest 24 spots, then shuffles deterministically by date
-    const dailyRecommendations = useMemo(() => {
-        if (spotsData.length === 0) return [];
+        if (!initialCachedCoords) {
+            requestUserLocation({ highAccuracy: false, timeoutMs: 8000 }).then((res) => {
+                if (res.live) {
+                    setUserCoords(res.coords);
+                    setHasLiveGps(true);
+                }
+            });
+        }
+
+        return () => window.removeEventListener(COORDS_UPDATED_EVENT, onCoordsUpdated);
+    }, [initialCachedCoords]);
+
+    const handleRequestGpsNow = () => {
+        setLocatingGps(true);
+        requestUserLocation({ force: true, highAccuracy: true, timeoutMs: 10000 }).then((res) => {
+            setLocatingGps(false);
+            if (res.live) {
+                setUserCoords(res.coords);
+                setHasLiveGps(true);
+                mapHandleRef.current?.flyTo([res.coords.lat, res.coords.lng], 13);
+            }
+        });
+    };
+
+    // "Rekomendasi Hari Ini" — Pool of 50 closest spots around user's GPS (or Semarang fallback),
+    // shuffled daily + category-diversified so recommendations feel fresh & varied.
+    const [dailyShuffleNonce, setDailyShuffleNonce] = useState(0);
+    const [dailyVisibleCount, setDailyVisibleCount] = useState(4);
+
+    const dailyRecommendationPool = useMemo(() => {
+        if (spotsData.length === 0) return { items: [] as CulinarySpot[], poolCount: 0 };
+
         const withDistance = spotsData.map((spot) => ({
             spot,
             dist: computeDistanceMeters(
@@ -517,24 +344,43 @@ export default function Explorer() {
         }));
         withDistance.sort((a, b) => a.dist - b.dist);
 
-        const nearbyPool = withDistance.slice(0, Math.min(24, withDistance.length)).map((item) => item.spot);
+        const nearbyPool = withDistance.slice(0, Math.min(DAILY_POOL_SIZE, withDistance.length));
         const todayKey = new Date().toISOString().slice(0, 10);
-        const rng = createDailySeededRng(`javafood-${todayKey}`);
+        const rng = createDailySeededRng(`javafood-${todayKey}-n${dailyShuffleNonce}`);
 
         const shuffled = [...nearbyPool];
         for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(rng() * (i + 1));
             [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
-        return shuffled.slice(0, 12).map(mapSpotToCard);
-    }, [spotsData, userCoords.lat, userCoords.lng]);
 
-    const [dailyVisibleCount, setDailyVisibleCount] = useState(4);
+        // Category diversity pass: avoid clustering identical categories back-to-back in top picks
+        const diversified: typeof shuffled = [];
+        const remaining = [...shuffled];
+        while (diversified.length < Math.min(DAILY_RECOMMENDATION_LIMIT, shuffled.length) && remaining.length > 0) {
+            const prevCat = diversified.length > 0 ? diversified[diversified.length - 1].spot.category?.name : null;
+            const prevPrevCat = diversified.length > 1 ? diversified[diversified.length - 2].spot.category?.name : null;
+            const pickIdx = remaining.findIndex(
+                (item) => item.spot.category?.name !== prevCat && item.spot.category?.name !== prevPrevCat
+            );
+            const chosenIdx = pickIdx >= 0 ? pickIdx : 0;
+            diversified.push(remaining.splice(chosenIdx, 1)[0]);
+        }
 
-    // Thematic Grouping ("Berdasarkan Hidangan" vs "Berdasarkan Provinsi")
+        return {
+            poolCount: nearbyPool.length,
+            items: diversified.map(({ spot, dist }) =>
+                mapSpotToCard(spot, hasLiveGps ? formatDistanceLabel(dist) : undefined)
+            ),
+        };
+    }, [spotsData, userCoords.lat, userCoords.lng, hasLiveGps, dailyShuffleNonce]);
+
+    const dailyRecommendations = dailyRecommendationPool.items;
+
+    // Thematic Grouping ("Per Hidangan" vs "Per Provinsi")
     const [groupingMode, setGroupingMode] = useState<'category' | 'province'>('category');
     const [selectedClusterTab, setSelectedClusterTab] = useState<string>('');
-    const [clusterVisibleCount, setClusterVisibleCount] = useState(8);
+    const [clusterVisibleCount, setClusterVisibleCount] = useState(4);
 
     const clusterTabs = useMemo(() => {
         if (groupingMode === 'category') {
@@ -543,20 +389,21 @@ export default function Explorer() {
         return PROVINCES.filter((p) => p.name !== 'Semua').map((p) => p.name);
     }, [groupingMode, serverCategories]);
 
-    const effectiveClusterTab = selectedClusterTab && clusterTabs.includes(selectedClusterTab)
-        ? selectedClusterTab
-        : clusterTabs[0] || '';
+    const effectiveClusterTab =
+        selectedClusterTab && clusterTabs.includes(selectedClusterTab)
+            ? selectedClusterTab
+            : clusterTabs[0] || '';
 
     const clusteredSpots = useMemo(() => {
         if (!effectiveClusterTab) return [];
         if (groupingMode === 'category') {
             return spotsData
                 .filter((s) => s.category?.name === effectiveClusterTab)
-                .map(mapSpotToCard);
+                .map((s) => mapSpotToCard(s));
         }
-        const citiesInProv = CITY_REGIONS
-            .filter((c) => c.province === effectiveClusterTab)
-            .map((c) => c.label.toLowerCase());
+        const citiesInProv = CITY_REGIONS.filter((c) => c.province === effectiveClusterTab).map((c) =>
+            c.label.toLowerCase()
+        );
 
         return spotsData
             .filter((spot) =>
@@ -565,10 +412,10 @@ export default function Explorer() {
                     return citiesInProv.some((c) => c === tLower || c.includes(tLower) || tLower.includes(c));
                 })
             )
-            .map(mapSpotToCard);
+            .map((s) => mapSpotToCard(s));
     }, [spotsData, groupingMode, effectiveClusterTab]);
 
-    // Main Filtered Dataset (Applies to Directory & Bottom Map)
+    // Main Filtered Dataset (Applies to Directory & Bottom Map; uses deferred values for 60fps typing!)
     const filteredSpotsDB = useMemo(() => {
         const citiesInProv =
             activeProvince !== 'Semua'
@@ -581,7 +428,7 @@ export default function Explorer() {
                   .map((part) => part.trim().replace(/^(kota|kab\.|kabupaten)\s+/i, ''))
                   .filter((trimmed) => trimmed.length > 2)
             : [];
-        const localQuery = searchInput.trim().toLowerCase();
+        const localQuery = deferredSearch.trim().toLowerCase();
 
         return spotsData.filter((spot) => {
             if (localQuery) {
@@ -611,20 +458,23 @@ export default function Explorer() {
                 if (!hasCityTag && !inAddress) return false;
             }
 
-            if (Number(spot.price) > maxPrice) return false;
+            if (Number(spot.price) > deferredMaxPrice) return false;
             if ((spot.average_rating || 0) < minRating) return false;
             return true;
         });
-    }, [spotsData, searchInput, activeCategory, activeProvince, activeCity, maxPrice, minRating]);
+    }, [spotsData, deferredSearch, activeCategory, activeProvince, activeCity, deferredMaxPrice, minRating]);
 
-    const mappedDirectorySpots = useMemo(() => filteredSpotsDB.map(mapSpotToCard), [filteredSpotsDB]);
-
-    // Session-based "Lihat Lebih Banyak" (+12 per click so DOM stays snappy & lightweight!)
+    // Session-based "Lihat Lebih Banyak" — map only visible cards instead of mapping all 340+ cards upfront!
     const [directoryVisibleCount, setDirectoryVisibleCount] = useState(SESSION_BATCH_SIZE);
 
     useEffect(() => {
         setDirectoryVisibleCount(SESSION_BATCH_SIZE);
-    }, [searchInput, activeCategory, activeProvince, activeCity, maxPrice, minRating]);
+    }, [deferredSearch, activeCategory, activeProvince, activeCity, deferredMaxPrice, minRating]);
+
+    const visibleDirectoryCards = useMemo(
+        () => filteredSpotsDB.slice(0, directoryVisibleCount).map((s) => mapSpotToCard(s)),
+        [filteredSpotsDB, directoryVisibleCount]
+    );
 
     const hasActiveFilter =
         Boolean(searchInput.trim()) ||
@@ -635,7 +485,17 @@ export default function Explorer() {
         maxPrice < 300000 ||
         minRating > 0;
 
-    const extraFilterBadgeCount = [
+    // Desktop modal badge counts extra filters (City, Price, Rating);
+    // Mobile filter button badge counts ALL modal filters (Province, Category, City, Price, Rating)
+    const desktopExtraFilterCount = [
+        activeCity !== 'Semua Kota',
+        maxPrice < 300000,
+        minRating > 0,
+    ].filter(Boolean).length;
+
+    const mobileAllFilterCount = [
+        activeProvince !== 'Semua',
+        activeCategory !== 'Semua Kategori',
         activeCity !== 'Semua Kota',
         maxPrice < 300000,
         minRating > 0,
@@ -667,14 +527,17 @@ export default function Explorer() {
     );
 
     // ============================================================
-    // DEDICATED BOTTOM MAP (Compact by default + 1-Click Fullscreen!)
+    // DEDICATED BOTTOM MAP (Lazy Chunk + Compact + 1-Click Fullscreen)
     // ============================================================
     const mapSectionRef = useRef<HTMLElement | null>(null);
-    const leafletMapRef = useRef<L.Map | null>(null);
+    const mapHandleRef = useRef<ExplorerMapHandle | null>(null);
     const [shouldMountMap, setShouldMountMap] = useState(false);
     const [isMapFullscreen, setIsMapFullscreen] = useState(false);
 
-    // Lazy-mount Leaflet map only when user scrolls near the bottom map section (keeps top load 0-jank!)
+    const handleMapReady = useCallback((handle: ExplorerMapHandle | null) => {
+        mapHandleRef.current = handle;
+    }, []);
+
     useEffect(() => {
         const el = mapSectionRef.current;
         if (!el || shouldMountMap) return;
@@ -689,17 +552,16 @@ export default function Explorer() {
                     obs.disconnect();
                 }
             },
-            { rootMargin: '420px 0px' }
+            { rootMargin: '360px 0px' }
         );
         obs.observe(el);
         return () => obs.disconnect();
     }, [shouldMountMap]);
 
-    // Sync Leaflet canvas size & Escape key when toggling Fullscreen Map
     useEffect(() => {
         const raf = requestAnimationFrame(() => {
             setTimeout(() => {
-                leafletMapRef.current?.invalidateSize({ animate: false });
+                mapHandleRef.current?.invalidateSize();
             }, 60);
         });
 
@@ -725,7 +587,7 @@ export default function Explorer() {
         setActiveCity('Semua Kota');
         const provConfig = PROVINCES.find((p) => p.name === provName);
         if (provConfig?.coords) {
-            leafletMapRef.current?.flyTo(provConfig.coords, provConfig.zoom);
+            mapHandleRef.current?.flyTo(provConfig.coords, provConfig.zoom);
         }
     };
 
@@ -733,7 +595,7 @@ export default function Explorer() {
         setActiveCity(cityLabel);
         const found = CITY_REGIONS.find((c) => c.label === cityLabel);
         if (found?.coords) {
-            leafletMapRef.current?.flyTo(found.coords, found.zoom || 12);
+            mapHandleRef.current?.flyTo(found.coords, found.zoom || 12);
         }
     };
 
@@ -769,26 +631,21 @@ export default function Explorer() {
             <div className="w-full bg-surface text-ink-900">
                 {/* ============================================================
                     1. TOP HERO CAROUSEL: MITRA UNGGULAN & PROMOSI BERBAYAR
-                    (Yummy Reference Style: Wide Banner + Left/Right Arrows + Pill Dots)
                     ============================================================ */}
                 {activeSlide && (
-                    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-4">
+                    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6 pb-3 sm:pb-4">
                         <div
                             onMouseEnter={() => setIsSliderHovered(true)}
                             onMouseLeave={() => setIsSliderHovered(false)}
-                            className="relative w-full h-[clamp(210px,34svh,350px)] rounded-3xl overflow-hidden bg-ink-900 shadow-lg border border-ink-300/70 group"
+                            className="relative w-full h-[clamp(195px,30svh,340px)] rounded-3xl overflow-hidden bg-ink-900 shadow-lg border border-ink-300/70 group"
                         >
                             <img
                                 key={activeSlide.id}
-                                src={resolveSpotImageUrl(
-                                    activeSlide.name,
-                                    activeSlide.media,
-                                    activeSlide.gallery_urls,
-                                    activeSlide.category?.name
-                                )}
+                                src={resolveSpotImageUrl(activeSlide)}
                                 alt={activeSlide.name}
                                 decoding="async"
-                                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                                fetchPriority="high"
+                                className="w-full h-full object-cover md:transition-transform md:duration-700 md:ease-out md:group-hover:scale-[1.02]"
                                 onError={(e) => {
                                     e.currentTarget.onerror = null;
                                     e.currentTarget.src = getCategoryFallbackImage(activeSlide.category?.name, activeSlide.name);
@@ -805,13 +662,13 @@ export default function Explorer() {
                             />
 
                             {/* Top Promoted Sponsor Badge */}
-                            <div className="absolute top-4 left-4 sm:top-5 sm:left-6 flex items-center gap-2">
-                                <span className="badge-shine inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                            <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-6 flex items-center gap-2">
+                                <span className="md:badge-shine inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-amber-300 text-amber-950 text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-wider shadow-md">
                                     <span className="material-symbols-outlined text-[14px] fill-icon">workspace_premium</span>
-                                    <span>Unggulan &amp; Mitra Promosi</span>
+                                    <span>Unggulan &amp; Mitra</span>
                                 </span>
                                 {activeSlide.category?.name && (
-                                    <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-black/50 text-white text-xs font-bold backdrop-blur-xs">
+                                    <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-black/55 text-white text-xs font-bold">
                                         {activeSlide.category.name}
                                     </span>
                                 )}
@@ -826,30 +683,30 @@ export default function Explorer() {
                                         onClick={() =>
                                             setSlideIdx((prev) => (prev - 1 + promotedSlides.length) % promotedSlides.length)
                                         }
-                                        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/92 hover:bg-white text-primary shadow-lg flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer z-10"
+                                        className="absolute left-2.5 sm:left-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/92 hover:bg-white text-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 cursor-pointer z-10"
                                     >
-                                        <span className="material-symbols-outlined text-[22px]">chevron_left</span>
+                                        <span className="material-symbols-outlined text-[20px] sm:text-[22px]">chevron_left</span>
                                     </button>
                                     <button
                                         type="button"
                                         aria-label="Slide berikutnya"
                                         onClick={() => setSlideIdx((prev) => (prev + 1) % promotedSlides.length)}
-                                        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/92 hover:bg-white text-primary shadow-lg flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer z-10"
+                                        className="absolute right-2.5 sm:right-5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/92 hover:bg-white text-primary shadow-lg flex items-center justify-center transition-transform active:scale-95 cursor-pointer z-10"
                                     >
-                                        <span className="material-symbols-outlined text-[22px]">chevron_right</span>
+                                        <span className="material-symbols-outlined text-[20px] sm:text-[22px]">chevron_right</span>
                                     </button>
                                 </>
                             )}
 
                             {/* Bottom Content Bar & Active Pill Dots */}
-                            <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
                                 <div className="max-w-2xl">
-                                    <Link href={`/spot/${activeSlide.id}`} prefetch className="group/title block">
-                                        <h1 className="font-display text-xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight group-hover/title:text-amber-200 transition-colors">
+                                    <Link href={`/spot/${activeSlide.id}`} className="group/title block">
+                                        <h1 className="font-display text-lg sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight group-hover/title:text-amber-200 transition-colors line-clamp-1">
                                             {activeSlide.name}
                                         </h1>
                                     </Link>
-                                    <p className="text-xs sm:text-sm text-white/85 mt-1.5 line-clamp-1 font-medium">
+                                    <p className="text-xs sm:text-sm text-white/85 mt-1 line-clamp-1 font-medium">
                                         {activeSlide.address || 'Pulau Jawa'} · Mulai{' '}
                                         <strong className="text-amber-300 font-extrabold">
                                             Rp {Number(activeSlide.price).toLocaleString('id-ID')}
@@ -857,17 +714,15 @@ export default function Explorer() {
                                     </p>
                                 </div>
 
-                                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0">
                                     <Link
                                         href={`/spot/${activeSlide.id}`}
-                                        prefetch
-                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary hover:bg-primary-400 text-white text-xs font-extrabold shadow-md transition-colors"
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-primary hover:bg-primary-400 text-white text-xs font-extrabold shadow-md transition-colors"
                                     >
-                                        <span>Kunjungi Tempat</span>
+                                        <span>Kunjungi</span>
                                         <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
                                     </Link>
 
-                                    {/* Yummy-style White Dot + Active Orange Pill Indicator */}
                                     {promotedSlides.length > 1 && (
                                         <div className="flex items-center gap-1.5">
                                             {promotedSlides.map((s, idx) => (
@@ -890,27 +745,29 @@ export default function Explorer() {
                 )}
 
                 {/* ============================================================
-                    2. STICKY ROUNDED PILL FILTER BAR (La Liste Reference Style)
+                    2. STICKY FILTER BAR
+                    Mobile (< md): Strict single-row slim bar (~52px) so it NEVER covers half the screen!
+                    Desktop (>= md): Full 1-row bar with Province & Category selects.
                     ============================================================ */}
-                <div className="sticky top-16 z-30 bg-surface/95 backdrop-blur-xs border-b border-ink-200/80 py-3">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-wrap items-center gap-2.5">
-                        {/* Rounded Pill Search Input */}
-                        <div className="relative flex-1 min-w-55 flex items-center">
-                            <span className="material-symbols-outlined absolute left-4 text-ink-400 text-[19px] pointer-events-none">
+                <div className="sticky top-16 z-30 bg-surface border-b border-ink-200/85 py-2 md:py-3 md:bg-surface/96">
+                    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 flex items-center gap-2 md:gap-2.5 flex-nowrap md:flex-wrap">
+                        {/* Search Input */}
+                        <div className="relative flex-1 min-w-0 md:min-w-55 flex items-center">
+                            <span className="material-symbols-outlined absolute left-3.5 text-ink-400 text-[18px] pointer-events-none">
                                 search
                             </span>
                             <input
                                 type="text"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
-                                placeholder="Filter nama warung, masakan, atau kota..."
-                                className="w-full pl-11 pr-9 py-2.5 rounded-full bg-background-light/65 border border-ink-300 focus:border-primary focus:bg-white text-xs sm:text-sm font-medium text-ink-900 outline-none transition-colors"
+                                placeholder="Cari warung, soto, atau kota..."
+                                className="w-full pl-10 pr-8 py-2 md:py-2.5 rounded-full bg-background-light/70 border border-ink-300 focus:border-primary focus:bg-white text-xs sm:text-sm font-medium text-ink-900 outline-none transition-colors"
                             />
                             {searchInput && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchInput('')}
-                                    className="absolute right-3.5 text-ink-400 hover:text-ink-800 text-base cursor-pointer"
+                                    className="absolute right-3 text-ink-400 hover:text-ink-800 text-base cursor-pointer"
                                     aria-label="Bersihkan pencarian"
                                 >
                                     &times;
@@ -918,8 +775,8 @@ export default function Explorer() {
                             )}
                         </div>
 
-                        {/* Rounded Pill Province Select */}
-                        <div className="relative">
+                        {/* Desktop-Only Quick Selects (on mobile these live cleanly inside the Filter Bottom Sheet) */}
+                        <div className="relative hidden md:block">
                             <select
                                 aria-label="Pilih Provinsi"
                                 value={activeProvince}
@@ -937,8 +794,7 @@ export default function Explorer() {
                             </span>
                         </div>
 
-                        {/* Rounded Pill Category Select */}
-                        <div className="relative">
+                        <div className="relative hidden md:block">
                             <select
                                 aria-label="Pilih Kategori Hidangan"
                                 value={activeCategory}
@@ -957,21 +813,29 @@ export default function Explorer() {
                             </span>
                         </div>
 
-                        {/* Advanced Filter Modal Trigger (City, Max Price, Rating) */}
+                        {/* Filter Modal Trigger (Compact on mobile with full filter badge) */}
                         <button
                             type="button"
                             onClick={() => setIsFilterModalOpen(true)}
-                            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                                extraFilterBadgeCount > 0
+                            aria-label="Buka Filter"
+                            className={`inline-flex items-center gap-1.5 px-3 md:px-4 py-2 md:py-2.5 rounded-full border text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0 ${
+                                mobileAllFilterCount > 0
                                     ? 'bg-primary text-white border-primary'
                                     : 'bg-surface border-ink-300 text-ink-800 hover:border-primary/50'
                             }`}
                         >
                             <span className="material-symbols-outlined text-[17px]">tune</span>
-                            <span>Filter Lanjut</span>
-                            {extraFilterBadgeCount > 0 && (
-                                <span className="w-4 h-4 rounded-full bg-white text-primary text-[10px] font-extrabold flex items-center justify-center">
-                                    {extraFilterBadgeCount}
+                            <span className="hidden md:inline">Filter Lanjut</span>
+                            <span className="md:hidden">Filter</span>
+                            {/* Show full active count on mobile, extra count on desktop */}
+                            {mobileAllFilterCount > 0 && (
+                                <span className="md:hidden min-w-4 h-4 px-1 rounded-full bg-white text-primary text-[10px] font-extrabold flex items-center justify-center">
+                                    {mobileAllFilterCount}
+                                </span>
+                            )}
+                            {desktopExtraFilterCount > 0 && (
+                                <span className="hidden md:flex min-w-4 h-4 px-1 rounded-full bg-white text-primary text-[10px] font-extrabold items-center justify-center">
+                                    {desktopExtraFilterCount}
                                 </span>
                             )}
                         </button>
@@ -980,7 +844,8 @@ export default function Explorer() {
                         <button
                             type="button"
                             onClick={jumpToBottomMap}
-                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-ink-900 hover:bg-primary text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                            aria-label="Lihat Peta Interaktif"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 md:px-4 py-2 md:py-2.5 rounded-full bg-ink-900 hover:bg-primary text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0"
                         >
                             <span className="material-symbols-outlined text-[17px]">map</span>
                             <span className="hidden sm:inline">Lihat Peta</span>
@@ -989,8 +854,7 @@ export default function Explorer() {
                         {auth.user?.role === 'admin' && (
                             <Link
                                 href="/spot/submit"
-                                prefetch
-                                className="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-full bg-pastel-sage text-pastel-sage-ink text-xs font-extrabold"
+                                className="hidden md:inline-flex items-center gap-1 px-3.5 py-2.5 rounded-full bg-pastel-sage text-pastel-sage-ink text-xs font-extrabold shrink-0"
                             >
                                 <span className="material-symbols-outlined text-[16px]">add_location_alt</span>
                                 <span className="hidden lg:inline">Tambah Spot</span>
@@ -1002,10 +866,10 @@ export default function Explorer() {
                 {/* ============================================================
                     3. MAIN CURATED CONTENT GRIDS (Grouped & Session-Loaded!)
                     ============================================================ */}
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-14">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-10 space-y-11 sm:space-y-14">
                     {!hasActiveFilter ? (
                         <>
-                            {/* REKOMENDASI HARI INI (Tanpa Nomor Seksi, Acak Harian Prioritas Sekitar Lokasi) */}
+                            {/* REKOMENDASI HARI INI (Pool 50 Terdekat dari GPS User / Semarang + Variasi Kategori) */}
                             {dailyRecommendations.length > 0 && (
                                 <section id="rekomendasi-hari-ini" className="scroll-mt-28">
                                     <EditorialSectionHeader
@@ -1013,13 +877,37 @@ export default function Explorer() {
                                         italicAccent="Hari Ini"
                                         subtitle={
                                             hasLiveGps
-                                                ? 'Pilihan acak harian yang diprioritaskan dari tempat makan terdekat di sekitar lokasi Anda saat ini.'
-                                                : 'Pilihan acak segar hari ini dari warung-warung terkurasi di sekitar pusat Jawa (izinkan akses lokasi untuk akurasi terdekat).'
+                                                ? `Dipilih secara acak & variatif dari ${dailyRecommendationPool.poolCount} tempat kuliner terdekat di sekitar lokasi GPS Anda saat ini.`
+                                                : `Dipilih secara acak & variatif dari ${dailyRecommendationPool.poolCount} tempat kuliner terkurasi di sekitar Semarang (aktifkan GPS untuk akurasi posisi Anda).`
                                         }
-                                        countText={`${dailyRecommendations.length} rekomendasi`}
+                                        countText={`${dailyRecommendations.length} pilihan dari ${dailyRecommendationPool.poolCount} terdekat`}
+                                        rightAction={
+                                            <div className="flex items-center gap-1.5">
+                                                {!hasLiveGps && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleRequestGpsNow}
+                                                        disabled={locatingGps}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pastel-peach text-pastel-peach-ink text-[11px] font-extrabold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                                                    >
+                                                        <span className="material-symbols-outlined text-[13px]">my_location</span>
+                                                        <span>{locatingGps ? 'Mendeteksi...' : 'Pakai GPS'}</span>
+                                                    </button>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setDailyShuffleNonce((n) => n + 1)}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-ink-300 bg-surface hover:border-primary text-ink-700 hover:text-primary text-[11px] font-bold transition-colors cursor-pointer"
+                                                    title="Putar rekomendasi baru dari 50 tempat terdekat"
+                                                >
+                                                    <span className="material-symbols-outlined text-[14px]">shuffle</span>
+                                                    <span>Acak Ulang</span>
+                                                </button>
+                                            </div>
+                                        }
                                     />
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
                                         {dailyRecommendations.slice(0, dailyVisibleCount).map((spot) => (
                                             <SpotCard
                                                 key={`daily-${spot.id}`}
@@ -1031,7 +919,7 @@ export default function Explorer() {
                                     </div>
 
                                     {dailyVisibleCount < dailyRecommendations.length && (
-                                        <div className="mt-7 flex justify-center">
+                                        <div className="mt-6 flex justify-center">
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -1039,9 +927,9 @@ export default function Explorer() {
                                                         Math.min(dailyRecommendations.length, prev + 4)
                                                     )
                                                 }
-                                                className="px-7 py-2.5 rounded-full border border-primary/55 bg-surface hover:bg-primary hover:text-white text-primary text-xs sm:text-sm font-extrabold transition-all shadow-2xs cursor-pointer"
+                                                className="px-7 py-2.5 rounded-full border border-primary/55 bg-surface hover:bg-primary hover:text-white text-primary text-xs sm:text-sm font-extrabold transition-colors shadow-2xs cursor-pointer"
                                             >
-                                                Lihat Lebih Banyak
+                                                Lihat Lebih Banyak ({dailyRecommendations.length - dailyVisibleCount} lagi)
                                             </button>
                                         </div>
                                     )}
@@ -1050,23 +938,22 @@ export default function Explorer() {
 
                             {/* KLASTER CITA RASA & WILAYAH */}
                             <section id="klaster-kuliner" className="scroll-mt-28">
-                                <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+                                <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                                     <div>
                                         <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink-900 tracking-tight">
                                             Kelompok <em className="serif-accent text-2xl sm:text-3xl text-primary font-normal">Kurasi</em>
                                         </h2>
                                     </div>
 
-                                    {/* Grouping Dimension Switcher */}
                                     <div className="inline-flex p-1 rounded-full bg-background-light border border-ink-300/80">
                                         <button
                                             type="button"
                                             onClick={() => {
                                                 setGroupingMode('category');
                                                 setSelectedClusterTab('');
-                                                setClusterVisibleCount(8);
+                                                setClusterVisibleCount(4);
                                             }}
-                                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                                                 groupingMode === 'category'
                                                     ? 'bg-ink-900 text-white shadow-xs'
                                                     : 'text-ink-600 hover:text-ink-900'
@@ -1079,9 +966,9 @@ export default function Explorer() {
                                             onClick={() => {
                                                 setGroupingMode('province');
                                                 setSelectedClusterTab('');
-                                                setClusterVisibleCount(8);
+                                                setClusterVisibleCount(4);
                                             }}
-                                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                                                 groupingMode === 'province'
                                                     ? 'bg-ink-900 text-white shadow-xs'
                                                     : 'text-ink-600 hover:text-ink-900'
@@ -1092,8 +979,8 @@ export default function Explorer() {
                                     </div>
                                 </div>
 
-                                {/* Wrapped Group Selector Pills (Zero horizontal edge clipping across screens) */}
-                                <div className="flex flex-wrap items-center gap-2 pb-6">
+                                {/* Horizontal scrollable strip on mobile (clean & compact), wrapped pills on desktop */}
+                                <div className="flex items-center gap-2 pb-4 sm:pb-6 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
                                     {clusterTabs.map((tabName) => {
                                         const isActive = tabName === effectiveClusterTab;
                                         return (
@@ -1102,9 +989,9 @@ export default function Explorer() {
                                                 type="button"
                                                 onClick={() => {
                                                     setSelectedClusterTab(tabName);
-                                                    setClusterVisibleCount(8);
+                                                    setClusterVisibleCount(4);
                                                 }}
-                                                className={`flex-none px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                                                className={`flex-none px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                                                     isActive
                                                         ? 'bg-primary text-white border-primary shadow-xs'
                                                         : 'bg-surface border-ink-300 text-ink-700 hover:border-primary/50'
@@ -1116,7 +1003,7 @@ export default function Explorer() {
                                     })}
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
                                     {clusteredSpots.slice(0, clusterVisibleCount).map((spot) => (
                                         <SpotCard
                                             key={`cluster-${spot.id}`}
@@ -1128,7 +1015,7 @@ export default function Explorer() {
                                 </div>
 
                                 {clusterVisibleCount < clusteredSpots.length && (
-                                    <div className="mt-7 flex justify-center">
+                                    <div className="mt-6 flex justify-center">
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -1136,7 +1023,7 @@ export default function Explorer() {
                                                     Math.min(clusteredSpots.length, prev + 8)
                                                 )
                                             }
-                                            className="px-7 py-2.5 rounded-full border border-primary/55 bg-surface hover:bg-primary hover:text-white text-primary text-xs sm:text-sm font-extrabold transition-all shadow-2xs cursor-pointer"
+                                            className="px-7 py-2.5 rounded-full border border-primary/55 bg-surface hover:bg-primary hover:text-white text-primary text-xs sm:text-sm font-extrabold transition-colors shadow-2xs cursor-pointer"
                                         >
                                             Lihat Lebih Banyak di {effectiveClusterTab} ({clusteredSpots.length - clusterVisibleCount} lagi)
                                         </button>
@@ -1145,37 +1032,37 @@ export default function Explorer() {
                             </section>
                         </>
                     ) : (
-                        /* Active Filter Banner */
-                        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-background-light/70 border border-ink-300">
-                            <div className="flex flex-wrap items-center gap-2 text-xs">
-                                <span className="font-extrabold uppercase tracking-wider text-ink-600">Filter Aktif:</span>
+                        /* Active Filter Summary Strip (Non-sticky so mobile screen stays roomy!) */
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 p-3.5 sm:p-4 rounded-2xl bg-background-light/75 border border-ink-300">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+                                <span className="font-extrabold uppercase tracking-wider text-ink-600">Filter:</span>
                                 {searchInput.trim() && (
-                                    <span className="px-3 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
+                                    <span className="px-2.5 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
                                         &ldquo;{searchInput.trim()}&rdquo;
                                     </span>
                                 )}
                                 {activeProvince !== 'Semua' && (
-                                    <span className="px-3 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
+                                    <span className="px-2.5 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
                                         {activeProvince}
                                     </span>
                                 )}
                                 {activeCity !== 'Semua Kota' && (
-                                    <span className="px-3 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
+                                    <span className="px-2.5 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
                                         {activeCity}
                                     </span>
                                 )}
                                 {activeCategory !== 'Semua Kategori' && (
-                                    <span className="px-3 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
+                                    <span className="px-2.5 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
                                         {activeCategory}
                                     </span>
                                 )}
                                 {maxPrice < 300000 && (
-                                    <span className="px-3 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
+                                    <span className="px-2.5 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
                                         &le; Rp {Math.round(maxPrice / 1000)}rb
                                     </span>
                                 )}
                                 {minRating > 0 && (
-                                    <span className="px-3 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
+                                    <span className="px-2.5 py-1 rounded-full bg-surface border border-ink-300 font-bold text-ink-900">
                                         &ge; ★ {minRating.toFixed(1)}
                                     </span>
                                 )}
@@ -1185,7 +1072,7 @@ export default function Explorer() {
                                 onClick={resetAllFilters}
                                 className="text-xs font-extrabold text-red-600 hover:underline cursor-pointer"
                             >
-                                Reset Semua Filter
+                                Reset Filter
                             </button>
                         </div>
                     )}
@@ -1196,13 +1083,13 @@ export default function Explorer() {
                             title={hasActiveFilter ? 'Hasil' : 'Direktori'}
                             italicAccent={hasActiveFilter ? 'Telusuri' : 'Kuliner Jawa'}
                             subtitle="Dimuat bertahap per sesi agar penjelajahan tetap ringan, cepat, dan nyaman di semua perangkat."
-                            countText={`${mappedDirectorySpots.length} tempat ditemukan`}
+                            countText={`${filteredSpotsDB.length} tempat ditemukan`}
                         />
 
-                        {mappedDirectorySpots.length > 0 ? (
+                        {visibleDirectoryCards.length > 0 ? (
                             <>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                                    {mappedDirectorySpots.slice(0, directoryVisibleCount).map((spot) => (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                                    {visibleDirectoryCards.map((spot) => (
                                         <SpotCard
                                             key={spot.id}
                                             spot={spot}
@@ -1212,28 +1099,28 @@ export default function Explorer() {
                                     ))}
                                 </div>
 
-                                {directoryVisibleCount < mappedDirectorySpots.length && (
-                                    <div className="mt-9 flex flex-col items-center gap-2">
+                                {directoryVisibleCount < filteredSpotsDB.length && (
+                                    <div className="mt-8 flex flex-col items-center gap-2">
                                         <button
                                             type="button"
                                             onClick={() =>
                                                 setDirectoryVisibleCount((prev) =>
-                                                    Math.min(mappedDirectorySpots.length, prev + SESSION_BATCH_SIZE)
+                                                    Math.min(filteredSpotsDB.length, prev + SESSION_BATCH_SIZE)
                                                 )
                                             }
-                                            className="px-8 py-3 rounded-full border-2 border-primary/60 bg-surface hover:bg-primary hover:text-white text-primary text-xs sm:text-sm font-extrabold transition-all shadow-xs cursor-pointer"
+                                            className="px-8 py-3 rounded-full border-2 border-primary/60 bg-surface hover:bg-primary hover:text-white text-primary text-xs sm:text-sm font-extrabold transition-colors shadow-xs cursor-pointer"
                                         >
                                             Lihat Lebih Banyak
                                         </button>
                                         <span className="text-[11px] text-ink-500 font-medium tabular-nums">
-                                            Menampilkan {Math.min(directoryVisibleCount, mappedDirectorySpots.length)} dari{' '}
-                                            {mappedDirectorySpots.length} tempat kuliner
+                                            Menampilkan {Math.min(directoryVisibleCount, filteredSpotsDB.length)} dari{' '}
+                                            {filteredSpotsDB.length} tempat kuliner
                                         </span>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <div className="py-16 px-6 rounded-3xl bg-background-light/60 border border-ink-300 text-center">
+                            <div className="py-14 px-6 rounded-3xl bg-background-light/60 border border-ink-300 text-center">
                                 <span className="material-symbols-outlined text-5xl text-ink-400 mb-2">search_off</span>
                                 <p className="font-display font-bold text-base text-ink-900">
                                     Tidak ada tempat kuliner yang cocok dengan filter ini
@@ -1253,13 +1140,11 @@ export default function Explorer() {
                     </section>
 
                     {/* ============================================================
-                        4. DEDICATED COMPACT BOTTOM MAP SECTION + 1-CLICK FULLSCREEN
-                        ("petanya taruh bawah, tempat tersendiri, kecil aja dulu,
-                         nanti kalo mau full satu layar bisa diatur")
+                        4. DEDICATED COMPACT BOTTOM MAP SECTION (Lazy-Loaded Chunk!)
                         ============================================================ */}
-                    <section id="peta-kuliner" ref={mapSectionRef} className="scroll-mt-36 pt-2">
+                    <section id="peta-kuliner" ref={mapSectionRef} className="scroll-mt-32 pt-2">
                         <div className="rounded-[28px] bg-background-light/70 border border-ink-300 p-4 sm:p-6 shadow-sm">
-                            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-4">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-2xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
                                         <span className="material-symbols-outlined text-[22px]">map</span>
@@ -1269,7 +1154,7 @@ export default function Explorer() {
                                             Peta Interaktif <em className="serif-accent text-2xl text-primary font-normal">Pulau Jawa</em>
                                         </h2>
                                         <p className="text-xs text-ink-600">
-                                            Menampilkan <strong className="text-ink-900">{filteredSpotsDB.length}</strong> titik lokasi aktif — klik pin harga untuk melihat ringkasan warung, serta gunakan scroll / cubit touchpad untuk zoom.
+                                            Menampilkan <strong className="text-ink-900">{filteredSpotsDB.length}</strong> titik lokasi aktif — klik pin harga untuk ringkasan warung.
                                         </p>
                                     </div>
                                 </div>
@@ -1277,11 +1162,12 @@ export default function Explorer() {
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
-                                        onClick={() => leafletMapRef.current?.flyTo([userCoords.lat, userCoords.lng], 13)}
-                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-ink-300 hover:border-primary text-xs font-bold text-ink-800 transition-colors cursor-pointer"
+                                        onClick={handleRequestGpsNow}
+                                        disabled={locatingGps}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-ink-300 hover:border-primary text-xs font-bold text-ink-800 transition-colors cursor-pointer disabled:opacity-50"
                                     >
                                         <span className="material-symbols-outlined text-[16px] text-primary">my_location</span>
-                                        <span>Dekat Saya</span>
+                                        <span>{locatingGps ? 'Mendeteksi...' : 'Dekat Saya'}</span>
                                     </button>
                                     <button
                                         type="button"
@@ -1289,12 +1175,11 @@ export default function Explorer() {
                                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink-900 hover:bg-primary text-white text-xs font-extrabold transition-colors shadow-xs cursor-pointer"
                                     >
                                         <span className="material-symbols-outlined text-[16px]">open_in_full</span>
-                                        <span>Perbesar Satu Layar</span>
+                                        <span>Perbesar</span>
                                     </button>
                                 </div>
                             </div>
 
-                            {/* Map Container: Isolated Compact Box by Default, or Fullscreen Fixed Overlay when Expanded! */}
                             <div
                                 className={
                                     isMapFullscreen
@@ -1302,32 +1187,32 @@ export default function Explorer() {
                                         : 'relative isolate z-0 h-[clamp(300px,44svh,400px)] w-full rounded-2xl overflow-hidden border border-ink-300 bg-ink-100'
                                 }
                             >
-                                {/* Floating Top Controls when in Fullscreen Mode */}
+                                {/* Compact Single-Row Top Bar in Fullscreen Mode (Mobile-Safe!) */}
                                 {isMapFullscreen && (
-                                    <div className="relative z-20 bg-surface/95 backdrop-blur-xs border-b border-ink-300 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-                                        <div className="flex items-center gap-2.5 flex-wrap flex-1 min-w-0">
+                                    <div className="relative z-20 bg-surface border-b border-ink-300 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+                                        <div className="flex items-center gap-2 flex-1 min-w-0">
                                             <button
                                                 type="button"
                                                 onClick={() => setIsMapFullscreen(false)}
-                                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink-900 hover:bg-primary text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0"
+                                                className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-ink-900 hover:bg-primary text-white text-xs font-extrabold transition-colors cursor-pointer shrink-0"
                                             >
                                                 <span className="material-symbols-outlined text-[16px]">close_fullscreen</span>
-                                                <span>Kecilkan Peta</span>
+                                                <span className="hidden sm:inline">Kecilkan</span>
                                             </button>
 
                                             <input
                                                 type="text"
                                                 value={searchInput}
                                                 onChange={(e) => setSearchInput(e.target.value)}
-                                                placeholder="Cari titik kuliner di peta..."
-                                                className="px-4 py-2 rounded-full bg-background-light border border-ink-300 text-xs font-medium text-ink-900 outline-none focus:border-primary w-48 sm:w-64"
+                                                placeholder="Cari titik kuliner..."
+                                                className="flex-1 min-w-0 sm:flex-none sm:w-60 px-3.5 py-2 rounded-full bg-background-light border border-ink-300 text-xs font-medium text-ink-900 outline-none focus:border-primary"
                                             />
 
                                             <select
                                                 aria-label="Filter Provinsi di Peta"
                                                 value={activeProvince}
                                                 onChange={(e) => handleSelectProvince(e.target.value)}
-                                                className="px-3.5 py-2 rounded-full bg-surface border border-ink-300 text-xs font-bold text-ink-800 outline-none cursor-pointer"
+                                                className="hidden md:block px-3.5 py-2 rounded-full bg-surface border border-ink-300 text-xs font-bold text-ink-800 outline-none cursor-pointer"
                                             >
                                                 {PROVINCES.map((p) => (
                                                     <option key={p.name} value={p.name}>
@@ -1340,7 +1225,7 @@ export default function Explorer() {
                                                 aria-label="Filter Kategori di Peta"
                                                 value={activeCategory}
                                                 onChange={(e) => setActiveCategory(e.target.value)}
-                                                className="px-3.5 py-2 rounded-full bg-surface border border-ink-300 text-xs font-bold text-ink-800 outline-none cursor-pointer max-w-45"
+                                                className="hidden md:block px-3.5 py-2 rounded-full bg-surface border border-ink-300 text-xs font-bold text-ink-800 outline-none cursor-pointer max-w-45"
                                             >
                                                 <option value="Semua Kategori">Semua Hidangan</option>
                                                 {serverCategories.map((c) => (
@@ -1351,13 +1236,21 @@ export default function Explorer() {
                                             </select>
                                         </div>
 
-                                        <div className="flex items-center gap-2 shrink-0">
-                                            <span className="hidden md:inline text-xs font-bold text-ink-600 tabular-nums">
-                                                {filteredSpotsDB.length} lokasi tampil
+                                        <div className="flex items-center gap-1.5 shrink-0">
+                                            <span className="hidden lg:inline text-xs font-bold text-ink-600 tabular-nums mr-1">
+                                                {filteredSpotsDB.length} lokasi
                                             </span>
                                             <button
                                                 type="button"
-                                                onClick={() => leafletMapRef.current?.flyTo([userCoords.lat, userCoords.lng], 14)}
+                                                onClick={() => setIsFilterModalOpen(true)}
+                                                className="md:hidden w-9 h-9 rounded-full bg-background-light border border-ink-300 flex items-center justify-center text-ink-800 cursor-pointer"
+                                                title="Filter Peta"
+                                            >
+                                                <span className="material-symbols-outlined text-[18px]">tune</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleRequestGpsNow}
                                                 className="w-9 h-9 rounded-full bg-background-light border border-ink-300 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer"
                                                 title="Lokasi Saya"
                                             >
@@ -1367,7 +1260,6 @@ export default function Explorer() {
                                     </div>
                                 )}
 
-                                {/* Corner Expand Pill inside Compact Mode (trapped safely inside isolate z-0) */}
                                 {!isMapFullscreen && (
                                     <button
                                         type="button"
@@ -1381,27 +1273,20 @@ export default function Explorer() {
 
                                 <div className="relative z-0 flex-1 w-full h-full">
                                     {shouldMountMap ? (
-                                        <MapContainer
-                                            ref={leafletMapRef}
-                                            center={mapCenter}
-                                            zoom={activeProvince !== 'Semua' ? 9 : 11}
-                                            scrollWheelZoom={true}
-                                            touchZoom={true}
-                                            doubleClickZoom={true}
-                                            wheelPxPerZoomLevel={90}
-                                            wheelDebounceTime={40}
-                                            zoomSnap={1}
-                                            zoomDelta={1}
-                                            preferCanvas
-                                            style={{ height: '100%', width: '100%' }}
+                                        <Suspense
+                                            fallback={
+                                                <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-ink-500">
+                                                    Memuat modul peta interaktif...
+                                                </div>
+                                            }
                                         >
-                                            <MapZoomSync />
-                                            <TileLayer
-                                                url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-                                                attribution="&copy; Google Maps"
+                                            <ExplorerMap
+                                                spots={filteredSpotsDB}
+                                                center={mapCenter}
+                                                zoom={activeProvince !== 'Semua' ? 9 : 12}
+                                                onMapReady={handleMapReady}
                                             />
-                                            <SpotMapMarkers spots={filteredSpotsDB} targetMapRef={leafletMapRef} />
-                                        </MapContainer>
+                                        </Suspense>
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-ink-500">
                                             Memuat peta kuliner Pulau Jawa...
@@ -1415,18 +1300,23 @@ export default function Explorer() {
             </div>
 
             {/* ============================================================
-                ADVANCED FILTER MODAL (Kabupaten/Kota, Max Price, Min Rating)
+                UNIFIED FILTER BOTTOM SHEET / MODAL (z-70 above MobileBottomNav!)
                 ============================================================ */}
             {isFilterModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+                <div className="fixed inset-0 z-70 flex items-end md:items-center justify-center">
                     <div
-                        className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+                        className="fixed inset-0 bg-black/55"
                         onClick={() => setIsFilterModalOpen(false)}
                     />
-                    <div className="relative z-10 w-full md:max-w-lg max-h-[86vh] bg-surface rounded-t-[28px] md:rounded-3xl border border-ink-300 shadow-2xl flex flex-col overflow-hidden animate-slideDown">
-                        <div className="px-6 py-4 border-b border-ink-200 flex items-center justify-between">
+                    <div className="relative z-10 w-full md:max-w-lg max-h-[86dvh] bg-surface rounded-t-[28px] md:rounded-3xl border border-ink-300 shadow-2xl flex flex-col overflow-hidden">
+                        {/* Mobile sheet grab handle */}
+                        <div className="md:hidden flex justify-center pt-2.5 pb-1">
+                            <div className="w-10 h-1 rounded-full bg-ink-300" />
+                        </div>
+
+                        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-ink-200 flex items-center justify-between">
                             <div>
-                                <h3 className="font-display font-extrabold text-base text-ink-900">Filter Lanjutan</h3>
+                                <h3 className="font-display font-extrabold text-base text-ink-900">Filter Kuliner</h3>
                                 <p className="text-xs text-ink-500">{filteredSpotsDB.length} tempat kuliner sesuai</p>
                             </div>
                             <div className="flex items-center gap-2">
@@ -1447,13 +1337,51 @@ export default function Explorer() {
                             </div>
                         </div>
 
-                        <div className="p-6 overflow-y-auto space-y-5">
+                        <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
+                            {/* Provinsi & Kategori (utama untuk mobile, juga sinkron dengan desktop) */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label className="font-display text-xs font-extrabold uppercase tracking-wider text-ink-600 block mb-1.5">
+                                        Provinsi
+                                    </label>
+                                    <select
+                                        value={activeProvince}
+                                        onChange={(e) => handleSelectProvince(e.target.value)}
+                                        className="w-full px-3.5 py-2.5 rounded-xl bg-background-light/70 border border-ink-300 text-xs font-bold text-ink-900 outline-none focus:border-primary"
+                                    >
+                                        {PROVINCES.map((p) => (
+                                            <option key={p.name} value={p.name}>
+                                                {p.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="font-display text-xs font-extrabold uppercase tracking-wider text-ink-600 block mb-1.5">
+                                        Kategori Hidangan
+                                    </label>
+                                    <select
+                                        value={activeCategory}
+                                        onChange={(e) => setActiveCategory(e.target.value)}
+                                        className="w-full px-3.5 py-2.5 rounded-xl bg-background-light/70 border border-ink-300 text-xs font-bold text-ink-900 outline-none focus:border-primary"
+                                    >
+                                        <option value="Semua Kategori">Semua Hidangan</option>
+                                        {serverCategories.map((c) => (
+                                            <option key={c.id} value={c.name}>
+                                                {c.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
                             {/* Kabupaten / Kota */}
                             <div>
                                 <label className="font-display text-xs font-extrabold uppercase tracking-wider text-ink-600 block mb-2">
                                     Kabupaten / Kota ({visibleCities.length - 1} Wilayah)
                                 </label>
-                                <div className="max-h-40 overflow-y-auto p-2.5 bg-background-light/70 rounded-2xl border border-ink-300 flex flex-wrap gap-1.5">
+                                <div className="max-h-36 overflow-y-auto p-2.5 bg-background-light/70 rounded-2xl border border-ink-300 flex flex-wrap gap-1.5">
                                     {visibleCities.map((city) => (
                                         <button
                                             key={city.label}
@@ -1521,7 +1449,7 @@ export default function Explorer() {
                             </div>
                         </div>
 
-                        <div className="p-4 border-t border-ink-200 bg-surface">
+                        <div className="p-4 pb-safe border-t border-ink-200 bg-surface">
                             <button
                                 type="button"
                                 onClick={() => setIsFilterModalOpen(false)}

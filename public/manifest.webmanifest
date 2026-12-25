@@ -1,7 +1,7 @@
 {
-    "name": "Semarang Food Explorer",
-    "short_name": "SFE",
-    "description": "Temukan tempat kuliner otentik di Semarang",
+    "name": "JAVAFood Explorer",
+    "short_name": "JAVAFood",
+    "description": "Platform eksplorasi kuliner Nusantara lintas kota & kabupaten se-Pulau Jawa",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#faf3e5",

@@ -18,6 +18,12 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Transparently serve optimized WebP when a legacy .jpg/.jpeg URL is requested under /images/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_URI} ^/images/(.+)\.(jpe?g)$ [NC]
+    RewriteCond %{DOCUMENT_ROOT}/images/%1.webp -f
+    RewriteRule ^images/(.+)\.(jpe?g)$ /images/$1.webp [L,T=image/webp]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

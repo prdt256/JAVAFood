@@ -1,18 +1,27 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { getCachedUserCoords, requestUserLocation, saveUserCoords } from '@/utils/geolocation';
+
+export interface ReverseGeocodeInfo {
+    address: string;
+    shortAddress: string;
+    regionHints: string[];
+}
 
 interface LocationPickerMapProps {
     latitude: string;
     longitude: string;
     onChangeCoords: (lat: string, lng: string) => void;
     onAddressFound?: (address: string) => void;
+    onReverseGeocode?: (info: ReverseGeocodeInfo) => void;
+    autoLocate?: boolean;
     initialSearch?: string;
     theme?: 'light' | 'dark';
 }
 
-const DEFAULT_CENTER: [number, number] = [-6.9932, 110.4203]; // Semarang, Jawa Tengah
+const DEFAULT_CENTER: [number, number] = [-6.9932, 110.4203]; // Fallback Semarang, Jawa Tengah
 
 const pinIcon = L.divIcon({
     className: 'javafood-picker-pin',
@@ -32,7 +41,7 @@ function MapClickAndSync({
 
     useEffect(() => {
         if (position) {
-            map.flyTo(position, Math.max(map.getZoom(), 15), { duration: 0.5 });
+            map.flyTo(position, Math.max(map.getZoom(), 16), { duration: 0.45 });
         }
     }, [position?.[0], position?.[1]]);
 
@@ -50,13 +59,28 @@ export default function LocationPickerMap({
     longitude,
     onChangeCoords,
     onAddressFound,
+    onReverseGeocode,
+    autoLocate = false,
     initialSearch = '',
     theme = 'light',
 }: LocationPickerMapProps) {
     const [searchQuery, setSearchQuery] = useState(initialSearch);
     const [searching, setSearching] = useState(false);
     const [locating, setLocating] = useState(false);
-    const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+    const [resolvingAddress, setResolvingAddress] = useState(false);
+    const [detectedAddress, setDetectedAddress] = useState<string>('');
+    const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err' | 'info'; text: string } | null>(null);
+
+    const reverseTimerRef = useRef<number | null>(null);
+    const reverseAbortRef = useRef<AbortController | null>(null);
+    const autoLocatedRef = useRef(false);
+
+    const onChangeCoordsRef = useRef(onChangeCoords);
+    onChangeCoordsRef.current = onChangeCoords;
+    const onAddressFoundRef = useRef(onAddressFound);
+    onAddressFoundRef.current = onAddressFound;
+    const onReverseGeocodeRef = useRef(onReverseGeocode);
+    onReverseGeocodeRef.current = onReverseGeocode;
 
     const parsedPosition = useMemo<[number, number] | null>(() => {
         const lat = parseFloat(latitude);
@@ -67,9 +91,125 @@ export default function LocationPickerMap({
         return null;
     }, [latitude, longitude]);
 
+    const runReverseGeocode = useCallback((lat: number, lng: number, immediate = false) => {
+        if (reverseTimerRef.current) {
+            window.clearTimeout(reverseTimerRef.current);
+        }
+
+        const execute = async () => {
+            if (reverseAbortRef.current) {
+                reverseAbortRef.current.abort();
+            }
+            const controller = new AbortController();
+            reverseAbortRef.current = controller;
+            setResolvingAddress(true);
+
+            try {
+                const response = await fetch(
+                    `/api/geocode?lat=${encodeURIComponent(lat.toFixed(6))}&lng=${encodeURIComponent(lng.toFixed(6))}`,
+                    { signal: controller.signal }
+                );
+                const res = await response.json();
+                if (res.success && res.data) {
+                    const shortAddress = String(res.data.short_address || res.data.address || '').trim();
+                    const fullAddress = String(res.data.address || shortAddress).trim();
+                    const regionHints: string[] = Array.isArray(res.data.region_hints) ? res.data.region_hints : [];
+
+                    if (shortAddress) {
+                        setDetectedAddress(shortAddress);
+                        onAddressFoundRef.current?.(shortAddress);
+                    }
+                    onReverseGeocodeRef.current?.({
+                        address: fullAddress,
+                        shortAddress,
+                        regionHints,
+                    });
+                }
+            } catch (err: any) {
+                if (err?.name !== 'AbortError') {
+                    // Silent fallback: coordinates are still saved cleanly even if Nominatim is slow/offline
+                }
+            } finally {
+                if (reverseAbortRef.current === controller) {
+                    setResolvingAddress(false);
+                }
+            }
+        };
+
+        if (immediate) {
+            void execute();
+        } else {
+            reverseTimerRef.current = window.setTimeout(() => {
+                void execute();
+            }, 450);
+        }
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (reverseTimerRef.current) window.clearTimeout(reverseTimerRef.current);
+            if (reverseAbortRef.current) reverseAbortRef.current.abort();
+        };
+    }, []);
+
+    const applyCoordinates = useCallback(
+        (lat: number, lng: number, message: string, immediateReverse = false) => {
+            onChangeCoordsRef.current(lat.toFixed(6), lng.toFixed(6));
+            setStatusMsg({ type: 'ok', text: message });
+            runReverseGeocode(lat, lng, immediateReverse);
+        },
+        [runReverseGeocode]
+    );
+
+    // Auto-fill from user's GPS when creating a new shop (autoLocate=true and coords are still empty)
+    useEffect(() => {
+        if (!autoLocate || parsedPosition || autoLocatedRef.current) return;
+        autoLocatedRef.current = true;
+
+        const cached = getCachedUserCoords();
+        if (cached) {
+            applyCoordinates(
+                cached.lat,
+                cached.lng,
+                `Lokasi GPS otomatis terdeteksi (${cached.lat.toFixed(5)}, ${cached.lng.toFixed(5)}). Geser pin bila perlu disesuaikan.`,
+                true
+            );
+            return;
+        }
+
+        let cancelled = false;
+        setLocating(true);
+        setStatusMsg({ type: 'info', text: 'Mendeteksi lokasi GPS Anda secara otomatis...' });
+
+        requestUserLocation({ force: false, highAccuracy: true, timeoutMs: 9000 }).then((res) => {
+            if (cancelled) return;
+            setLocating(false);
+            if (res.live) {
+                applyCoordinates(
+                    res.coords.lat,
+                    res.coords.lng,
+                    `Lokasi GPS otomatis terdeteksi (${res.coords.lat.toFixed(5)}, ${res.coords.lng.toFixed(5)}). Geser pin bila perlu disesuaikan.`,
+                    true
+                );
+            } else {
+                setStatusMsg({
+                    type: 'info',
+                    text: 'GPS belum aktif. Klik tombol "Lokasi Saya", cari alamat, atau klik langsung titik di peta.',
+                });
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [autoLocate, parsedPosition, applyCoordinates]);
+
     const handleSelectPoint = (lat: number, lng: number) => {
-        onChangeCoords(lat.toFixed(6), lng.toFixed(6));
-        setStatusMsg({ type: 'ok', text: `Titik dipilih: ${lat.toFixed(6)}, ${lng.toFixed(6)}` });
+        applyCoordinates(
+            lat,
+            lng,
+            `Titik dipilih: ${lat.toFixed(6)}, ${lng.toFixed(6)} — alamat sedang disesuaikan otomatis.`
+        );
     };
 
     const handleSearchLocation = async () => {
@@ -84,12 +224,17 @@ export default function LocationPickerMap({
                 const lat = Number(res.data.latitude);
                 const lng = Number(res.data.longitude);
                 onChangeCoords(lat.toFixed(6), lng.toFixed(6));
-                if (onAddressFound) {
-                    onAddressFound(q);
-                }
+                const resolvedAddr = String(res.data.short_address || q).trim();
+                setDetectedAddress(resolvedAddr);
+                onAddressFound?.(resolvedAddr);
+                onReverseGeocode?.({
+                    address: String(res.data.display_name || resolvedAddr),
+                    shortAddress: resolvedAddr,
+                    regionHints: Array.isArray(res.data.region_hints) ? res.data.region_hints : [],
+                });
                 setStatusMsg({
                     type: 'ok',
-                    text: `Lokasi ditemukan (${lat.toFixed(5)}, ${lng.toFixed(5)}). Klik atau geser pin di peta bila perlu disesuaikan.`,
+                    text: `Lokasi ditemukan (${lat.toFixed(5)}, ${lng.toFixed(5)}). Geser pin merah bila perlu dikoreksi sedikit.`,
                 });
             } else {
                 setStatusMsg({
@@ -113,21 +258,24 @@ export default function LocationPickerMap({
             return;
         }
         setLocating(true);
-        setStatusMsg(null);
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const lat = pos.coords.latitude;
-                const lng = pos.coords.longitude;
-                onChangeCoords(lat.toFixed(6), lng.toFixed(6));
-                setStatusMsg({ type: 'ok', text: `Lokasi GPS aktif: ${lat.toFixed(6)}, ${lng.toFixed(6)}` });
-                setLocating(false);
-            },
-            () => {
-                setStatusMsg({ type: 'err', text: 'Izin lokasi ditolak. Silakan klik langsung titik di peta.' });
-                setLocating(false);
-            },
-            { enableHighAccuracy: true, timeout: 10000 }
-        );
+        setStatusMsg({ type: 'info', text: 'Mengambil koordinat GPS terkini...' });
+        requestUserLocation({ force: true, highAccuracy: true, timeoutMs: 10000 }).then((res) => {
+            setLocating(false);
+            if (res.live) {
+                saveUserCoords(res.coords.lat, res.coords.lng, res.coords.accuracy);
+                applyCoordinates(
+                    res.coords.lat,
+                    res.coords.lng,
+                    `Lokasi GPS aktif: ${res.coords.lat.toFixed(6)}, ${res.coords.lng.toFixed(6)}. Geser pin bila perlu disesuaikan.`,
+                    true
+                );
+            } else {
+                setStatusMsg({
+                    type: 'err',
+                    text: res.error || 'Izin lokasi ditolak. Silakan klik langsung titik di peta.',
+                });
+            }
+        });
     };
 
     const isDark = theme === 'dark';
@@ -191,7 +339,7 @@ export default function LocationPickerMap({
                         }
                     >
                         <span className="material-symbols-outlined text-base">search</span>
-                        {searching ? 'Mencari...' : 'Cari di Peta'}
+                        {searching ? 'Mencari...' : 'Cari'}
                     </button>
                 </div>
                 <button
@@ -214,7 +362,7 @@ export default function LocationPickerMap({
                     }
                 >
                     <span className="material-symbols-outlined text-base">my_location</span>
-                    {locating ? 'Mendeteksi...' : 'Lokasi Saya'}
+                    {locating ? 'Mendeteksi GPS...' : 'Lokasi Saya (GPS)'}
                 </button>
             </div>
 
@@ -227,13 +375,13 @@ export default function LocationPickerMap({
             >
                 <MapContainer
                     center={parsedPosition || DEFAULT_CENTER}
-                    zoom={parsedPosition ? 15 : 11}
+                    zoom={parsedPosition ? 16 : 12}
                     scrollWheelZoom={true}
                     style={{ width: '100%', height: '100%' }}
                 >
                     <TileLayer
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        attribution="&copy; Google Maps"
+                        url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
                     />
                     <MapClickAndSync position={parsedPosition} onSelect={handleSelectPoint} />
                     {parsedPosition && (
@@ -253,33 +401,68 @@ export default function LocationPickerMap({
                 <div
                     className="absolute bottom-2.5 left-2.5 right-2.5 sm:right-auto pointer-events-none z-400 px-3 py-1.5 rounded-xl text-[11px] font-semibold shadow"
                     style={{
-                        background: 'rgba(17, 24, 39, 0.82)',
+                        background: 'rgba(17, 24, 39, 0.85)',
                         color: '#fff',
-                        backdropFilter: 'blur(4px)',
                     }}
                 >
-                    Klik titik di peta atau geser pin merah untuk menentukan koordinat toko
+                    {resolvingAddress
+                        ? 'Membaca alamat dari titik peta...'
+                        : 'Klik peta atau geser pin merah untuk koreksi lokasi & alamat otomatis'}
                 </div>
             </div>
 
             {statusMsg && (
                 <div
-                    className="flex items-center gap-1.5 text-xs font-semibold"
+                    className="flex items-start gap-1.5 text-xs font-semibold"
                     style={{
                         color:
                             statusMsg.type === 'ok'
                                 ? isDark
                                     ? '#8ff0b4'
                                     : '#15803d'
-                                : isDark
-                                  ? '#ff8a68'
-                                  : '#dc2626',
+                                : statusMsg.type === 'info'
+                                  ? isDark
+                                      ? '#e0b76e'
+                                      : '#745840'
+                                  : isDark
+                                    ? '#ff8a68'
+                                    : '#dc2626',
                     }}
                 >
                     <span className="material-symbols-outlined text-base shrink-0">
-                        {statusMsg.type === 'ok' ? 'check_circle' : 'error'}
+                        {statusMsg.type === 'ok'
+                            ? 'check_circle'
+                            : statusMsg.type === 'info'
+                              ? 'my_location'
+                              : 'error'}
                     </span>
                     <span>{statusMsg.text}</span>
+                </div>
+            )}
+
+            {detectedAddress && (
+                <div
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs"
+                    style={
+                        isDark
+                            ? {
+                                  background: 'var(--color-admin-surface)',
+                                  border: '1px solid var(--color-admin-line)',
+                                  color: 'var(--color-admin-ink)',
+                              }
+                            : {
+                                  background: 'var(--color-ink-100)',
+                                  border: '1px solid var(--color-ink-300)',
+                                  color: 'var(--color-ink-800)',
+                              }
+                    }
+                >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="material-symbols-outlined text-[16px] text-primary shrink-0">place</span>
+                        <span className="truncate font-medium">
+                            Terdeteksi: <strong>{detectedAddress}</strong>
+                        </span>
+                    </div>
                 </div>
             )}
         </div>

@@ -384,7 +384,7 @@ class MerchantDashboardController extends Controller
             $firstMedia = $spot->media->first();
             $imageUrl = $firstMedia
                 ? $firstMedia->getUrl()
-                : ($spot->gallery_urls[0] ?? '/images/food/nasi.jpg');
+                : ($spot->gallery_urls[0] ?? '/images/food/nasi.webp');
 
             return [
                 'id' => $spot->id,

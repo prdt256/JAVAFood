@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             RealSemarangDataSeeder::class,
+            SemarangExpansionSeeder::class,
             ReviewSeeder::class,
             AnalyticSeeder::class,
             TransactionSeeder::class,

@@ -62,7 +62,7 @@ export default function Header({ showSearch = true, activeTab = 'home' }: Header
     };
 
     return (
-        <header className="sticky top-0 z-50 border-b border-primary/10 bg-surface/95 backdrop-blur-xs">
+        <header className="sticky top-0 z-50 border-b border-primary/10 bg-surface md:bg-surface/95 md:backdrop-blur-xs">
             <div className="flex items-center justify-between px-4 py-3 lg:px-12">
                 {/* Brand */}
                 <div className="flex items-center gap-3">

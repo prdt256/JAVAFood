@@ -81,17 +81,21 @@ class HandleInertiaRequests extends Middleware
                     ->whereNull('read_at')
                     ->count();
 
-            $latestMessages = $user->supportMessages()
-                ->orderByDesc('created_at')
-                ->limit(50)
-                ->get(['id', 'sender_type', 'topic', 'message', 'created_at']);
+            // Only load 50-row CS chat history on routes that actually render CS chat
+            $needsSupportChat = $request->is('profile*', 'membership*', 'merchant/membership*', 'admin*');
+            if ($needsSupportChat) {
+                $latestMessages = $user->supportMessages()
+                    ->orderByDesc('created_at')
+                    ->limit(50)
+                    ->get(['id', 'sender_type', 'topic', 'message', 'created_at']);
 
-            $todayStart = today();
-            $dailyChatUsed = $latestMessages->count() < 50
-                ? $latestMessages->filter(fn ($m) => $m->sender_type === 'user' && $m->created_at >= $todayStart)->count()
-                : $user->supportMessages()->where('sender_type', 'user')->whereDate('created_at', $todayStart)->count();
+                $todayStart = today();
+                $dailyChatUsed = $latestMessages->count() < 50
+                    ? $latestMessages->filter(fn ($m) => $m->sender_type === 'user' && $m->created_at >= $todayStart)->count()
+                    : $user->supportMessages()->where('sender_type', 'user')->whereDate('created_at', $todayStart)->count();
 
-            $supportMessages = $latestMessages->reverse()->values();
+                $supportMessages = $latestMessages->reverse()->values();
+            }
         }
 
         return [

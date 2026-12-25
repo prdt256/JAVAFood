@@ -72,12 +72,12 @@ export default function MyShops() {
                                             className="w-full h-full object-cover" 
                                             onError={(e) => {
                                                 e.currentTarget.onerror = null;
-                                                e.currentTarget.src = '/images/food/nasi.jpg';
+                                                e.currentTarget.src = '/images/food/nasi.webp';
                                             }}
                                         />
                                     ) : (
                                         <img 
-                                            src="/images/food/nasi.jpg" 
+                                            src="/images/food/nasi.webp" 
                                             alt={shop.name} 
                                             className="w-full h-full object-cover" 
                                         />

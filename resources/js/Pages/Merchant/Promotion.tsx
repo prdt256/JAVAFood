@@ -243,7 +243,7 @@ export default function Promotion() {
                                             alt={spot.name}
                                             onError={(e) => {
                                                 e.currentTarget.onerror = null;
-                                                e.currentTarget.src = '/images/food/nasi.jpg';
+                                                e.currentTarget.src = '/images/food/nasi.webp';
                                             }}
                                             className="w-20 h-20 rounded-xl object-cover bg-chip shrink-0 border border-ink-200"
                                         />
@@ -367,7 +367,7 @@ export default function Promotion() {
                                             alt={spot.name}
                                             onError={(e) => {
                                                 e.currentTarget.onerror = null;
-                                                e.currentTarget.src = '/images/food/nasi.jpg';
+                                                e.currentTarget.src = '/images/food/nasi.webp';
                                             }}
                                             className="w-16 h-16 rounded-xl object-cover bg-chip shrink-0 border border-ink-200"
                                         />

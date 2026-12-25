@@ -141,8 +141,6 @@ class CulinarySpotController extends Controller
                     'price',
                     'is_promoted',
                     'gallery_urls',
-                    'menu_items',
-                    'social_links',
                     'status',
                 ])
                 ->with([
@@ -199,16 +197,19 @@ class CulinarySpotController extends Controller
             }
 
             return $query
-                ->paginate(350)
+                ->paginate(600)
                 ->withQueryString()
                 ->through(function (CulinarySpot $spot) {
                     $firstMedia = $spot->media->first();
-                    $whatsapp = $spot->social_links['whatsapp'] ?? null;
+                    $firstGallery = is_array($spot->gallery_urls) && ! empty($spot->gallery_urls[0])
+                        ? (string) $spot->gallery_urls[0]
+                        : null;
+                    $primaryImage = $firstMedia ? $firstMedia->getUrl() : $firstGallery;
 
                     return [
                         'id' => $spot->id,
                         'name' => $spot->name,
-                        'description' => $spot->description,
+                        'description' => Str::limit((string) $spot->description, 120),
                         'address' => $spot->address,
                         'latitude' => $spot->latitude,
                         'longitude' => $spot->longitude,
@@ -225,13 +226,7 @@ class CulinarySpotController extends Controller
                             'name' => $tag->name,
                             'slug' => $tag->slug,
                         ])->values()->all(),
-                        'media' => $firstMedia ? [[
-                            'id' => $firstMedia->id,
-                            'original_url' => $firstMedia->getUrl(),
-                        ]] : [],
-                        'gallery_urls' => array_slice($spot->gallery_urls ?? [], 0, 3),
-                        'menu_count' => is_array($spot->menu_items) ? count($spot->menu_items) : 0,
-                        'social_links' => $whatsapp ? ['whatsapp' => $whatsapp] : null,
+                        'image_url' => $primaryImage,
                     ];
                 })
                 ->toArray();

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import SpotCard, { CulinarySpot, getCategoryFallbackImage } from '@/Components/SpotCard';
@@ -129,8 +129,24 @@ export default function Landing() {
 
     const [heroSearch, setHeroSearch] = useState('');
     const [isMarqueePaused, setIsMarqueePaused] = useState(false);
+    const [isMarqueeVisible, setIsMarqueeVisible] = useState(true);
+    const marqueeSectionRef = useRef<HTMLDivElement | null>(null);
     const revealRef = useScrollReveal([featuredSpots.length]);
     const favoriteSet = useMemo(() => new Set(auth?.favorite_spots || []), [auth?.favorite_spots]);
+
+    // Pause CSS marquee animations automatically whenever scrolled out of viewport (saves mobile CPU/battery)
+    useEffect(() => {
+        const el = marqueeSectionRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const obs = new IntersectionObserver(
+            ([entry]) => setIsMarqueeVisible(entry.isIntersecting),
+            { rootMargin: '120px 0px' }
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+    }, []);
+
+    const compactMarqueeSpots = useMemo(() => marqueeSpots.slice(0, 10), [marqueeSpots]);
 
     const mappedFeatured: CulinarySpot[] = useMemo(
         () =>
@@ -275,9 +291,10 @@ export default function Landing() {
                                     >
                                         <div className="relative aspect-4/3 sm:aspect-auto sm:flex-1 min-h-44 w-full overflow-hidden rounded-2xl bg-ink-100">
                                             <img
-                                                src={heroCollage[0].imageUrl || '/images/food/nasi.jpg'}
+                                                src={heroCollage[0].imageUrl || '/images/food/nasi.webp'}
                                                 alt={heroCollage[0].name}
                                                 decoding="async"
+                                                fetchPriority="high"
                                                 className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 loaded"
                                                 onError={(e) => {
                                                     e.currentTarget.onerror = null;
@@ -315,7 +332,7 @@ export default function Landing() {
                                         >
                                             <div className="relative aspect-16/10 w-full overflow-hidden rounded-2xl bg-ink-100">
                                                 <img
-                                                    src={item.imageUrl || '/images/food/soto.jpg'}
+                                                    src={item.imageUrl || '/images/food/soto.webp'}
                                                     alt={item.name}
                                                     loading="lazy"
                                                     decoding="async"
@@ -380,8 +397,9 @@ export default function Landing() {
                     ============================================================ */}
                 <section className="px-5 py-8 md:py-10 lg:px-12 max-w-7xl mx-auto">
                     <div
+                        ref={marqueeSectionRef}
                         className={`rounded-3xl border border-ink-200/90 bg-background-light/55 py-6 px-3 sm:px-5 space-y-5 overflow-hidden ${
-                            isMarqueePaused ? 'editorial-marquee-paused' : ''
+                            isMarqueePaused || !isMarqueeVisible ? 'editorial-marquee-paused' : ''
                         }`}
                     >
                         {/* Top Bar: Description + Pause/Play & Map Shortcut (La Liste Reference) */}
@@ -430,10 +448,10 @@ export default function Landing() {
                         </div>
 
                         {/* Row B: Culinary Spot Photo Cards Marquee (Larger Photo Preview + Contained Edge Fade) */}
-                        {marqueeSpots.length > 0 && (
+                        {compactMarqueeSpots.length > 0 && (
                             <div className="editorial-marquee editorial-marquee-fade overflow-hidden pt-1">
                                 <div className="editorial-marquee-track-reverse items-stretch">
-                                    {[...marqueeSpots, ...marqueeSpots].map((spot, idx) => {
+                                    {[...compactMarqueeSpots, ...compactMarqueeSpots].map((spot, idx) => {
                                         const imgUrl = resolveSpotImageUrl(
                                             spot.name,
                                             spot.media,
@@ -462,7 +480,7 @@ export default function Landing() {
                                                         Rp {Math.round(Number(spot.price) / 1000)}rb
                                                     </span>
                                                     {spot.category_name && (
-                                                        <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-bold backdrop-blur-xs max-w-[85%] truncate">
+                                                        <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-bold max-w-[85%] truncate">
                                                             {spot.category_name}
                                                         </span>
                                                     )}

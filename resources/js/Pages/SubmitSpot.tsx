@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import LocationPickerMap from '@/Components/LocationPickerMap';
-import { formatRibuan, parseRibuan, splitTagsByRegion } from '@/utils/tagHelpers';
+import { formatRibuan, matchRegionTag, parseRibuan, splitTagsByRegion } from '@/utils/tagHelpers';
 
 interface Category {
     id: number;
@@ -30,6 +30,8 @@ export default function SubmitSpot() {
     const [selectedRegionTagId, setSelectedRegionTagId] = useState<string>('');
     const [selectedAttrTagIds, setSelectedAttrTagIds] = useState<number[]>([]);
     const [previewImages, setPreviewImages] = useState<string[]>([]);
+    const [addressEditedManually, setAddressEditedManually] = useState<boolean>(false);
+    const [suggestedMapAddress, setSuggestedMapAddress] = useState<string>('');
 
     const { data, setData, post, processing, errors } = useForm({
         name: '',
@@ -265,25 +267,62 @@ export default function SubmitSpot() {
 
                         <LocationPickerMap
                             theme="dark"
+                            autoLocate={true}
                             latitude={data.latitude}
                             longitude={data.longitude}
                             onChangeCoords={(lat, lng) => {
                                 setData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
                             }}
-                            onAddressFound={(foundAddr) => {
-                                if (!data.address.trim()) {
-                                    setData('address', foundAddr);
+                            onReverseGeocode={({ shortAddress, regionHints }) => {
+                                if (shortAddress) {
+                                    if (!addressEditedManually) {
+                                        setData((prev) => ({ ...prev, address: shortAddress }));
+                                        setSuggestedMapAddress('');
+                                    } else {
+                                        setSuggestedMapAddress(shortAddress);
+                                    }
+                                }
+                                if (regionHints.length > 0 && !selectedRegionTagId) {
+                                    const matched = matchRegionTag(regionHints, regionTags);
+                                    if (matched) {
+                                        handleRegionChange(String(matched.id));
+                                    }
                                 }
                             }}
                         />
 
                         <div>
-                            <label style={labelStyle}>Alamat Lengkap</label>
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <label style={{ ...labelStyle, marginBottom: 0 }}>Alamat Lengkap</label>
+                                {suggestedMapAddress && suggestedMapAddress !== data.address && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setData('address', suggestedMapAddress);
+                                            setAddressEditedManually(false);
+                                            setSuggestedMapAddress('');
+                                        }}
+                                        style={{
+                                            fontSize: 11,
+                                            fontWeight: 700,
+                                            color: 'var(--color-admin-accent)',
+                                            background: 'none',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                        }}
+                                    >
+                                        Pakai alamat dari titik peta
+                                    </button>
+                                )}
+                            </div>
                             <input
                                 type="text"
                                 value={data.address}
-                                onChange={(e) => setData('address', e.target.value)}
-                                placeholder="Contoh: Jl. Brigjen Katamso No. 1, Semarang"
+                                onChange={(e) => {
+                                    setAddressEditedManually(e.target.value.trim().length > 0);
+                                    setData('address', e.target.value);
+                                }}
+                                placeholder="Otomatis terisi mengikuti titik GPS / peta — bisa dikoreksi manual"
                                 style={inputStyle}
                             />
                             {errors.address && <p style={{ color: '#ff8a68', fontSize: 12, marginTop: 4 }}>{errors.address}</p>}

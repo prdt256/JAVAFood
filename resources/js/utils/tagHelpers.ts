@@ -73,3 +73,65 @@ export function formatRibuan(value: string | number | null | undefined): string 
 export function parseRibuan(input: string): string {
     return input.replace(/\D/g, '');
 }
+
+/**
+ * Match Nominatim reverse-geocode region hints (e.g. ["Kota Semarang", "Jawa Tengah"])
+ * against available region tag options (e.g. "Kota Semarang", "Kab. Semarang & Salatiga").
+ */
+export function matchRegionTag<T extends TagOption>(
+    regionHints: string[],
+    regionTags: T[]
+): T | null {
+    if (!regionHints.length || !regionTags.length) return null;
+
+    const normalize = (s: string) =>
+        s
+            .toLowerCase()
+            .replace(/kabupaten\s+/g, 'kab. ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+    const stripPrefix = (s: string) =>
+        normalize(s)
+            .replace(/^(kota|kab\.|pulau)\s+/g, '')
+            .replace(/\s*\([^)]*\)/g, '')
+            .trim();
+
+    const normalizedTags = regionTags.map((tag) => ({
+        tag,
+        norm: normalize(tag.name),
+        core: stripPrefix(tag.name),
+        isKab: /^kab\./i.test(normalize(tag.name)),
+        isKota: /^kota\s/i.test(normalize(tag.name)),
+    }));
+
+    // 1. Exact normalized match first (e.g. "kota semarang" === "kota semarang")
+    for (const rawHint of regionHints) {
+        const hint = normalize(rawHint);
+        const exact = normalizedTags.find((t) => t.norm === hint);
+        if (exact) return exact.tag;
+    }
+
+    // 2. Prefix-aware partial match (avoid mapping "Kota Semarang" to "Kab. Semarang & Salatiga")
+    for (const rawHint of regionHints) {
+        const hint = normalize(rawHint);
+        const hintCore = stripPrefix(rawHint);
+        if (hintCore.length < 3) continue;
+
+        const hintIsKab = hint.startsWith('kab.');
+        const hintIsKota = hint.startsWith('kota ');
+
+        const match = normalizedTags.find((t) => {
+            if (hintIsKota && t.isKab && !t.norm.includes('kota')) return false;
+            if (hintIsKab && t.isKota && !t.norm.includes('kab')) return false;
+            return (
+                t.norm.includes(hintCore) ||
+                t.core === hintCore ||
+                (t.core.length >= 4 && hintCore.includes(t.core))
+            );
+        });
+        if (match) return match.tag;
+    }
+
+    return null;
+}

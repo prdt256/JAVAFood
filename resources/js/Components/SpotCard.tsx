@@ -16,47 +16,48 @@ export interface CulinarySpot {
     menuCount?: number;
     whatsapp?: string;
     isVerified?: boolean;
+    distanceLabel?: string;
 }
 
 export function getCategoryFallbackImage(categoryOrTags?: string, spotName?: string): string {
     const text = `${categoryOrTags || ''} ${spotName || ''}`.toLowerCase();
     if (text.includes('soto') || text.includes('sop') || text.includes('rawon') || text.includes('berkuah') || text.includes('grombyang') || text.includes('tangkar') || text.includes('tengkleng')) {
-        return '/images/food/soto.jpg';
+        return '/images/food/soto.webp';
     }
     if (text.includes('sate') || text.includes('bakaran') || text.includes('maranggi') || text.includes('klatak') || text.includes('kambing')) {
-        return '/images/food/sate.jpg';
+        return '/images/food/sate.webp';
     }
     if (text.includes('mie') || text.includes('bakmi') || text.includes('kocok') || text.includes('ongklok') || text.includes('kopyok') || text.includes('bihun')) {
-        return '/images/food/mie.jpg';
+        return '/images/food/mie.webp';
     }
     if (text.includes('bakso') || text.includes('baso')) {
-        return '/images/food/bakso.jpg';
+        return '/images/food/bakso.webp';
     }
     if (text.includes('bebek') || text.includes('entog') || text.includes('mentok')) {
-        return '/images/food/bebek.jpg';
+        return '/images/food/bebek.webp';
     }
     if (text.includes('ayam') || text.includes('lodho') || text.includes('bekakak')) {
-        return '/images/food/ayam.jpg';
+        return '/images/food/ayam.webp';
     }
     if (text.includes('ikan') || text.includes('seafood') || text.includes('udang') || text.includes('kepiting') || text.includes('laut') || text.includes('bandeng') || text.includes('gurame') || text.includes('mangut')) {
-        return '/images/food/ikan.jpg';
+        return '/images/food/ikan.webp';
     }
     if (text.includes('pecel') || text.includes('rujak') || text.includes('gado') || text.includes('lontong') || text.includes('tahu gimbal') || text.includes('kupat') || text.includes('asinan')) {
-        return '/images/food/pecel.jpg';
+        return '/images/food/pecel.webp';
     }
     if (text.includes('jajan') || text.includes('lumpia') || text.includes('kue') || text.includes('roti') || text.includes('serabi') || text.includes('oleh') || text.includes('gethuk') || text.includes('jenang') || text.includes('mochi')) {
-        return '/images/food/jajan.jpg';
+        return '/images/food/jajan.webp';
     }
     if (text.includes('wedang') || text.includes('minum') || text.includes('kopi') || text.includes('dawet') || text.includes('es ') || text.includes('ronde')) {
-        return '/images/food/wedang.jpg';
+        return '/images/food/wedang.webp';
     }
     if (text.includes('daging') || text.includes('empal') || text.includes('gabus') || text.includes('babat')) {
-        return '/images/food/daging.jpg';
+        return '/images/food/daging.webp';
     }
     if (text.includes('kolonial') || text.includes('oen') || text.includes('bistik')) {
-        return '/images/food/kolonial.jpg';
+        return '/images/food/kolonial.webp';
     }
-    return '/images/food/nasi.jpg';
+    return '/images/food/nasi.webp';
 }
 
 interface SpotCardProps {
@@ -85,8 +86,7 @@ function SpotCardComponent({ spot, isFavorite = false, onToggleFavorite }: SpotC
     return (
         <Link
             href={`/spot/${spot.id}`}
-            prefetch
-            className="group relative block h-full rounded-3xl bg-surface p-2 border border-ink-300/75 shadow-[0_1px_2px_rgba(38,25,17,0.04),0_14px_34px_-16px_rgba(90,50,20,0.16)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_18px_38px_-14px_rgba(90,50,20,0.24)] active:scale-[0.99] transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="spot-card-cv group relative block h-full rounded-3xl bg-surface p-2 border border-ink-300/75 shadow-xs md:shadow-[0_1px_2px_rgba(38,25,17,0.04),0_14px_34px_-16px_rgba(90,50,20,0.16)] md:hover:-translate-y-1 hover:border-primary/40 md:hover:shadow-[0_18px_38px_-14px_rgba(90,50,20,0.24)] active:scale-[0.99] transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
             {/* Image Frame */}
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink-100">
@@ -95,7 +95,7 @@ function SpotCardComponent({ spot, isFavorite = false, onToggleFavorite }: SpotC
                     src={activeImage}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="absolute inset-0 w-full h-full object-cover md:transition-transform md:duration-500 md:ease-out md:group-hover:scale-[1.04]"
                     onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = defaultFallback;
@@ -104,8 +104,16 @@ function SpotCardComponent({ spot, isFavorite = false, onToggleFavorite }: SpotC
 
                 {/* Top-Left Curated Badge (Only if Promoted / Pilihan Jawa) */}
                 {spot.isVerified && (
-                    <span className="badge-shine absolute top-2 left-2 px-2.5 py-1 rounded-full bg-ink-900/90 text-amber-200 text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-xs">
+                    <span className="md:badge-shine absolute top-2 left-2 px-2.5 py-1 rounded-full bg-ink-900/92 text-amber-200 text-[10px] font-extrabold tracking-wide shadow-sm">
                         ★ Pilihan Jawa
+                    </span>
+                )}
+
+                {/* Bottom-Left Distance Pill (when GPS active in Recommendations) */}
+                {spot.distanceLabel && (
+                    <span className="absolute bottom-2 left-2 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-ink-900/85 text-white text-[10px] font-bold tabular-nums">
+                        <span className="material-symbols-outlined text-[11px] text-amber-300">near_me</span>
+                        <span>{spot.distanceLabel}</span>
                     </span>
                 )}
 

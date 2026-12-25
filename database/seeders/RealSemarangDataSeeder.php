@@ -141,18 +141,18 @@ class RealSemarangDataSeeder extends Seeder
 
         // Fallback photo pool
         $imgPool = [
-            'imgSoto' => '/images/food/soto.jpg',
-            'imgNasi' => '/images/food/nasi.jpg',
-            'imgSate' => '/images/food/sate.jpg',
-            'imgMie' => '/images/food/mie.jpg',
-            'imgAyam' => '/images/food/ayam.jpg',
-            'imgJajan' => '/images/food/jajan.jpg',
-            'imgPecel' => '/images/food/pecel.jpg',
-            'imgIkan' => '/images/food/ikan.jpg',
-            'imgWedang' => '/images/food/wedang.jpg',
-            'imgDaging' => '/images/food/daging.jpg',
-            'imgBebek' => '/images/food/bebek.jpg',
-            'bakso' => '/images/food/bakso.jpg',
+            'imgSoto' => '/images/food/soto.webp',
+            'imgNasi' => '/images/food/nasi.webp',
+            'imgSate' => '/images/food/sate.webp',
+            'imgMie' => '/images/food/mie.webp',
+            'imgAyam' => '/images/food/ayam.webp',
+            'imgJajan' => '/images/food/jajan.webp',
+            'imgPecel' => '/images/food/pecel.webp',
+            'imgIkan' => '/images/food/ikan.webp',
+            'imgWedang' => '/images/food/wedang.webp',
+            'imgDaging' => '/images/food/daging.webp',
+            'imgBebek' => '/images/food/bebek.webp',
+            'bakso' => '/images/food/bakso.webp',
         ];
 
         // Clean previous seed spots to prevent duplicates
@@ -175,7 +175,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Tangerang', 'Legendaris', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/spots/spot_1_laksa_tangerang_ny_sukun_babakan_1.jpg', '/images/spots/spot_1_laksa_tangerang_ny_sukun_babakan_2.jpg'],
+                'gallery' => ['/images/spots/spot_1_laksa_tangerang_ny_sukun_babakan_1.webp', '/images/spots/spot_1_laksa_tangerang_ny_sukun_babakan_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -187,7 +187,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tangerang', 'Jajanan Tradisional', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_2_asinan_sayur_buah_sewan_tangerang_1.jpg', '/images/spots/spot_2_asinan_sayur_buah_sewan_tangerang_2.jpg'],
+                'gallery' => ['/images/spots/spot_2_asinan_sayur_buah_sewan_tangerang_1.webp', '/images/spots/spot_2_asinan_sayur_buah_sewan_tangerang_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -199,7 +199,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tangerang', 'Sate & Bakaran Jawa', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_3_sate_bebek_cibeber_pasar_lama_tange_1.jpg', '/images/spots/spot_3_sate_bebek_cibeber_pasar_lama_tange_2.jpg'],
+                'gallery' => ['/images/spots/spot_3_sate_bebek_cibeber_pasar_lama_tange_1.webp', '/images/spots/spot_3_sate_bebek_cibeber_pasar_lama_tange_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -211,7 +211,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tangerang', 'Nasi & Lauk', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_4_nasi_ulam_pasar_lama_ibu_eni_1.jpg', '/images/spots/spot_4_nasi_ulam_pasar_lama_ibu_eni_2.jpg'],
+                'gallery' => ['/images/spots/spot_4_nasi_ulam_pasar_lama_ibu_eni_1.webp', '/images/spots/spot_4_nasi_ulam_pasar_lama_ibu_eni_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -223,7 +223,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tangerang', 'Oleh-Oleh Khas', 'Street Food'],
-                'gallery' => ['/images/spots/spot_5_emping_melinjo_roti_ganjel_rel_telu_1.jpg', '/images/spots/spot_5_emping_melinjo_roti_ganjel_rel_telu_2.jpg'],
+                'gallery' => ['/images/spots/spot_5_emping_melinjo_roti_ganjel_rel_telu_1.webp', '/images/spots/spot_5_emping_melinjo_roti_ganjel_rel_telu_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Tangerang Selatan (5 Tempat Makan)
@@ -238,7 +238,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => true,
                 'tags' => ['Tangerang Selatan', 'Nasi & Lauk', 'Halal', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_6_pecel_madiun_berkah_bsd_tangsel_1.jpg', '/images/spots/spot_6_pecel_madiun_berkah_bsd_tangsel_2.jpg'],
+                'gallery' => ['/images/spots/spot_6_pecel_madiun_berkah_bsd_tangsel_1.webp', '/images/spots/spot_6_pecel_madiun_berkah_bsd_tangsel_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -250,7 +250,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Tangerang Selatan', 'Makanan Berkuah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_7_soto_betawi_h_mamat_rawabuntu_tangs_1.jpg', '/images/spots/spot_7_soto_betawi_h_mamat_rawabuntu_tangs_2.jpg'],
+                'gallery' => ['/images/spots/spot_7_soto_betawi_h_mamat_rawabuntu_tangs_1.webp', '/images/spots/spot_7_soto_betawi_h_mamat_rawabuntu_tangs_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -262,7 +262,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Tangerang Selatan', 'Street Food', 'Buka Malam', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_8_roti_bakar_eddy_bintaro_sektor_9_1.jpg', '/images/spots/spot_8_roti_bakar_eddy_bintaro_sektor_9_2.jpg'],
+                'gallery' => ['/images/spots/spot_8_roti_bakar_eddy_bintaro_sektor_9_1.webp', '/images/spots/spot_8_roti_bakar_eddy_bintaro_sektor_9_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -274,7 +274,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => false,
                 'tags' => ['Tangerang Selatan', 'Sate & Bakaran Jawa', 'Halal'],
-                'gallery' => ['/images/spots/spot_9_sate_kambing_muda_pak_gino_alam_sut_1.jpg', '/images/spots/spot_9_sate_kambing_muda_pak_gino_alam_sut_2.jpg'],
+                'gallery' => ['/images/spots/spot_9_sate_kambing_muda_pak_gino_alam_sut_1.webp', '/images/spots/spot_9_sate_kambing_muda_pak_gino_alam_sut_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -286,7 +286,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => false,
                 'tags' => ['Tangerang Selatan', 'Mie Khas Daerah', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_10_bakmi_ayam_jamur_pasar_delapan_serp_1.jpg', '/images/spots/spot_10_bakmi_ayam_jamur_pasar_delapan_serp_2.jpg'],
+                'gallery' => ['/images/spots/spot_10_bakmi_ayam_jamur_pasar_delapan_serp_1.webp', '/images/spots/spot_10_bakmi_ayam_jamur_pasar_delapan_serp_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Serang (5 Tempat Makan)
@@ -301,7 +301,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Serang', 'Kuliner Keraton & Tradisional', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_11_rabeg_khas_serang_h_naswi_magersari_1.jpg', '/images/spots/spot_11_rabeg_khas_serang_h_naswi_magersari_2.jpg'],
+                'gallery' => ['/images/spots/spot_11_rabeg_khas_serang_h_naswi_magersari_1.webp', '/images/spots/spot_11_rabeg_khas_serang_h_naswi_magersari_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -313,7 +313,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Serang', 'Nasi & Lauk', 'Pedas Nampol', 'Halal'],
-                'gallery' => ['/images/spots/spot_12_nasi_belut_banten_ibu_entin_serang_1.jpg', '/images/spots/spot_12_nasi_belut_banten_ibu_entin_serang_2.jpg'],
+                'gallery' => ['/images/spots/spot_12_nasi_belut_banten_ibu_entin_serang_1.webp', '/images/spots/spot_12_nasi_belut_banten_ibu_entin_serang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -325,7 +325,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Serang', 'Oleh-Oleh Khas', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_13_sate_bandeng_pindang_sampang_serang_1.jpg', '/images/spots/spot_13_sate_bandeng_pindang_sampang_serang_2.jpg'],
+                'gallery' => ['/images/spots/spot_13_sate_bandeng_pindang_sampang_serang_1.webp', '/images/spots/spot_13_sate_bandeng_pindang_sampang_serang_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -337,7 +337,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Serang', 'Street Food', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_14_pecak_gabus_lele_situ_tasikardi_1.jpg', '/images/spots/spot_14_pecak_gabus_lele_situ_tasikardi_2.jpg'],
+                'gallery' => ['/images/spots/spot_14_pecak_gabus_lele_situ_tasikardi_1.webp', '/images/spots/spot_14_pecak_gabus_lele_situ_tasikardi_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -349,7 +349,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Serang', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_15_kue_gipang_ketan_bintul_pasar_lama__1.jpg', '/images/spots/spot_15_kue_gipang_ketan_bintul_pasar_lama__2.jpg'],
+                'gallery' => ['/images/spots/spot_15_kue_gipang_ketan_bintul_pasar_lama__1.webp', '/images/spots/spot_15_kue_gipang_ketan_bintul_pasar_lama__2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Cilegon (5 Tempat Makan)
@@ -364,7 +364,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota Cilegon', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_16_sate_bebek_cilegon_h_alwiyan_1.jpg', '/images/spots/spot_16_sate_bebek_cilegon_h_alwiyan_2.jpg'],
+                'gallery' => ['/images/spots/spot_16_sate_bebek_cilegon_h_alwiyan_1.webp', '/images/spots/spot_16_sate_bebek_cilegon_h_alwiyan_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -376,7 +376,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => false,
                 'tags' => ['Kota Cilegon', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_17_rabeg_khas_krakatau_cilegon_bu_gito_1.jpg', '/images/spots/spot_17_rabeg_khas_krakatau_cilegon_bu_gito_2.jpg'],
+                'gallery' => ['/images/spots/spot_17_rabeg_khas_krakatau_cilegon_bu_gito_1.webp', '/images/spots/spot_17_rabeg_khas_krakatau_cilegon_bu_gito_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -388,7 +388,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => false,
                 'tags' => ['Kota Cilegon', 'Nasi & Lauk', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_18_ayam_bekakak_kranggot_cilegon_1.jpg', '/images/spots/spot_18_ayam_bekakak_kranggot_cilegon_2.jpg'],
+                'gallery' => ['/images/spots/spot_18_ayam_bekakak_kranggot_cilegon_1.webp', '/images/spots/spot_18_ayam_bekakak_kranggot_cilegon_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -400,7 +400,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kota Cilegon', 'Street Food', 'Halal'],
-                'gallery' => ['/images/spots/spot_19_nasi_gonjleng_cilegon_simpang_tiga_1.jpg', '/images/spots/spot_19_nasi_gonjleng_cilegon_simpang_tiga_2.jpg'],
+                'gallery' => ['/images/spots/spot_19_nasi_gonjleng_cilegon_simpang_tiga_1.webp', '/images/spots/spot_19_nasi_gonjleng_cilegon_simpang_tiga_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -412,7 +412,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota Cilegon', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_20_gipang_ketan_manis_cilegon_bu_ade_1.jpg', '/images/spots/spot_20_gipang_ketan_manis_cilegon_bu_ade_2.jpg'],
+                'gallery' => ['/images/spots/spot_20_gipang_ketan_manis_cilegon_bu_ade_1.webp', '/images/spots/spot_20_gipang_ketan_manis_cilegon_bu_ade_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Pandeglang & Lebak (5 Tempat Makan)
@@ -427,7 +427,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => true,
                 'tags' => ['Pandeglang & Lebak', 'Pedas Nampol', 'Halal', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_21_ikan_bakar_pecak_badui_pandeglang_i_1.jpg', '/images/spots/spot_21_ikan_bakar_pecak_badui_pandeglang_i_2.jpg'],
+                'gallery' => ['/images/spots/spot_21_ikan_bakar_pecak_badui_pandeglang_i_1.webp', '/images/spots/spot_21_ikan_bakar_pecak_badui_pandeglang_i_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -439,7 +439,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Pandeglang & Lebak', 'Jajanan Tradisional', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_22_kue_balok_menes_pandeglang_1.jpg', '/images/spots/spot_22_kue_balok_menes_pandeglang_2.jpg'],
+                'gallery' => ['/images/spots/spot_22_kue_balok_menes_pandeglang_1.webp', '/images/spots/spot_22_kue_balok_menes_pandeglang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -451,7 +451,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Pandeglang & Lebak', 'Makanan Berkuah', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/spots/spot_23_sayur_angeun_lada_rangkasbitung_leb_1.jpg', '/images/spots/spot_23_sayur_angeun_lada_rangkasbitung_leb_2.jpg'],
+                'gallery' => ['/images/spots/spot_23_sayur_angeun_lada_rangkasbitung_leb_1.webp', '/images/spots/spot_23_sayur_angeun_lada_rangkasbitung_leb_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -463,7 +463,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Pandeglang & Lebak', 'Nasi & Lauk', 'Street Food'],
-                'gallery' => ['/images/spots/spot_24_nasi_uduk_khas_rangkasbitung_alun_a_1.jpg', '/images/spots/spot_24_nasi_uduk_khas_rangkasbitung_alun_a_2.jpg'],
+                'gallery' => ['/images/spots/spot_24_nasi_uduk_khas_rangkasbitung_alun_a_1.webp', '/images/spots/spot_24_nasi_uduk_khas_rangkasbitung_alun_a_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -475,7 +475,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Pandeglang & Lebak', 'Wedangan & Minuman Jawa', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_25_gula_semut_aren_kopi_badui_lebak_1.jpg', '/images/spots/spot_25_gula_semut_aren_kopi_badui_lebak_2.jpg'],
+                'gallery' => ['/images/spots/spot_25_gula_semut_aren_kopi_badui_lebak_1.webp', '/images/spots/spot_25_gula_semut_aren_kopi_badui_lebak_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Jakarta Pusat (5 Tempat Makan)
@@ -490,7 +490,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Pusat', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_26_soto_betawi_h_husein_manggarai_ment_1.jpg', '/images/spots/spot_26_soto_betawi_h_husein_manggarai_ment_2.jpg'],
+                'gallery' => ['/images/spots/spot_26_soto_betawi_h_husein_manggarai_ment_1.webp', '/images/spots/spot_26_soto_betawi_h_husein_manggarai_ment_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -502,7 +502,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Pusat', 'Nasi & Lauk', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_27_nasi_goreng_kambing_kebon_sirih_1.jpg', '/images/spots/spot_27_nasi_goreng_kambing_kebon_sirih_2.jpg'],
+                'gallery' => ['/images/spots/spot_27_nasi_goreng_kambing_kebon_sirih_1.webp', '/images/spots/spot_27_nasi_goreng_kambing_kebon_sirih_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -514,7 +514,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Pusat', 'Jajanan Tradisional', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_28_gado_gado_bon_bin_cikini_sejak_1960_1.jpg', '/images/spots/spot_28_gado_gado_bon_bin_cikini_sejak_1960_2.jpg'],
+                'gallery' => ['/images/spots/spot_28_gado_gado_bon_bin_cikini_sejak_1960_1.webp', '/images/spots/spot_28_gado_gado_bon_bin_cikini_sejak_1960_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -526,7 +526,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 120000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Pusat', 'Restoran Kolonial', 'Kuliner Keraton & Tradisional'],
-                'gallery' => ['/images/spots/spot_29_restoran_resto_tugu_kunstkring_pale_1.jpg', '/images/spots/spot_29_restoran_resto_tugu_kunstkring_pale_2.jpg'],
+                'gallery' => ['/images/spots/spot_29_restoran_resto_tugu_kunstkring_pale_1.webp', '/images/spots/spot_29_restoran_resto_tugu_kunstkring_pale_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -538,7 +538,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Pusat', 'Jajanan Tradisional', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_30_es_krim_ragusa_duta_italia_gambir_1.jpg', '/images/spots/spot_30_es_krim_ragusa_duta_italia_gambir_2.jpg'],
+                'gallery' => ['/images/spots/spot_30_es_krim_ragusa_duta_italia_gambir_1.webp', '/images/spots/spot_30_es_krim_ragusa_duta_italia_gambir_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Jakarta Selatan (5 Tempat Makan)
@@ -553,7 +553,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Selatan', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_31_sate_rspp_h_romli_kyai_maja_kebayor_1.jpg', '/images/spots/spot_31_sate_rspp_h_romli_kyai_maja_kebayor_2.jpg'],
+                'gallery' => ['/images/spots/spot_31_sate_rspp_h_romli_kyai_maja_kebayor_1.webp', '/images/spots/spot_31_sate_rspp_h_romli_kyai_maja_kebayor_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -565,7 +565,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Selatan', 'Street Food', 'Murah Meriah', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_32_gultik_blok_m_plaza_bulungan_1.jpg', '/images/spots/spot_32_gultik_blok_m_plaza_bulungan_2.jpg'],
+                'gallery' => ['/images/spots/spot_32_gultik_blok_m_plaza_bulungan_1.webp', '/images/spots/spot_32_gultik_blok_m_plaza_bulungan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -577,7 +577,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Selatan', 'Nasi & Lauk', 'Halal'],
-                'gallery' => ['/images/spots/spot_33_nasi_uduk_ayam_goreng_kampung_mat_l_1.jpg', '/images/spots/spot_33_nasi_uduk_ayam_goreng_kampung_mat_l_2.jpg'],
+                'gallery' => ['/images/spots/spot_33_nasi_uduk_ayam_goreng_kampung_mat_l_1.webp', '/images/spots/spot_33_nasi_uduk_ayam_goreng_kampung_mat_l_2.webp'],
             ],
             [
                 'cat' => 'Kuliner Keraton & Tradisional',
@@ -589,7 +589,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Selatan', 'Kuliner Keraton & Tradisional', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_34_pondok_betawi_setu_babakan_jagakars_1.jpg', '/images/spots/spot_34_pondok_betawi_setu_babakan_jagakars_2.jpg'],
+                'gallery' => ['/images/spots/spot_34_pondok_betawi_setu_babakan_jagakars_1.webp', '/images/spots/spot_34_pondok_betawi_setu_babakan_jagakars_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -601,7 +601,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Selatan', 'Mie Khas Daerah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_35_bakmi_boy_santa_santa_pasar_modern_1.jpg', '/images/spots/spot_35_bakmi_boy_santa_santa_pasar_modern_2.jpg'],
+                'gallery' => ['/images/spots/spot_35_bakmi_boy_santa_santa_pasar_modern_1.webp', '/images/spots/spot_35_bakmi_boy_santa_santa_pasar_modern_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Jakarta Barat (5 Tempat Makan)
@@ -616,7 +616,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Barat', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_36_soto_tangkar_sate_daging_bang_edi_t_1.jpg', '/images/spots/spot_36_soto_tangkar_sate_daging_bang_edi_t_2.jpg'],
+                'gallery' => ['/images/spots/spot_36_soto_tangkar_sate_daging_bang_edi_t_1.webp', '/images/spots/spot_36_soto_tangkar_sate_daging_bang_edi_t_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -628,7 +628,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Barat', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_37_ketoprak_ciragil_mangga_besar_jakar_1.jpg', '/images/spots/spot_37_ketoprak_ciragil_mangga_besar_jakar_2.jpg'],
+                'gallery' => ['/images/spots/spot_37_ketoprak_ciragil_mangga_besar_jakar_1.webp', '/images/spots/spot_37_ketoprak_ciragil_mangga_besar_jakar_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -640,7 +640,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Barat', 'Mie Khas Daerah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_38_bakmi_karet_krekot_hayam_wuruk_glod_1.jpg', '/images/spots/spot_38_bakmi_karet_krekot_hayam_wuruk_glod_2.jpg'],
+                'gallery' => ['/images/spots/spot_38_bakmi_karet_krekot_hayam_wuruk_glod_1.webp', '/images/spots/spot_38_bakmi_karet_krekot_hayam_wuruk_glod_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -652,7 +652,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 85000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Barat', 'Restoran Kolonial', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_39_cafe_batavia_taman_fatahillah_kota__1.jpg', '/images/spots/spot_39_cafe_batavia_taman_fatahillah_kota__2.jpg'],
+                'gallery' => ['/images/spots/spot_39_cafe_batavia_taman_fatahillah_kota__1.webp', '/images/spots/spot_39_cafe_batavia_taman_fatahillah_kota__2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -664,7 +664,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Barat', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_40_kue_ku_roti_gambang_toko_sumber_ras_1.jpg', '/images/spots/spot_40_kue_ku_roti_gambang_toko_sumber_ras_2.jpg'],
+                'gallery' => ['/images/spots/spot_40_kue_ku_roti_gambang_toko_sumber_ras_1.webp', '/images/spots/spot_40_kue_ku_roti_gambang_toko_sumber_ras_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Jakarta Timur & Utara (5 Tempat Makan)
@@ -679,7 +679,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Timur & Utara', 'Jajanan Tradisional', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_41_asinan_betawi_kamboja_ibu_karni_raw_1.jpg', '/images/spots/spot_41_asinan_betawi_kamboja_ibu_karni_raw_2.jpg'],
+                'gallery' => ['/images/spots/spot_41_asinan_betawi_kamboja_ibu_karni_raw_1.webp', '/images/spots/spot_41_asinan_betawi_kamboja_ibu_karni_raw_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -691,7 +691,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 46000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Timur & Utara', 'Sate & Bakaran Jawa', 'Halal'],
-                'gallery' => ['/images/spots/spot_42_sate_kambing_h_giyo_cipinang_besar_1.jpg', '/images/spots/spot_42_sate_kambing_h_giyo_cipinang_besar_2.jpg'],
+                'gallery' => ['/images/spots/spot_42_sate_kambing_h_giyo_cipinang_besar_1.webp', '/images/spots/spot_42_sate_kambing_h_giyo_cipinang_besar_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -703,7 +703,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Timur & Utara', 'Nasi & Lauk', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_43_nasi_uduk_bang_udin_rawa_belong_pal_1.jpg', '/images/spots/spot_43_nasi_uduk_bang_udin_rawa_belong_pal_2.jpg'],
+                'gallery' => ['/images/spots/spot_43_nasi_uduk_bang_udin_rawa_belong_pal_1.webp', '/images/spots/spot_43_nasi_uduk_bang_udin_rawa_belong_pal_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -715,7 +715,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 65000,
                 'is_promoted' => true,
                 'tags' => ['Jakarta Timur & Utara', 'Pedas Nampol', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_44_seafood_kalimati_94_pademangan_jaka_1.jpg', '/images/spots/spot_44_seafood_kalimati_94_pademangan_jaka_2.jpg'],
+                'gallery' => ['/images/spots/spot_44_seafood_kalimati_94_pademangan_jaka_1.webp', '/images/spots/spot_44_seafood_kalimati_94_pademangan_jaka_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -727,7 +727,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => false,
                 'tags' => ['Jakarta Timur & Utara', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_45_sop_kaki_kambing_dudung_roxy_kelapa_1.jpg', '/images/spots/spot_45_sop_kaki_kambing_dudung_roxy_kelapa_2.jpg'],
+                'gallery' => ['/images/spots/spot_45_sop_kaki_kambing_dudung_roxy_kelapa_1.webp', '/images/spots/spot_45_sop_kaki_kambing_dudung_roxy_kelapa_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Bandung (5 Tempat Makan)
@@ -742,7 +742,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kota Bandung', 'Mie Khas Daerah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_46_mie_kocok_mang_dadeng_banteng_bandu_1.jpg', '/images/spots/spot_46_mie_kocok_mang_dadeng_banteng_bandu_2.jpg'],
+                'gallery' => ['/images/spots/spot_46_mie_kocok_mang_dadeng_banteng_bandu_1.webp', '/images/spots/spot_46_mie_kocok_mang_dadeng_banteng_bandu_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -754,7 +754,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kota Bandung', 'Street Food', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_47_batagor_riri_burangrang_bandung_1.jpg', '/images/spots/spot_47_batagor_riri_burangrang_bandung_2.jpg'],
+                'gallery' => ['/images/spots/spot_47_batagor_riri_burangrang_bandung_1.webp', '/images/spots/spot_47_batagor_riri_burangrang_bandung_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -766,7 +766,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kota Bandung', 'Makanan Berkuah', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/spots/spot_48_soto_bandung_pak_simon_cibadak_1.jpg', '/images/spots/spot_48_soto_bandung_pak_simon_cibadak_2.jpg'],
+                'gallery' => ['/images/spots/spot_48_soto_bandung_pak_simon_cibadak_1.webp', '/images/spots/spot_48_soto_bandung_pak_simon_cibadak_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -778,7 +778,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => false,
                 'tags' => ['Kota Bandung', 'Nasi & Lauk', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_49_nasi_kalong_re_martadinata_riau_ban_1.jpg', '/images/spots/spot_49_nasi_kalong_re_martadinata_riau_ban_2.jpg'],
+                'gallery' => ['/images/spots/spot_49_nasi_kalong_re_martadinata_riau_ban_1.webp', '/images/spots/spot_49_nasi_kalong_re_martadinata_riau_ban_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -790,7 +790,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Kota Bandung', 'Restoran Kolonial', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_50_toko_roti_resto_sumber_hidangan_bra_1.jpg', '/images/spots/spot_50_toko_roti_resto_sumber_hidangan_bra_2.jpg'],
+                'gallery' => ['/images/spots/spot_50_toko_roti_resto_sumber_hidangan_bra_1.webp', '/images/spots/spot_50_toko_roti_resto_sumber_hidangan_bra_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Bandung & Cimahi (5 Tempat Makan)
@@ -805,7 +805,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bandung & Cimahi', 'Nasi & Lauk', 'Pedas Nampol', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_51_warung_nasi_ibu_imas_balonggede_sor_1.jpg', '/images/spots/spot_51_warung_nasi_ibu_imas_balonggede_sor_2.jpg'],
+                'gallery' => ['/images/spots/spot_51_warung_nasi_ibu_imas_balonggede_sor_1.webp', '/images/spots/spot_51_warung_nasi_ibu_imas_balonggede_sor_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -817,7 +817,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bandung & Cimahi', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_52_bakso_semar_cihampelas_cimahi_1.jpg', '/images/spots/spot_52_bakso_semar_cihampelas_cimahi_2.jpg'],
+                'gallery' => ['/images/spots/spot_52_bakso_semar_cihampelas_cimahi_1.webp', '/images/spots/spot_52_bakso_semar_cihampelas_cimahi_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -829,7 +829,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bandung & Cimahi', 'Jajanan Tradisional', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_53_colenak_murdi_putra_cimahi_sejak_19_1.jpg', '/images/spots/spot_53_colenak_murdi_putra_cimahi_sejak_19_2.jpg'],
+                'gallery' => ['/images/spots/spot_53_colenak_murdi_putra_cimahi_sejak_19_1.webp', '/images/spots/spot_53_colenak_murdi_putra_cimahi_sejak_19_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -841,7 +841,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bandung & Cimahi', 'Nasi & Lauk', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_54_rumah_makan_laksana_baleendah_bandu_1.jpg', '/images/spots/spot_54_rumah_makan_laksana_baleendah_bandu_2.jpg'],
+                'gallery' => ['/images/spots/spot_54_rumah_makan_laksana_baleendah_bandu_1.webp', '/images/spots/spot_54_rumah_makan_laksana_baleendah_bandu_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -853,7 +853,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bandung & Cimahi', 'Nasi & Lauk', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_55_nasi_timbel_komplit_alam_ciwidey_1.jpg', '/images/spots/spot_55_nasi_timbel_komplit_alam_ciwidey_2.jpg'],
+                'gallery' => ['/images/spots/spot_55_nasi_timbel_komplit_alam_ciwidey_1.webp', '/images/spots/spot_55_nasi_timbel_komplit_alam_ciwidey_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Bogor (5 Tempat Makan)
@@ -868,7 +868,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Bogor', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_56_asinan_gedung_dalam_suryakencana_bo_1.jpg', '/images/spots/spot_56_asinan_gedung_dalam_suryakencana_bo_2.jpg'],
+                'gallery' => ['/images/spots/spot_56_asinan_gedung_dalam_suryakencana_bo_1.webp', '/images/spots/spot_56_asinan_gedung_dalam_suryakencana_bo_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -880,7 +880,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Bogor', 'Makanan Berkuah', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_57_soto_kuning_pak_salam_suryakencana_1.jpg', '/images/spots/spot_57_soto_kuning_pak_salam_suryakencana_2.jpg'],
+                'gallery' => ['/images/spots/spot_57_soto_kuning_pak_salam_suryakencana_1.webp', '/images/spots/spot_57_soto_kuning_pak_salam_suryakencana_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -892,7 +892,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bogor', 'Street Food', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/spots/spot_58_doclang_405_jembatan_merah_bogor_1.jpg', '/images/spots/spot_58_doclang_405_jembatan_merah_bogor_2.jpg'],
+                'gallery' => ['/images/spots/spot_58_doclang_405_jembatan_merah_bogor_1.webp', '/images/spots/spot_58_doclang_405_jembatan_merah_bogor_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -904,7 +904,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bogor', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_59_toge_goreng_h_gebro_pasar_anyar_1.jpg', '/images/spots/spot_59_toge_goreng_h_gebro_pasar_anyar_2.jpg'],
+                'gallery' => ['/images/spots/spot_59_toge_goreng_h_gebro_pasar_anyar_1.webp', '/images/spots/spot_59_toge_goreng_h_gebro_pasar_anyar_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -916,7 +916,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 55000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bogor', 'Nasi & Lauk', 'Khas Sunda', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_60_rumah_makan_gurame_cobek_puncak_cis_1.jpg', '/images/spots/spot_60_rumah_makan_gurame_cobek_puncak_cis_2.jpg'],
+                'gallery' => ['/images/spots/spot_60_rumah_makan_gurame_cobek_puncak_cis_1.webp', '/images/spots/spot_60_rumah_makan_gurame_cobek_puncak_cis_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Bekasi (5 Tempat Makan)
@@ -931,7 +931,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Bekasi', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_61_gabus_pucung_dapur_betawi_bekasi_1.jpg', '/images/spots/spot_61_gabus_pucung_dapur_betawi_bekasi_2.jpg'],
+                'gallery' => ['/images/spots/spot_61_gabus_pucung_dapur_betawi_bekasi_1.webp', '/images/spots/spot_61_gabus_pucung_dapur_betawi_bekasi_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -943,7 +943,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bekasi', 'Mie Khas Daerah', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/spots/spot_62_soto_mie_betawi_bang_madun_kranji_1.jpg', '/images/spots/spot_62_soto_mie_betawi_bang_madun_kranji_2.jpg'],
+                'gallery' => ['/images/spots/spot_62_soto_mie_betawi_bang_madun_kranji_1.webp', '/images/spots/spot_62_soto_mie_betawi_bang_madun_kranji_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -955,7 +955,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 36000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bekasi', 'Nasi & Lauk', 'Pedas Nampol', 'Halal'],
-                'gallery' => ['/images/spots/spot_63_bebek_goreng_slamet_harapan_indah_1.jpg', '/images/spots/spot_63_bebek_goreng_slamet_harapan_indah_2.jpg'],
+                'gallery' => ['/images/spots/spot_63_bebek_goreng_slamet_harapan_indah_1.webp', '/images/spots/spot_63_bebek_goreng_slamet_harapan_indah_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -967,7 +967,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bekasi', 'Makanan Berkuah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_64_sayur_besan_warung_mak_gober_tambun_1.jpg', '/images/spots/spot_64_sayur_besan_warung_mak_gober_tambun_2.jpg'],
+                'gallery' => ['/images/spots/spot_64_sayur_besan_warung_mak_gober_tambun_1.webp', '/images/spots/spot_64_sayur_besan_warung_mak_gober_tambun_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -979,7 +979,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Bekasi', 'Wedangan & Minuman Jawa', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_65_bir_pletok_dodol_betawi_ibu_idah_ci_1.jpg', '/images/spots/spot_65_bir_pletok_dodol_betawi_ibu_idah_ci_2.jpg'],
+                'gallery' => ['/images/spots/spot_65_bir_pletok_dodol_betawi_ibu_idah_ci_1.webp', '/images/spots/spot_65_bir_pletok_dodol_betawi_ibu_idah_ci_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Depok (5 Tempat Makan)
@@ -994,7 +994,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => true,
                 'tags' => ['Kota Depok', 'Nasi & Lauk', 'Khas Sunda', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_66_pondok_laras_kelapa_dua_depok_1.jpg', '/images/spots/spot_66_pondok_laras_kelapa_dua_depok_2.jpg'],
+                'gallery' => ['/images/spots/spot_66_pondok_laras_kelapa_dua_depok_1.webp', '/images/spots/spot_66_pondok_laras_kelapa_dua_depok_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -1006,7 +1006,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => false,
                 'tags' => ['Kota Depok', 'Mie Khas Daerah', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_67_mie_ayam_berkat_margonda_depok_1.jpg', '/images/spots/spot_67_mie_ayam_berkat_margonda_depok_2.jpg'],
+                'gallery' => ['/images/spots/spot_67_mie_ayam_berkat_margonda_depok_1.webp', '/images/spots/spot_67_mie_ayam_berkat_margonda_depok_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1018,7 +1018,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kota Depok', 'Nasi & Lauk', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_68_nasi_timbel_si_rawit_margonda_1.jpg', '/images/spots/spot_68_nasi_timbel_si_rawit_margonda_2.jpg'],
+                'gallery' => ['/images/spots/spot_68_nasi_timbel_si_rawit_margonda_1.webp', '/images/spots/spot_68_nasi_timbel_si_rawit_margonda_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1030,7 +1030,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 26000,
                 'is_promoted' => false,
                 'tags' => ['Kota Depok', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_69_bakso_item_mas_cingkrang_depok_1.jpg', '/images/spots/spot_69_bakso_item_mas_cingkrang_depok_2.jpg'],
+                'gallery' => ['/images/spots/spot_69_bakso_item_mas_cingkrang_depok_1.webp', '/images/spots/spot_69_bakso_item_mas_cingkrang_depok_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -1042,7 +1042,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota Depok', 'Wedangan & Minuman Jawa', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_70_es_kelapa_alpukat_margonda_depok_1.jpg', '/images/spots/spot_70_es_kelapa_alpukat_margonda_depok_2.jpg'],
+                'gallery' => ['/images/spots/spot_70_es_kelapa_alpukat_margonda_depok_1.webp', '/images/spots/spot_70_es_kelapa_alpukat_margonda_depok_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Sukabumi (5 Tempat Makan)
@@ -1057,7 +1057,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Sukabumi', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_71_bubur_ayam_bunut_siliwangi_sukabumi_1.jpg', '/images/spots/spot_71_bubur_ayam_bunut_siliwangi_sukabumi_2.jpg'],
+                'gallery' => ['/images/spots/spot_71_bubur_ayam_bunut_siliwangi_sukabumi_1.webp', '/images/spots/spot_71_bubur_ayam_bunut_siliwangi_sukabumi_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1069,7 +1069,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Sukabumi', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_72_mochi_lampion_kaswari_sukabumi_1.jpg', '/images/spots/spot_72_mochi_lampion_kaswari_sukabumi_2.jpg'],
+                'gallery' => ['/images/spots/spot_72_mochi_lampion_kaswari_sukabumi_1.webp', '/images/spots/spot_72_mochi_lampion_kaswari_sukabumi_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -1081,7 +1081,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Sukabumi', 'Mie Khas Daerah', 'Halal'],
-                'gallery' => ['/images/spots/spot_73_mie_baso_cecet_sapi_ny_giok_sukabum_1.jpg', '/images/spots/spot_73_mie_baso_cecet_sapi_ny_giok_sukabum_2.jpg'],
+                'gallery' => ['/images/spots/spot_73_mie_baso_cecet_sapi_ny_giok_sukabum_1.webp', '/images/spots/spot_73_mie_baso_cecet_sapi_ny_giok_sukabum_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1093,7 +1093,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Sukabumi', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_74_bandros_ata_sukabumi_pasar_dekat_st_1.jpg', '/images/spots/spot_74_bandros_ata_sukabumi_pasar_dekat_st_2.jpg'],
+                'gallery' => ['/images/spots/spot_74_bandros_ata_sukabumi_pasar_dekat_st_1.webp', '/images/spots/spot_74_bandros_ata_sukabumi_pasar_dekat_st_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1105,7 +1105,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Sukabumi', 'Nasi & Lauk', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_75_rumah_makan_lembur_kuring_sukabumi_1.jpg', '/images/spots/spot_75_rumah_makan_lembur_kuring_sukabumi_2.jpg'],
+                'gallery' => ['/images/spots/spot_75_rumah_makan_lembur_kuring_sukabumi_1.webp', '/images/spots/spot_75_rumah_makan_lembur_kuring_sukabumi_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Cianjur (5 Tempat Makan)
@@ -1120,7 +1120,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Cianjur', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_76_bubur_ayam_cianjur_sampurna_sejak_1_1.jpg', '/images/spots/spot_76_bubur_ayam_cianjur_sampurna_sejak_1_2.jpg'],
+                'gallery' => ['/images/spots/spot_76_bubur_ayam_cianjur_sampurna_sejak_1_1.webp', '/images/spots/spot_76_bubur_ayam_cianjur_sampurna_sejak_1_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1132,7 +1132,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Cianjur', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_77_geco_ny_lilis_cianjur_tauge_tauco_1.jpg', '/images/spots/spot_77_geco_ny_lilis_cianjur_tauge_tauco_2.jpg'],
+                'gallery' => ['/images/spots/spot_77_geco_ny_lilis_cianjur_tauge_tauco_1.webp', '/images/spots/spot_77_geco_ny_lilis_cianjur_tauge_tauco_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -1144,7 +1144,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Cianjur', 'Sate & Bakaran Jawa', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/spots/spot_78_sate_maranggi_sari_asih_cipanas_pac_1.jpg', '/images/spots/spot_78_sate_maranggi_sari_asih_cipanas_pac_2.jpg'],
+                'gallery' => ['/images/spots/spot_78_sate_maranggi_sari_asih_cipanas_pac_1.webp', '/images/spots/spot_78_sate_maranggi_sari_asih_cipanas_pac_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -1156,7 +1156,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Cianjur', 'Restoran Kolonial', 'Jajanan Tradisional', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_79_roti_manis_tan_keng_chu_cianjur_192_1.jpg', '/images/spots/spot_79_roti_manis_tan_keng_chu_cianjur_192_2.jpg'],
+                'gallery' => ['/images/spots/spot_79_roti_manis_tan_keng_chu_cianjur_192_1.webp', '/images/spots/spot_79_roti_manis_tan_keng_chu_cianjur_192_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1168,7 +1168,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Cianjur', 'Nasi & Lauk', 'Khas Sunda', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_80_rm_ikan_bakar_alam_sunda_cianjur_1.jpg', '/images/spots/spot_80_rm_ikan_bakar_alam_sunda_cianjur_2.jpg'],
+                'gallery' => ['/images/spots/spot_80_rm_ikan_bakar_alam_sunda_cianjur_1.webp', '/images/spots/spot_80_rm_ikan_bakar_alam_sunda_cianjur_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Purwakarta, Subang & Karawang (5 Tempat Makan)
@@ -1183,7 +1183,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purwakarta, Subang & Karawang', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_81_sate_maranggi_hj_yetty_cibungur_pur_1.jpg', '/images/spots/spot_81_sate_maranggi_hj_yetty_cibungur_pur_2.jpg'],
+                'gallery' => ['/images/spots/spot_81_sate_maranggi_hj_yetty_cibungur_pur_1.webp', '/images/spots/spot_81_sate_maranggi_hj_yetty_cibungur_pur_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1195,7 +1195,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purwakarta, Subang & Karawang', 'Nasi & Lauk', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_82_nasi_liwet_pepes_ikan_bu_kokom_suba_1.jpg', '/images/spots/spot_82_nasi_liwet_pepes_ikan_bu_kokom_suba_2.jpg'],
+                'gallery' => ['/images/spots/spot_82_nasi_liwet_pepes_ikan_bu_kokom_suba_1.webp', '/images/spots/spot_82_nasi_liwet_pepes_ikan_bu_kokom_suba_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1207,7 +1207,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purwakarta, Subang & Karawang', 'Makanan Berkuah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_83_nasi_tangkar_sate_kuah_mang_nean_ka_1.jpg', '/images/spots/spot_83_nasi_tangkar_sate_kuah_mang_nean_ka_2.jpg'],
+                'gallery' => ['/images/spots/spot_83_nasi_tangkar_sate_kuah_mang_nean_ka_1.webp', '/images/spots/spot_83_nasi_tangkar_sate_kuah_mang_nean_ka_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1219,7 +1219,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purwakarta, Subang & Karawang', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_84_sorabi_hijau_rengasdengklok_karawan_1.jpg', '/images/spots/spot_84_sorabi_hijau_rengasdengklok_karawan_2.jpg'],
+                'gallery' => ['/images/spots/spot_84_sorabi_hijau_rengasdengklok_karawan_1.webp', '/images/spots/spot_84_sorabi_hijau_rengasdengklok_karawan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1231,7 +1231,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purwakarta, Subang & Karawang', 'Nasi & Lauk', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_85_rm_saung_manglid_purwakarta_1.jpg', '/images/spots/spot_85_rm_saung_manglid_purwakarta_2.jpg'],
+                'gallery' => ['/images/spots/spot_85_rm_saung_manglid_purwakarta_1.webp', '/images/spots/spot_85_rm_saung_manglid_purwakarta_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Cirebon (5 Tempat Makan)
@@ -1246,7 +1246,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Cirebon', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_86_empal_gentong_h_apud_battembat_cire_1.jpg', '/images/spots/spot_86_empal_gentong_h_apud_battembat_cire_2.jpg'],
+                'gallery' => ['/images/spots/spot_86_empal_gentong_h_apud_battembat_cire_1.webp', '/images/spots/spot_86_empal_gentong_h_apud_battembat_cire_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1258,7 +1258,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Cirebon', 'Nasi & Lauk', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_87_nasi_jamblang_mang_dul_gunung_sari__1.jpg', '/images/spots/spot_87_nasi_jamblang_mang_dul_gunung_sari__2.jpg'],
+                'gallery' => ['/images/spots/spot_87_nasi_jamblang_mang_dul_gunung_sari__1.webp', '/images/spots/spot_87_nasi_jamblang_mang_dul_gunung_sari__2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1270,7 +1270,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Cirebon', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_88_nasi_lengko_h_barno_pagongan_cirebo_1.jpg', '/images/spots/spot_88_nasi_lengko_h_barno_pagongan_cirebo_2.jpg'],
+                'gallery' => ['/images/spots/spot_88_nasi_lengko_h_barno_pagongan_cirebo_1.webp', '/images/spots/spot_88_nasi_lengko_h_barno_pagongan_cirebo_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1282,7 +1282,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Cirebon', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_89_docang_pak_kumis_ibu_kasmi_lemahwun_1.jpg', '/images/spots/spot_89_docang_pak_kumis_ibu_kasmi_lemahwun_2.jpg'],
+                'gallery' => ['/images/spots/spot_89_docang_pak_kumis_ibu_kasmi_lemahwun_1.webp', '/images/spots/spot_89_docang_pak_kumis_ibu_kasmi_lemahwun_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1294,7 +1294,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Cirebon', 'Street Food', 'Pedas Nampol', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_90_tahu_gejrot_kanoman_cirebon_1.jpg', '/images/spots/spot_90_tahu_gejrot_kanoman_cirebon_2.jpg'],
+                'gallery' => ['/images/spots/spot_90_tahu_gejrot_kanoman_cirebon_1.webp', '/images/spots/spot_90_tahu_gejrot_kanoman_cirebon_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Indramayu, Majalengka & Kuningan (5 Tempat Makan)
@@ -1309,7 +1309,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 55000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Indramayu, Majalengka & Kuningan', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_91_pindang_gombyang_manyung_mang_jaka__1.jpg', '/images/spots/spot_91_pindang_gombyang_manyung_mang_jaka__2.jpg'],
+                'gallery' => ['/images/spots/spot_91_pindang_gombyang_manyung_mang_jaka__1.webp', '/images/spots/spot_91_pindang_gombyang_manyung_mang_jaka__2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1321,7 +1321,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Indramayu, Majalengka & Kuningan', 'Pedas Nampol', 'Nasi & Lauk'],
-                'gallery' => ['/images/spots/spot_92_pedesan_entog_mas_kus_indramayu_1.jpg', '/images/spots/spot_92_pedesan_entog_mas_kus_indramayu_2.jpg'],
+                'gallery' => ['/images/spots/spot_92_pedesan_entog_mas_kus_indramayu_1.webp', '/images/spots/spot_92_pedesan_entog_mas_kus_indramayu_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1333,7 +1333,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Indramayu, Majalengka & Kuningan', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_93_hucap_ma_iroh_kuningan_tahu_ketupat_1.jpg', '/images/spots/spot_93_hucap_ma_iroh_kuningan_tahu_ketupat_2.jpg'],
+                'gallery' => ['/images/spots/spot_93_hucap_ma_iroh_kuningan_tahu_ketupat_1.webp', '/images/spots/spot_93_hucap_ma_iroh_kuningan_tahu_ketupat_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1345,7 +1345,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Indramayu, Majalengka & Kuningan', 'Nasi & Lauk', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_94_nasi_liwet_pepes_ikan_bakar_cigugur_1.jpg', '/images/spots/spot_94_nasi_liwet_pepes_ikan_bakar_cigugur_2.jpg'],
+                'gallery' => ['/images/spots/spot_94_nasi_liwet_pepes_ikan_bakar_cigugur_1.webp', '/images/spots/spot_94_nasi_liwet_pepes_ikan_bakar_cigugur_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1357,7 +1357,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Indramayu, Majalengka & Kuningan', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_95_jalabiya_kecap_majalengka_segitiga_1.jpg', '/images/spots/spot_95_jalabiya_kecap_majalengka_segitiga_2.jpg'],
+                'gallery' => ['/images/spots/spot_95_jalabiya_kecap_majalengka_segitiga_1.webp', '/images/spots/spot_95_jalabiya_kecap_majalengka_segitiga_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Tasikmalaya (5 Tempat Makan)
@@ -1372,7 +1372,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Tasikmalaya', 'Nasi & Lauk', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_96_nasi_to_tutug_oncom_kalektoran_tasi_1.jpg', '/images/spots/spot_96_nasi_to_tutug_oncom_kalektoran_tasi_2.jpg'],
+                'gallery' => ['/images/spots/spot_96_nasi_to_tutug_oncom_kalektoran_tasi_1.webp', '/images/spots/spot_96_nasi_to_tutug_oncom_kalektoran_tasi_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1384,7 +1384,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Tasikmalaya', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_97_bubur_ayam_h_zaenal_tasikmalaya_sej_1.jpg', '/images/spots/spot_97_bubur_ayam_h_zaenal_tasikmalaya_sej_2.jpg'],
+                'gallery' => ['/images/spots/spot_97_bubur_ayam_h_zaenal_tasikmalaya_sej_1.webp', '/images/spots/spot_97_bubur_ayam_h_zaenal_tasikmalaya_sej_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -1396,7 +1396,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tasikmalaya', 'Mie Khas Daerah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_98_mie_bakso_laksana_tasikmalaya_sejak_1.jpg', '/images/spots/spot_98_mie_bakso_laksana_tasikmalaya_sejak_2.jpg'],
+                'gallery' => ['/images/spots/spot_98_mie_bakso_laksana_tasikmalaya_sejak_1.webp', '/images/spots/spot_98_mie_bakso_laksana_tasikmalaya_sejak_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1408,7 +1408,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tasikmalaya', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_99_kupat_tahu_mangunreja_tasikmalaya_1.jpg', '/images/spots/spot_99_kupat_tahu_mangunreja_tasikmalaya_2.jpg'],
+                'gallery' => ['/images/spots/spot_99_kupat_tahu_mangunreja_tasikmalaya_1.webp', '/images/spots/spot_99_kupat_tahu_mangunreja_tasikmalaya_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1420,7 +1420,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tasikmalaya', 'Nasi & Lauk', 'Khas Sunda'],
-                'gallery' => ['/images/spots/spot_100_nasi_cikur_panyerutan_tasikmalaya_1.jpg', '/images/spots/spot_100_nasi_cikur_panyerutan_tasikmalaya_2.jpg'],
+                'gallery' => ['/images/spots/spot_100_nasi_cikur_panyerutan_tasikmalaya_1.webp', '/images/spots/spot_100_nasi_cikur_panyerutan_tasikmalaya_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Garut (5 Tempat Makan)
@@ -1435,7 +1435,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Garut', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_101_soto_ayam_garut_ahri_sejak_1943_1.jpg', '/images/spots/spot_101_soto_ayam_garut_ahri_sejak_1943_2.jpg'],
+                'gallery' => ['/images/spots/spot_101_soto_ayam_garut_ahri_sejak_1943_1.webp', '/images/spots/spot_101_soto_ayam_garut_ahri_sejak_1943_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1447,7 +1447,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Garut', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_102_dodol_picnic_chocodot_garut_1.jpg', '/images/spots/spot_102_dodol_picnic_chocodot_garut_2.jpg'],
+                'gallery' => ['/images/spots/spot_102_dodol_picnic_chocodot_garut_1.webp', '/images/spots/spot_102_dodol_picnic_chocodot_garut_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -1459,7 +1459,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Garut', 'Sate & Bakaran Jawa', 'Halal'],
-                'gallery' => ['/images/spots/spot_103_domba_bakar_sahara_garut_1.jpg', '/images/spots/spot_103_domba_bakar_sahara_garut_2.jpg'],
+                'gallery' => ['/images/spots/spot_103_domba_bakar_sahara_garut_1.webp', '/images/spots/spot_103_domba_bakar_sahara_garut_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1471,7 +1471,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Garut', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_104_surabi_papandayan_garut_bakar_arang_1.jpg', '/images/spots/spot_104_surabi_papandayan_garut_bakar_arang_2.jpg'],
+                'gallery' => ['/images/spots/spot_104_surabi_papandayan_garut_bakar_arang_1.webp', '/images/spots/spot_104_surabi_papandayan_garut_bakar_arang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1483,7 +1483,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Garut', 'Pedas Nampol', 'Makanan Berkuah'],
-                'gallery' => ['/images/spots/spot_105_bakso_aci_ceu_ikah_garut_pedas_namp_1.jpg', '/images/spots/spot_105_bakso_aci_ceu_ikah_garut_pedas_namp_2.jpg'],
+                'gallery' => ['/images/spots/spot_105_bakso_aci_ceu_ikah_garut_pedas_namp_1.webp', '/images/spots/spot_105_bakso_aci_ceu_ikah_garut_pedas_namp_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Ciamis, Banjar & Pangandaran (5 Tempat Makan)
@@ -1498,7 +1498,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Ciamis, Banjar & Pangandaran', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_106_pindang_gunung_bu_surtini_pangandar_1.jpg', '/images/spots/spot_106_pindang_gunung_bu_surtini_pangandar_2.jpg'],
+                'gallery' => ['/images/spots/spot_106_pindang_gunung_bu_surtini_pangandar_1.webp', '/images/spots/spot_106_pindang_gunung_bu_surtini_pangandar_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -1510,7 +1510,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Ciamis, Banjar & Pangandaran', 'Sate & Bakaran Jawa', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_107_sate_kambing_beti_banjar_sejak_1980_1.jpg', '/images/spots/spot_107_sate_kambing_beti_banjar_sejak_1980_2.jpg'],
+                'gallery' => ['/images/spots/spot_107_sate_kambing_beti_banjar_sejak_1980_1.webp', '/images/spots/spot_107_sate_kambing_beti_banjar_sejak_1980_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1522,7 +1522,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Ciamis, Banjar & Pangandaran', 'Makanan Berkuah', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_108_soto_iyam_pasar_manis_ciamis_1.jpg', '/images/spots/spot_108_soto_iyam_pasar_manis_ciamis_2.jpg'],
+                'gallery' => ['/images/spots/spot_108_soto_iyam_pasar_manis_ciamis_1.webp', '/images/spots/spot_108_soto_iyam_pasar_manis_ciamis_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -1534,7 +1534,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 60000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Ciamis, Banjar & Pangandaran', 'Pedas Nampol', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_109_seafood_berkah_pantai_timur_pangand_1.jpg', '/images/spots/spot_109_seafood_berkah_pantai_timur_pangand_2.jpg'],
+                'gallery' => ['/images/spots/spot_109_seafood_berkah_pantai_timur_pangand_1.webp', '/images/spots/spot_109_seafood_berkah_pantai_timur_pangand_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1546,7 +1546,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Ciamis, Banjar & Pangandaran', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_110_sale_pisang_si_manis_ciamis_1.jpg', '/images/spots/spot_110_sale_pisang_si_manis_ciamis_2.jpg'],
+                'gallery' => ['/images/spots/spot_110_sale_pisang_si_manis_ciamis_1.webp', '/images/spots/spot_110_sale_pisang_si_manis_ciamis_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Semarang (5 Tempat Makan)
@@ -1561,7 +1561,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kota Semarang', 'Legendaris', 'Oleh-Oleh Khas', 'Halal'],
-                'gallery' => ['/images/spots/spot_111_lumpia_gang_lombok_semarang_1.jpg', '/images/spots/spot_111_lumpia_gang_lombok_semarang_2.jpg'],
+                'gallery' => ['/images/spots/spot_111_lumpia_gang_lombok_semarang_1.webp', '/images/spots/spot_111_lumpia_gang_lombok_semarang_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -1573,7 +1573,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 55000,
                 'is_promoted' => true,
                 'tags' => ['Kota Semarang', 'Legendaris', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_112_toko_oen_semarang_1.jpg', '/images/spots/spot_112_toko_oen_semarang_2.jpg'],
+                'gallery' => ['/images/spots/spot_112_toko_oen_semarang_1.webp', '/images/spots/spot_112_toko_oen_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1585,7 +1585,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 26000,
                 'is_promoted' => true,
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/spots/spot_113_soto_bangkong_semarang_1.jpg', '/images/spots/spot_113_soto_bangkong_semarang_2.jpg'],
+                'gallery' => ['/images/spots/spot_113_soto_bangkong_semarang_1.webp', '/images/spots/spot_113_soto_bangkong_semarang_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -1597,7 +1597,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kota Semarang', 'Legendaris', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/spots/spot_114_mie_kopyok_pak_dhuwur_semarang_1.jpg', '/images/spots/spot_114_mie_kopyok_pak_dhuwur_semarang_2.jpg'],
+                'gallery' => ['/images/spots/spot_114_mie_kopyok_pak_dhuwur_semarang_1.webp', '/images/spots/spot_114_mie_kopyok_pak_dhuwur_semarang_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1609,7 +1609,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kota Semarang', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_115_tahu_gimbal_pak_edy_semarang_1.jpg', '/images/spots/spot_115_tahu_gimbal_pak_edy_semarang_2.jpg'],
+                'gallery' => ['/images/spots/spot_115_tahu_gimbal_pak_edy_semarang_1.webp', '/images/spots/spot_115_tahu_gimbal_pak_edy_semarang_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Semarang & Salatiga (5 Tempat Makan)
@@ -1624,7 +1624,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 34000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Semarang & Salatiga', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_116_sate_sapi_suruh_serabi_kucur_salati_1.jpg', '/images/spots/spot_116_sate_sapi_suruh_serabi_kucur_salati_2.jpg'],
+                'gallery' => ['/images/spots/spot_116_sate_sapi_suruh_serabi_kucur_salati_1.webp', '/images/spots/spot_116_sate_sapi_suruh_serabi_kucur_salati_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -1636,7 +1636,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Semarang & Salatiga', 'Wedangan & Minuman Jawa', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_117_wedang_ronde_jago_1890_salatiga_1.jpg', '/images/spots/spot_117_wedang_ronde_jago_1890_salatiga_2.jpg'],
+                'gallery' => ['/images/spots/spot_117_wedang_ronde_jago_1890_salatiga_1.webp', '/images/spots/spot_117_wedang_ronde_jago_1890_salatiga_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1648,7 +1648,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Semarang & Salatiga', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_118_tahu_serasi_oom_shin_bandungan_1.jpg', '/images/spots/spot_118_tahu_serasi_oom_shin_bandungan_2.jpg'],
+                'gallery' => ['/images/spots/spot_118_tahu_serasi_oom_shin_bandungan_1.webp', '/images/spots/spot_118_tahu_serasi_oom_shin_bandungan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1660,7 +1660,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Semarang & Salatiga', 'Nasi & Lauk', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_119_pecel_keong_mbak_toen_muncul_ambara_1.jpg', '/images/spots/spot_119_pecel_keong_mbak_toen_muncul_ambara_2.jpg'],
+                'gallery' => ['/images/spots/spot_119_pecel_keong_mbak_toen_muncul_ambara_1.webp', '/images/spots/spot_119_pecel_keong_mbak_toen_muncul_ambara_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -1672,7 +1672,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Semarang & Salatiga', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/spots/spot_120_ikan_gurame_mujair_kampoeng_rawa_am_1.jpg', '/images/spots/spot_120_ikan_gurame_mujair_kampoeng_rawa_am_2.jpg'],
+                'gallery' => ['/images/spots/spot_120_ikan_gurame_mujair_kampoeng_rawa_am_1.webp', '/images/spots/spot_120_ikan_gurame_mujair_kampoeng_rawa_am_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Kendal & Batang (5 Tempat Makan)
@@ -1687,7 +1687,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Kendal & Batang', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_121_sate_bumbon_pak_darmaji_pegandon_ke_1.jpg', '/images/spots/spot_121_sate_bumbon_pak_darmaji_pegandon_ke_2.jpg'],
+                'gallery' => ['/images/spots/spot_121_sate_bumbon_pak_darmaji_pegandon_ke_1.webp', '/images/spots/spot_121_sate_bumbon_pak_darmaji_pegandon_ke_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1699,7 +1699,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Kendal & Batang', 'Makanan Berkuah', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_122_momoh_kendal_bu_hani_kaliwungu_1.jpg', '/images/spots/spot_122_momoh_kendal_bu_hani_kaliwungu_2.jpg'],
+                'gallery' => ['/images/spots/spot_122_momoh_kendal_bu_hani_kaliwungu_1.webp', '/images/spots/spot_122_momoh_kendal_bu_hani_kaliwungu_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1711,7 +1711,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Kendal & Batang', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_123_soto_batang_tegalmlati_bu_kiptiyah_1.jpg', '/images/spots/spot_123_soto_batang_tegalmlati_bu_kiptiyah_2.jpg'],
+                'gallery' => ['/images/spots/spot_123_soto_batang_tegalmlati_bu_kiptiyah_1.webp', '/images/spots/spot_123_soto_batang_tegalmlati_bu_kiptiyah_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1723,7 +1723,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Kendal & Batang', 'Nasi & Lauk', 'Buka Malam', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_124_lontong_lemprak_batang_alun_alun_1.jpg', '/images/spots/spot_124_lontong_lemprak_batang_alun_alun_2.jpg'],
+                'gallery' => ['/images/spots/spot_124_lontong_lemprak_batang_alun_alun_1.webp', '/images/spots/spot_124_lontong_lemprak_batang_alun_alun_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1735,7 +1735,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Kendal & Batang', 'Makanan Berkuah', 'Kuah Rempah'],
-                'gallery' => ['/images/spots/spot_125_brongkos_daging_sapi_sukorejo_kenda_1.jpg', '/images/spots/spot_125_brongkos_daging_sapi_sukorejo_kenda_2.jpg'],
+                'gallery' => ['/images/spots/spot_125_brongkos_daging_sapi_sukorejo_kenda_1.webp', '/images/spots/spot_125_brongkos_daging_sapi_sukorejo_kenda_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Pekalongan (5 Tempat Makan)
@@ -1750,7 +1750,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Pekalongan', 'Nasi & Lauk', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_126_nasi_megono_rm_selera_pekalongan_1.jpg', '/images/spots/spot_126_nasi_megono_rm_selera_pekalongan_2.jpg'],
+                'gallery' => ['/images/spots/spot_126_nasi_megono_rm_selera_pekalongan_1.webp', '/images/spots/spot_126_nasi_megono_rm_selera_pekalongan_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1762,7 +1762,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Pekalongan', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_127_garang_asem_h_masduki_alun_alun_pek_1.jpg', '/images/spots/spot_127_garang_asem_h_masduki_alun_alun_pek_2.jpg'],
+                'gallery' => ['/images/spots/spot_127_garang_asem_h_masduki_alun_alun_pek_1.webp', '/images/spots/spot_127_garang_asem_h_masduki_alun_alun_pek_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -1774,7 +1774,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Pekalongan', 'Makanan Berkuah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_128_soto_tauto_pekalongan_h_rochmani_1.jpg', '/images/spots/spot_128_soto_tauto_pekalongan_h_rochmani_2.jpg'],
+                'gallery' => ['/images/spots/spot_128_soto_tauto_pekalongan_h_rochmani_1.webp', '/images/spots/spot_128_soto_tauto_pekalongan_h_rochmani_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1786,7 +1786,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Pekalongan', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_129_pindang_tetel_sedap_malam_bu_jumero_1.jpg', '/images/spots/spot_129_pindang_tetel_sedap_malam_bu_jumero_2.jpg'],
+                'gallery' => ['/images/spots/spot_129_pindang_tetel_sedap_malam_bu_jumero_1.webp', '/images/spots/spot_129_pindang_tetel_sedap_malam_bu_jumero_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -1798,7 +1798,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Pekalongan', 'Wedangan & Minuman Jawa', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_130_kopi_tahlil_pantura_pekalongan_1.jpg', '/images/spots/spot_130_kopi_tahlil_pantura_pekalongan_2.jpg'],
+                'gallery' => ['/images/spots/spot_130_kopi_tahlil_pantura_pekalongan_1.webp', '/images/spots/spot_130_kopi_tahlil_pantura_pekalongan_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Tegal & Brebes (5 Tempat Makan)
@@ -1813,7 +1813,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 52000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Tegal & Brebes', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_131_sate_kambing_muda_wendy_s_tegal_1.jpg', '/images/spots/spot_131_sate_kambing_muda_wendy_s_tegal_2.jpg'],
+                'gallery' => ['/images/spots/spot_131_sate_kambing_muda_wendy_s_tegal_1.webp', '/images/spots/spot_131_sate_kambing_muda_wendy_s_tegal_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1825,7 +1825,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Tegal & Brebes', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_132_kupat_glabed_sate_blengong_ibu_wart_1.jpg', '/images/spots/spot_132_kupat_glabed_sate_blengong_ibu_wart_2.jpg'],
+                'gallery' => ['/images/spots/spot_132_kupat_glabed_sate_blengong_ibu_wart_1.webp', '/images/spots/spot_132_kupat_glabed_sate_blengong_ibu_wart_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1837,7 +1837,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tegal & Brebes', 'Makanan Berkuah', 'Kuah Rempah'],
-                'gallery' => ['/images/spots/spot_133_soto_tauco_sedap_malam_pasar_senggo_1.jpg', '/images/spots/spot_133_soto_tauco_sedap_malam_pasar_senggo_2.jpg'],
+                'gallery' => ['/images/spots/spot_133_soto_tauco_sedap_malam_pasar_senggo_1.webp', '/images/spots/spot_133_soto_tauco_sedap_malam_pasar_senggo_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1849,7 +1849,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Tegal & Brebes', 'Oleh-Oleh Khas', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_134_telur_asin_asap_yes_brebes_1.jpg', '/images/spots/spot_134_telur_asin_asap_yes_brebes_2.jpg'],
+                'gallery' => ['/images/spots/spot_134_telur_asin_asap_yes_brebes_1.webp', '/images/spots/spot_134_telur_asin_asap_yes_brebes_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1861,7 +1861,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Tegal & Brebes', 'Street Food', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_135_sate_blengong_pondok_kupat_glabed_b_1.jpg', '/images/spots/spot_135_sate_blengong_pondok_kupat_glabed_b_2.jpg'],
+                'gallery' => ['/images/spots/spot_135_sate_blengong_pondok_kupat_glabed_b_1.webp', '/images/spots/spot_135_sate_blengong_pondok_kupat_glabed_b_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Pemalang (5 Tempat Makan)
@@ -1876,7 +1876,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Pemalang', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_136_nasi_grombyang_h_warso_pemalang_1.jpg', '/images/spots/spot_136_nasi_grombyang_h_warso_pemalang_2.jpg'],
+                'gallery' => ['/images/spots/spot_136_nasi_grombyang_h_warso_pemalang_1.webp', '/images/spots/spot_136_nasi_grombyang_h_warso_pemalang_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -1888,7 +1888,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Pemalang', 'Sate & Bakaran Jawa', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_137_sate_loso_pak_no_pemalang_1.jpg', '/images/spots/spot_137_sate_loso_pak_no_pemalang_2.jpg'],
+                'gallery' => ['/images/spots/spot_137_sate_loso_pak_no_pemalang_1.webp', '/images/spots/spot_137_sate_loso_pak_no_pemalang_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1900,7 +1900,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Pemalang', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_138_lontong_dekem_bu_wartini_pemalang_1.jpg', '/images/spots/spot_138_lontong_dekem_bu_wartini_pemalang_2.jpg'],
+                'gallery' => ['/images/spots/spot_138_lontong_dekem_bu_wartini_pemalang_1.webp', '/images/spots/spot_138_lontong_dekem_bu_wartini_pemalang_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1912,7 +1912,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Pemalang', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_139_kue_kamir_arab_mbah_asma_pemalang_1.jpg', '/images/spots/spot_139_kue_kamir_arab_mbah_asma_pemalang_2.jpg'],
+                'gallery' => ['/images/spots/spot_139_kue_kamir_arab_mbah_asma_pemalang_1.webp', '/images/spots/spot_139_kue_kamir_arab_mbah_asma_pemalang_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1924,7 +1924,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Pemalang', 'Jajanan Tradisional', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_140_apem_comal_asli_pemalang_1.jpg', '/images/spots/spot_140_apem_comal_asli_pemalang_2.jpg'],
+                'gallery' => ['/images/spots/spot_140_apem_comal_asli_pemalang_1.webp', '/images/spots/spot_140_apem_comal_asli_pemalang_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Demak & Grobogan (5 Tempat Makan)
@@ -1939,7 +1939,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Demak & Grobogan', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_141_nasi_gandul_asem_asem_demak_bu_fat_1.jpg', '/images/spots/spot_141_nasi_gandul_asem_asem_demak_bu_fat_2.jpg'],
+                'gallery' => ['/images/spots/spot_141_nasi_gandul_asem_asem_demak_bu_fat_1.webp', '/images/spots/spot_141_nasi_gandul_asem_asem_demak_bu_fat_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -1951,7 +1951,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Demak & Grobogan', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_142_nasi_ndoreng_alun_alun_demak_1.jpg', '/images/spots/spot_142_nasi_ndoreng_alun_alun_demak_2.jpg'],
+                'gallery' => ['/images/spots/spot_142_nasi_ndoreng_alun_alun_demak_1.webp', '/images/spots/spot_142_nasi_ndoreng_alun_alun_demak_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -1963,7 +1963,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Demak & Grobogan', 'Makanan Berkuah', 'Kuah Rempah'],
-                'gallery' => ['/images/spots/spot_143_becek_kerbau_purwodadi_grobogan_mak_1.jpg', '/images/spots/spot_143_becek_kerbau_purwodadi_grobogan_mak_2.jpg'],
+                'gallery' => ['/images/spots/spot_143_becek_kerbau_purwodadi_grobogan_mak_1.webp', '/images/spots/spot_143_becek_kerbau_purwodadi_grobogan_mak_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -1975,7 +1975,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Demak & Grobogan', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_144_swike_purwodadi_cing_cong_halal_res_1.jpg', '/images/spots/spot_144_swike_purwodadi_cing_cong_halal_res_2.jpg'],
+                'gallery' => ['/images/spots/spot_144_swike_purwodadi_cing_cong_halal_res_1.webp', '/images/spots/spot_144_swike_purwodadi_cing_cong_halal_res_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -1987,7 +1987,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Demak & Grobogan', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_145_botok_telur_asin_jambu_air_merah_de_1.jpg', '/images/spots/spot_145_botok_telur_asin_jambu_air_merah_de_2.jpg'],
+                'gallery' => ['/images/spots/spot_145_botok_telur_asin_jambu_air_merah_de_1.webp', '/images/spots/spot_145_botok_telur_asin_jambu_air_merah_de_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Kudus (5 Tempat Makan)
@@ -2002,7 +2002,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Kudus', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_146_soto_kudus_bu_jatmi_sejak_1982_1.jpg', '/images/spots/spot_146_soto_kudus_bu_jatmi_sejak_1982_2.jpg'],
+                'gallery' => ['/images/spots/spot_146_soto_kudus_bu_jatmi_sejak_1982_1.webp', '/images/spots/spot_146_soto_kudus_bu_jatmi_sejak_1982_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -2014,7 +2014,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Kudus', 'Street Food', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/spots/spot_147_lentog_tanjung_kudus_pak_mitro_1.jpg', '/images/spots/spot_147_lentog_tanjung_kudus_pak_mitro_2.jpg'],
+                'gallery' => ['/images/spots/spot_147_lentog_tanjung_kudus_pak_mitro_1.webp', '/images/spots/spot_147_lentog_tanjung_kudus_pak_mitro_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -2026,7 +2026,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 34000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Kudus', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_148_sate_kerbau_menara_kudus_pak_kusrin_1.jpg', '/images/spots/spot_148_sate_kerbau_menara_kudus_pak_kusrin_2.jpg'],
+                'gallery' => ['/images/spots/spot_148_sate_kerbau_menara_kudus_pak_kusrin_1.webp', '/images/spots/spot_148_sate_kerbau_menara_kudus_pak_kusrin_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2038,7 +2038,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Kudus', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_149_jenang_kudus_mubarok_sejak_1910_1.jpg', '/images/spots/spot_149_jenang_kudus_mubarok_sejak_1910_2.jpg'],
+                'gallery' => ['/images/spots/spot_149_jenang_kudus_mubarok_sejak_1910_1.webp', '/images/spots/spot_149_jenang_kudus_mubarok_sejak_1910_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2050,7 +2050,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 36000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Kudus', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_150_garang_asem_ayam_kampung_sari_rasa__1.jpg', '/images/spots/spot_150_garang_asem_ayam_kampung_sari_rasa__2.jpg'],
+                'gallery' => ['/images/spots/spot_150_garang_asem_ayam_kampung_sari_rasa__1.webp', '/images/spots/spot_150_garang_asem_ayam_kampung_sari_rasa__2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Jepara (5 Tempat Makan)
@@ -2065,7 +2065,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Jepara', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_151_pindang_serani_bu_mun_jepara_1.jpg', '/images/spots/spot_151_pindang_serani_bu_mun_jepara_2.jpg'],
+                'gallery' => ['/images/spots/spot_151_pindang_serani_bu_mun_jepara_1.webp', '/images/spots/spot_151_pindang_serani_bu_mun_jepara_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -2077,7 +2077,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Jepara', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_152_horok_horok_bakso_jepara_ibu_noor_1.jpg', '/images/spots/spot_152_horok_horok_bakso_jepara_ibu_noor_2.jpg'],
+                'gallery' => ['/images/spots/spot_152_horok_horok_bakso_jepara_ibu_noor_1.webp', '/images/spots/spot_152_horok_horok_bakso_jepara_ibu_noor_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -2089,7 +2089,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Jepara', 'Wedangan & Minuman Jawa', 'Kuliner Keraton & Tradisional'],
-                'gallery' => ['/images/spots/spot_153_adon_adon_coro_kopi_tempur_jepara_1.jpg', '/images/spots/spot_153_adon_adon_coro_kopi_tempur_jepara_2.jpg'],
+                'gallery' => ['/images/spots/spot_153_adon_adon_coro_kopi_tempur_jepara_1.webp', '/images/spots/spot_153_adon_adon_coro_kopi_tempur_jepara_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2101,7 +2101,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Jepara', 'Jajanan Tradisional', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_154_kue_moto_belong_kelapa_kopyor_jepar_1.jpg', '/images/spots/spot_154_kue_moto_belong_kelapa_kopyor_jepar_2.jpg'],
+                'gallery' => ['/images/spots/spot_154_kue_moto_belong_kelapa_kopyor_jepar_1.webp', '/images/spots/spot_154_kue_moto_belong_kelapa_kopyor_jepar_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -2113,7 +2113,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 48000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Jepara', 'Pedas Nampol', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_155_ikan_bakar_bumbu_rempah_pantai_kart_1.jpg', '/images/spots/spot_155_ikan_bakar_bumbu_rempah_pantai_kart_2.jpg'],
+                'gallery' => ['/images/spots/spot_155_ikan_bakar_bumbu_rempah_pantai_kart_1.webp', '/images/spots/spot_155_ikan_bakar_bumbu_rempah_pantai_kart_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Pati & Rembang (5 Tempat Makan)
@@ -2128,7 +2128,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 26000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Pati & Rembang', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_156_nasi_gandul_h_warsun_pati_sejak_196_1.jpg', '/images/spots/spot_156_nasi_gandul_h_warsun_pati_sejak_196_2.jpg'],
+                'gallery' => ['/images/spots/spot_156_nasi_gandul_h_warsun_pati_sejak_196_1.webp', '/images/spots/spot_156_nasi_gandul_h_warsun_pati_sejak_196_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2140,7 +2140,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Pati & Rembang', 'Makanan Berkuah', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_157_soto_kemiri_pak_kribo_pati_1.jpg', '/images/spots/spot_157_soto_kemiri_pak_kribo_pati_2.jpg'],
+                'gallery' => ['/images/spots/spot_157_soto_kemiri_pak_kribo_pati_1.webp', '/images/spots/spot_157_soto_kemiri_pak_kribo_pati_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2152,7 +2152,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Pati & Rembang', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_158_lontong_tuyuhan_rembang_pak_kastari_1.jpg', '/images/spots/spot_158_lontong_tuyuhan_rembang_pak_kastari_2.jpg'],
+                'gallery' => ['/images/spots/spot_158_lontong_tuyuhan_rembang_pak_kastari_1.webp', '/images/spots/spot_158_lontong_tuyuhan_rembang_pak_kastari_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -2164,7 +2164,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Pati & Rembang', 'Sate & Bakaran Jawa', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_159_sate_srepeh_rembang_bu_slamet_1.jpg', '/images/spots/spot_159_sate_srepeh_rembang_bu_slamet_2.jpg'],
+                'gallery' => ['/images/spots/spot_159_sate_srepeh_rembang_bu_slamet_1.webp', '/images/spots/spot_159_sate_srepeh_rembang_bu_slamet_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -2176,7 +2176,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Pati & Rembang', 'Oleh-Oleh Khas', 'Wedangan & Minuman Jawa'],
-                'gallery' => ['/images/spots/spot_160_sirup_kawis_dumbeg_tradisional_remb_1.jpg', '/images/spots/spot_160_sirup_kawis_dumbeg_tradisional_remb_2.jpg'],
+                'gallery' => ['/images/spots/spot_160_sirup_kawis_dumbeg_tradisional_remb_1.webp', '/images/spots/spot_160_sirup_kawis_dumbeg_tradisional_remb_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Blora (5 Tempat Makan)
@@ -2191,7 +2191,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Blora', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_161_sate_jagalan_blora_pak_kadir_sejak__1.jpg', '/images/spots/spot_161_sate_jagalan_blora_pak_kadir_sejak__2.jpg'],
+                'gallery' => ['/images/spots/spot_161_sate_jagalan_blora_pak_kadir_sejak__1.webp', '/images/spots/spot_161_sate_jagalan_blora_pak_kadir_sejak__2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2203,7 +2203,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Blora', 'Makanan Berkuah', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_162_soto_kletuk_pak_galo_blora_1.jpg', '/images/spots/spot_162_soto_kletuk_pak_galo_blora_2.jpg'],
+                'gallery' => ['/images/spots/spot_162_soto_kletuk_pak_galo_blora_1.webp', '/images/spots/spot_162_soto_kletuk_pak_galo_blora_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2215,7 +2215,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Blora', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_163_nasi_pecel_pincuk_daun_jati_blora_b_1.jpg', '/images/spots/spot_163_nasi_pecel_pincuk_daun_jati_blora_b_2.jpg'],
+                'gallery' => ['/images/spots/spot_163_nasi_pecel_pincuk_daun_jati_blora_b_1.webp', '/images/spots/spot_163_nasi_pecel_pincuk_daun_jati_blora_b_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2227,7 +2227,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Blora', 'Nasi & Lauk', 'Halal'],
-                'gallery' => ['/images/spots/spot_164_sego_berkat_tradisional_cepu_blora_1.jpg', '/images/spots/spot_164_sego_berkat_tradisional_cepu_blora_2.jpg'],
+                'gallery' => ['/images/spots/spot_164_sego_berkat_tradisional_cepu_blora_1.webp', '/images/spots/spot_164_sego_berkat_tradisional_cepu_blora_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2239,7 +2239,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Blora', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_165_dumbeg_madumongso_blora_bu_har_1.jpg', '/images/spots/spot_165_dumbeg_madumongso_blora_bu_har_2.jpg'],
+                'gallery' => ['/images/spots/spot_165_dumbeg_madumongso_blora_bu_har_1.webp', '/images/spots/spot_165_dumbeg_madumongso_blora_bu_har_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Surakarta (Solo) (5 Tempat Makan)
@@ -2254,7 +2254,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surakarta (Solo)', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_166_timlo_solo_sastro_pasar_gede_1.jpg', '/images/spots/spot_166_timlo_solo_sastro_pasar_gede_2.jpg'],
+                'gallery' => ['/images/spots/spot_166_timlo_solo_sastro_pasar_gede_1.webp', '/images/spots/spot_166_timlo_solo_sastro_pasar_gede_2.webp'],
             ],
             [
                 'cat' => 'Kuliner Keraton & Tradisional',
@@ -2266,7 +2266,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surakarta (Solo)', 'Kuliner Keraton & Tradisional', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_167_selat_solo_mbak_lies_serengan_1.jpg', '/images/spots/spot_167_selat_solo_mbak_lies_serengan_2.jpg'],
+                'gallery' => ['/images/spots/spot_167_selat_solo_mbak_lies_serengan_1.webp', '/images/spots/spot_167_selat_solo_mbak_lies_serengan_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2278,7 +2278,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surakarta (Solo)', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_168_tengkleng_klewer_bu_edi_pasar_klewe_1.jpg', '/images/spots/spot_168_tengkleng_klewer_bu_edi_pasar_klewe_2.jpg'],
+                'gallery' => ['/images/spots/spot_168_tengkleng_klewer_bu_edi_pasar_klewe_1.webp', '/images/spots/spot_168_tengkleng_klewer_bu_edi_pasar_klewe_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2290,7 +2290,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surakarta (Solo)', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_169_serabi_notosuman_ny_lidya_sejak_192_1.jpg', '/images/spots/spot_169_serabi_notosuman_ny_lidya_sejak_192_2.jpg'],
+                'gallery' => ['/images/spots/spot_169_serabi_notosuman_ny_lidya_sejak_192_1.webp', '/images/spots/spot_169_serabi_notosuman_ny_lidya_sejak_192_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2302,7 +2302,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => false,
                 'tags' => ['Kota Surakarta (Solo)', 'Nasi & Lauk', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_170_nasi_liwet_wongso_lemu_keprabon_sol_1.jpg', '/images/spots/spot_170_nasi_liwet_wongso_lemu_keprabon_sol_2.jpg'],
+                'gallery' => ['/images/spots/spot_170_nasi_liwet_wongso_lemu_keprabon_sol_1.webp', '/images/spots/spot_170_nasi_liwet_wongso_lemu_keprabon_sol_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Boyolali & Klaten (5 Tempat Makan)
@@ -2317,7 +2317,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Boyolali & Klaten', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_171_soto_seger_hj_fatimah_boyolali_1.jpg', '/images/spots/spot_171_soto_seger_hj_fatimah_boyolali_2.jpg'],
+                'gallery' => ['/images/spots/spot_171_soto_seger_hj_fatimah_boyolali_1.webp', '/images/spots/spot_171_soto_seger_hj_fatimah_boyolali_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2329,7 +2329,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Boyolali & Klaten', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_172_sop_ayam_pecok_pak_min_klaten_asli_1.jpg', '/images/spots/spot_172_sop_ayam_pecok_pak_min_klaten_asli_2.jpg'],
+                'gallery' => ['/images/spots/spot_172_sop_ayam_pecok_pak_min_klaten_asli_1.webp', '/images/spots/spot_172_sop_ayam_pecok_pak_min_klaten_asli_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2341,7 +2341,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Boyolali & Klaten', 'Nasi & Lauk', 'Pedas Nampol', 'Halal'],
-                'gallery' => ['/images/spots/spot_173_bebek_goreng_h_slamet_sedayu_klaten_1.jpg', '/images/spots/spot_173_bebek_goreng_h_slamet_sedayu_klaten_2.jpg'],
+                'gallery' => ['/images/spots/spot_173_bebek_goreng_h_slamet_sedayu_klaten_1.webp', '/images/spots/spot_173_bebek_goreng_h_slamet_sedayu_klaten_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -2353,7 +2353,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Boyolali & Klaten', 'Wedangan & Minuman Jawa', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_174_susu_segar_keju_boyolali_indrokilo_1.jpg', '/images/spots/spot_174_susu_segar_keju_boyolali_indrokilo_2.jpg'],
+                'gallery' => ['/images/spots/spot_174_susu_segar_keju_boyolali_indrokilo_1.webp', '/images/spots/spot_174_susu_segar_keju_boyolali_indrokilo_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2365,7 +2365,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Boyolali & Klaten', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_175_jenang_ayu_keripik_belut_klaten_bu__1.jpg', '/images/spots/spot_175_jenang_ayu_keripik_belut_klaten_bu__2.jpg'],
+                'gallery' => ['/images/spots/spot_175_jenang_ayu_keripik_belut_klaten_bu__1.webp', '/images/spots/spot_175_jenang_ayu_keripik_belut_klaten_bu__2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Sukoharjo, Karanganyar & Wonogiri (5 Tempat Makan)
@@ -2380,7 +2380,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sukoharjo, Karanganyar & Wonogiri', 'Nasi & Lauk', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_176_ayam_goreng_kampung_mbah_karto_temb_1.jpg', '/images/spots/spot_176_ayam_goreng_kampung_mbah_karto_temb_2.jpg'],
+                'gallery' => ['/images/spots/spot_176_ayam_goreng_kampung_mbah_karto_temb_1.webp', '/images/spots/spot_176_ayam_goreng_kampung_mbah_karto_temb_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -2392,7 +2392,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sukoharjo, Karanganyar & Wonogiri', 'Sate & Bakaran Jawa', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_177_sate_kelinci_lawu_karanganyar_tawan_1.jpg', '/images/spots/spot_177_sate_kelinci_lawu_karanganyar_tawan_2.jpg'],
+                'gallery' => ['/images/spots/spot_177_sate_kelinci_lawu_karanganyar_tawan_1.webp', '/images/spots/spot_177_sate_kelinci_lawu_karanganyar_tawan_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2404,7 +2404,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sukoharjo, Karanganyar & Wonogiri', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_178_bakso_titoti_wonogiri_asli_1.jpg', '/images/spots/spot_178_bakso_titoti_wonogiri_asli_2.jpg'],
+                'gallery' => ['/images/spots/spot_178_bakso_titoti_wonogiri_asli_1.webp', '/images/spots/spot_178_bakso_titoti_wonogiri_asli_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2416,7 +2416,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sukoharjo, Karanganyar & Wonogiri', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_179_nasi_tiwul_ikan_wader_waduk_gajah_m_1.jpg', '/images/spots/spot_179_nasi_tiwul_ikan_wader_waduk_gajah_m_2.jpg'],
+                'gallery' => ['/images/spots/spot_179_nasi_tiwul_ikan_wader_waduk_gajah_m_1.webp', '/images/spots/spot_179_nasi_tiwul_ikan_wader_waduk_gajah_m_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -2428,7 +2428,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 10000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sukoharjo, Karanganyar & Wonogiri', 'Wedangan & Minuman Jawa', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_180_sentra_jamu_tradisional_gendong_ngu_1.jpg', '/images/spots/spot_180_sentra_jamu_tradisional_gendong_ngu_2.jpg'],
+                'gallery' => ['/images/spots/spot_180_sentra_jamu_tradisional_gendong_ngu_1.webp', '/images/spots/spot_180_sentra_jamu_tradisional_gendong_ngu_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Sragen (5 Tempat Makan)
@@ -2443,7 +2443,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sragen', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_181_soto_girin_sragen_sejak_1953_1.jpg', '/images/spots/spot_181_soto_girin_sragen_sejak_1953_2.jpg'],
+                'gallery' => ['/images/spots/spot_181_soto_girin_sragen_sejak_1953_1.webp', '/images/spots/spot_181_soto_girin_sragen_sejak_1953_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2455,7 +2455,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sragen', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_182_nasi_tumpang_pecel_sragen_mak_nyus_1.jpg', '/images/spots/spot_182_nasi_tumpang_pecel_sragen_mak_nyus_2.jpg'],
+                'gallery' => ['/images/spots/spot_182_nasi_tumpang_pecel_sragen_mak_nyus_1.webp', '/images/spots/spot_182_nasi_tumpang_pecel_sragen_mak_nyus_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2467,7 +2467,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 34000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sragen', 'Nasi & Lauk', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_183_bebek_goreng_suwarni_sragen_1.jpg', '/images/spots/spot_183_bebek_goreng_suwarni_sragen_2.jpg'],
+                'gallery' => ['/images/spots/spot_183_bebek_goreng_suwarni_sragen_1.webp', '/images/spots/spot_183_bebek_goreng_suwarni_sragen_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -2479,7 +2479,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sragen', 'Sate & Bakaran Jawa', 'Halal'],
-                'gallery' => ['/images/spots/spot_184_sate_kambing_mas_kus_gondang_sragen_1.jpg', '/images/spots/spot_184_sate_kambing_mas_kus_gondang_sragen_2.jpg'],
+                'gallery' => ['/images/spots/spot_184_sate_kambing_mas_kus_gondang_sragen_1.webp', '/images/spots/spot_184_sate_kambing_mas_kus_gondang_sragen_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2491,7 +2491,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sragen', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_185_gethuk_sukowati_intip_goreng_sragen_1.jpg', '/images/spots/spot_185_gethuk_sukowati_intip_goreng_sragen_2.jpg'],
+                'gallery' => ['/images/spots/spot_185_gethuk_sukowati_intip_goreng_sragen_1.webp', '/images/spots/spot_185_gethuk_sukowati_intip_goreng_sragen_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Magelang, Temanggung & Wonosobo (5 Tempat Makan)
@@ -2506,7 +2506,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Magelang, Temanggung & Wonosobo', 'Street Food', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_186_kupat_tahu_pojok_magelang_sejak_194_1.jpg', '/images/spots/spot_186_kupat_tahu_pojok_magelang_sejak_194_2.jpg'],
+                'gallery' => ['/images/spots/spot_186_kupat_tahu_pojok_magelang_sejak_194_1.webp', '/images/spots/spot_186_kupat_tahu_pojok_magelang_sejak_194_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2518,7 +2518,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Magelang, Temanggung & Wonosobo', 'Pedas Nampol', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_187_mangut_beong_sehati_borobudur_magel_1.jpg', '/images/spots/spot_187_mangut_beong_sehati_borobudur_magel_2.jpg'],
+                'gallery' => ['/images/spots/spot_187_mangut_beong_sehati_borobudur_magel_1.webp', '/images/spots/spot_187_mangut_beong_sehati_borobudur_magel_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -2530,7 +2530,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Magelang, Temanggung & Wonosobo', 'Mie Khas Daerah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_188_mie_ongklok_longkrang_wonosobo_seja_1.jpg', '/images/spots/spot_188_mie_ongklok_longkrang_wonosobo_seja_2.jpg'],
+                'gallery' => ['/images/spots/spot_188_mie_ongklok_longkrang_wonosobo_seja_1.webp', '/images/spots/spot_188_mie_ongklok_longkrang_wonosobo_seja_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2542,7 +2542,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Magelang, Temanggung & Wonosobo', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_189_manisan_carica_sumbing_dieng_wonoso_1.jpg', '/images/spots/spot_189_manisan_carica_sumbing_dieng_wonoso_2.jpg'],
+                'gallery' => ['/images/spots/spot_189_manisan_carica_sumbing_dieng_wonoso_1.webp', '/images/spots/spot_189_manisan_carica_sumbing_dieng_wonoso_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2554,7 +2554,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Magelang, Temanggung & Wonosobo', 'Pedas Nampol', 'Nasi & Lauk'],
-                'gallery' => ['/images/spots/spot_190_empis_empis_tahu_tempe_temanggung_b_1.jpg', '/images/spots/spot_190_empis_empis_tahu_tempe_temanggung_b_2.jpg'],
+                'gallery' => ['/images/spots/spot_190_empis_empis_tahu_tempe_temanggung_b_1.webp', '/images/spots/spot_190_empis_empis_tahu_tempe_temanggung_b_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Purworejo & Kebumen (5 Tempat Makan)
@@ -2569,7 +2569,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purworejo & Kebumen', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_191_sate_ambal_kebumen_pak_kasman_asli_1.jpg', '/images/spots/spot_191_sate_ambal_kebumen_pak_kasman_asli_2.jpg'],
+                'gallery' => ['/images/spots/spot_191_sate_ambal_kebumen_pak_kasman_asli_1.webp', '/images/spots/spot_191_sate_ambal_kebumen_pak_kasman_asli_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2581,7 +2581,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purworejo & Kebumen', 'Nasi & Lauk', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_192_nasi_penggel_tembana_kebumen_pak_me_1.jpg', '/images/spots/spot_192_nasi_penggel_tembana_kebumen_pak_me_2.jpg'],
+                'gallery' => ['/images/spots/spot_192_nasi_penggel_tembana_kebumen_pak_me_1.webp', '/images/spots/spot_192_nasi_penggel_tembana_kebumen_pak_me_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -2593,7 +2593,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purworejo & Kebumen', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_193_kupat_tahu_pendowo_purworejo_bu_kas_1.jpg', '/images/spots/spot_193_kupat_tahu_pendowo_purworejo_bu_kas_2.jpg'],
+                'gallery' => ['/images/spots/spot_193_kupat_tahu_pendowo_purworejo_bu_kas_1.webp', '/images/spots/spot_193_kupat_tahu_pendowo_purworejo_bu_kas_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2605,7 +2605,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purworejo & Kebumen', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_194_clorot_geblek_purworejo_pasar_baled_1.jpg', '/images/spots/spot_194_clorot_geblek_purworejo_pasar_baled_2.jpg'],
+                'gallery' => ['/images/spots/spot_194_clorot_geblek_purworejo_pasar_baled_1.webp', '/images/spots/spot_194_clorot_geblek_purworejo_pasar_baled_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2617,7 +2617,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purworejo & Kebumen', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_195_lanting_bumbu_kebumen_asli_sari_ras_1.jpg', '/images/spots/spot_195_lanting_bumbu_kebumen_asli_sari_ras_2.jpg'],
+                'gallery' => ['/images/spots/spot_195_lanting_bumbu_kebumen_asli_sari_ras_1.webp', '/images/spots/spot_195_lanting_bumbu_kebumen_asli_sari_ras_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Banyumas & Cilacap (5 Tempat Makan)
@@ -2632,7 +2632,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Banyumas & Cilacap', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_196_soto_sokaraja_h_loso_banyumas_sejak_1.jpg', '/images/spots/spot_196_soto_sokaraja_h_loso_banyumas_sejak_2.jpg'],
+                'gallery' => ['/images/spots/spot_196_soto_sokaraja_h_loso_banyumas_sejak_1.webp', '/images/spots/spot_196_soto_sokaraja_h_loso_banyumas_sejak_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -2644,7 +2644,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Banyumas & Cilacap', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_197_tempe_mendoan_sawangan_purwokerto_1.jpg', '/images/spots/spot_197_tempe_mendoan_sawangan_purwokerto_2.jpg'],
+                'gallery' => ['/images/spots/spot_197_tempe_mendoan_sawangan_purwokerto_1.webp', '/images/spots/spot_197_tempe_mendoan_sawangan_purwokerto_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2656,7 +2656,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Banyumas & Cilacap', 'Pedas Nampol', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_198_brekecek_pathak_jahan_cilacap_bu_ti_1.jpg', '/images/spots/spot_198_brekecek_pathak_jahan_cilacap_bu_ti_2.jpg'],
+                'gallery' => ['/images/spots/spot_198_brekecek_pathak_jahan_cilacap_bu_ti_1.webp', '/images/spots/spot_198_brekecek_pathak_jahan_cilacap_bu_ti_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -2668,7 +2668,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 55000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Banyumas & Cilacap', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/spots/spot_199_seafood_segar_pantai_teluk_penyu_ci_1.jpg', '/images/spots/spot_199_seafood_segar_pantai_teluk_penyu_ci_2.jpg'],
+                'gallery' => ['/images/spots/spot_199_seafood_segar_pantai_teluk_penyu_ci_1.webp', '/images/spots/spot_199_seafood_segar_pantai_teluk_penyu_ci_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2680,7 +2680,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Banyumas & Cilacap', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_200_jenang_jaket_kraca_banyumas_bu_soik_1.jpg', '/images/spots/spot_200_jenang_jaket_kraca_banyumas_bu_soik_2.jpg'],
+                'gallery' => ['/images/spots/spot_200_jenang_jaket_kraca_banyumas_bu_soik_1.webp', '/images/spots/spot_200_jenang_jaket_kraca_banyumas_bu_soik_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Purbalingga & Banjarnegara (5 Tempat Makan)
@@ -2695,7 +2695,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purbalingga & Banjarnegara', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_201_sate_gulai_kambing_melung_pak_tofik_1.jpg', '/images/spots/spot_201_sate_gulai_kambing_melung_pak_tofik_2.jpg'],
+                'gallery' => ['/images/spots/spot_201_sate_gulai_kambing_melung_pak_tofik_1.webp', '/images/spots/spot_201_sate_gulai_kambing_melung_pak_tofik_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -2707,7 +2707,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Purbalingga & Banjarnegara', 'Wedangan & Minuman Jawa', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_202_es_dawet_ayu_asli_banjarnegara_hj_m_1.jpg', '/images/spots/spot_202_es_dawet_ayu_asli_banjarnegara_hj_m_2.jpg'],
+                'gallery' => ['/images/spots/spot_202_es_dawet_ayu_asli_banjarnegara_hj_m_1.webp', '/images/spots/spot_202_es_dawet_ayu_asli_banjarnegara_hj_m_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2719,7 +2719,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purbalingga & Banjarnegara', 'Makanan Berkuah', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_203_buntil_khas_banjarnegara_pasar_sala_1.jpg', '/images/spots/spot_203_buntil_khas_banjarnegara_pasar_sala_2.jpg'],
+                'gallery' => ['/images/spots/spot_203_buntil_khas_banjarnegara_pasar_sala_1.webp', '/images/spots/spot_203_buntil_khas_banjarnegara_pasar_sala_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2731,7 +2731,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purbalingga & Banjarnegara', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_204_nasi_rames_mbok_sarun_bobotsari_pur_1.jpg', '/images/spots/spot_204_nasi_rames_mbok_sarun_bobotsari_pur_2.jpg'],
+                'gallery' => ['/images/spots/spot_204_nasi_rames_mbok_sarun_bobotsari_pur_1.webp', '/images/spots/spot_204_nasi_rames_mbok_sarun_bobotsari_pur_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2743,7 +2743,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Purbalingga & Banjarnegara', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_205_kacang_mirasa_asli_purbalingga_1.jpg', '/images/spots/spot_205_kacang_mirasa_asli_purbalingga_2.jpg'],
+                'gallery' => ['/images/spots/spot_205_kacang_mirasa_asli_purbalingga_1.webp', '/images/spots/spot_205_kacang_mirasa_asli_purbalingga_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Yogyakarta & Sleman (5 Tempat Makan)
@@ -2758,7 +2758,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota Yogyakarta & Sleman', 'Kuliner Keraton & Tradisional', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_206_gudeg_yu_djum_wijilan_167_1.jpg', '/images/spots/spot_206_gudeg_yu_djum_wijilan_167_2.jpg'],
+                'gallery' => ['/images/spots/spot_206_gudeg_yu_djum_wijilan_167_1.webp', '/images/spots/spot_206_gudeg_yu_djum_wijilan_167_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2770,7 +2770,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kota Yogyakarta & Sleman', 'Pedas Nampol', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_207_oseng_mercon_bu_narti_kh_ahmad_dahl_1.jpg', '/images/spots/spot_207_oseng_mercon_bu_narti_kh_ahmad_dahl_2.jpg'],
+                'gallery' => ['/images/spots/spot_207_oseng_mercon_bu_narti_kh_ahmad_dahl_1.webp', '/images/spots/spot_207_oseng_mercon_bu_narti_kh_ahmad_dahl_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -2782,7 +2782,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kota Yogyakarta & Sleman', 'Mie Khas Daerah', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_208_mie_ayam_bu_tumini_sari_rasa_giwang_1.jpg', '/images/spots/spot_208_mie_ayam_bu_tumini_sari_rasa_giwang_2.jpg'],
+                'gallery' => ['/images/spots/spot_208_mie_ayam_bu_tumini_sari_rasa_giwang_1.webp', '/images/spots/spot_208_mie_ayam_bu_tumini_sari_rasa_giwang_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -2794,7 +2794,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kota Yogyakarta & Sleman', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/spots/spot_209_warung_kopi_klotok_pakem_sleman_1.jpg', '/images/spots/spot_209_warung_kopi_klotok_pakem_sleman_2.jpg'],
+                'gallery' => ['/images/spots/spot_209_warung_kopi_klotok_pakem_sleman_1.webp', '/images/spots/spot_209_warung_kopi_klotok_pakem_sleman_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2806,7 +2806,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kota Yogyakarta & Sleman', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_210_jadah_tempe_mbah_carik_kaliurang_sl_1.jpg', '/images/spots/spot_210_jadah_tempe_mbah_carik_kaliurang_sl_2.jpg'],
+                'gallery' => ['/images/spots/spot_210_jadah_tempe_mbah_carik_kaliurang_sl_1.webp', '/images/spots/spot_210_jadah_tempe_mbah_carik_kaliurang_sl_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Bantul (5 Tempat Makan)
@@ -2821,7 +2821,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bantul', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_211_sate_klatak_pak_pong_jejeran_imogir_1.jpg', '/images/spots/spot_211_sate_klatak_pak_pong_jejeran_imogir_2.jpg'],
+                'gallery' => ['/images/spots/spot_211_sate_klatak_pak_pong_jejeran_imogir_1.webp', '/images/spots/spot_211_sate_klatak_pak_pong_jejeran_imogir_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2833,7 +2833,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bantul', 'Pedas Nampol', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_212_mangut_lele_mbah_marto_panggungharj_1.jpg', '/images/spots/spot_212_mangut_lele_mbah_marto_panggungharj_2.jpg'],
+                'gallery' => ['/images/spots/spot_212_mangut_lele_mbah_marto_panggungharj_1.webp', '/images/spots/spot_212_mangut_lele_mbah_marto_panggungharj_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -2845,7 +2845,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 26000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bantul', 'Mie Khas Daerah', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_213_bakmi_jawa_mbah_mo_bantul_code_trir_1.jpg', '/images/spots/spot_213_bakmi_jawa_mbah_mo_bantul_code_trir_2.jpg'],
+                'gallery' => ['/images/spots/spot_213_bakmi_jawa_mbah_mo_bantul_code_trir_1.webp', '/images/spots/spot_213_bakmi_jawa_mbah_mo_bantul_code_trir_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -2857,7 +2857,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bantul', 'Mie Khas Daerah', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_214_mie_des_pak_ndut_pundong_bantul_1.jpg', '/images/spots/spot_214_mie_des_pak_ndut_pundong_bantul_2.jpg'],
+                'gallery' => ['/images/spots/spot_214_mie_des_pak_ndut_pundong_bantul_1.webp', '/images/spots/spot_214_mie_des_pak_ndut_pundong_bantul_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -2869,7 +2869,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bantul', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_215_geplak_bantul_mbok_tumpuk_1.jpg', '/images/spots/spot_215_geplak_bantul_mbok_tumpuk_2.jpg'],
+                'gallery' => ['/images/spots/spot_215_geplak_bantul_mbok_tumpuk_1.webp', '/images/spots/spot_215_geplak_bantul_mbok_tumpuk_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Gunungkidul & Kulon Progo (5 Tempat Makan)
@@ -2884,7 +2884,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Gunungkidul & Kulon Progo', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_216_thiwul_manis_yu_tum_wonosari_gunung_1.jpg', '/images/spots/spot_216_thiwul_manis_yu_tum_wonosari_gunung_2.jpg'],
+                'gallery' => ['/images/spots/spot_216_thiwul_manis_yu_tum_wonosari_gunung_1.webp', '/images/spots/spot_216_thiwul_manis_yu_tum_wonosari_gunung_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2896,7 +2896,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Gunungkidul & Kulon Progo', 'Pedas Nampol', 'Nasi & Lauk'],
-                'gallery' => ['/images/spots/spot_217_sayur_lombok_ijo_bu_nani_wonosari_g_1.jpg', '/images/spots/spot_217_sayur_lombok_ijo_bu_nani_wonosari_g_2.jpg'],
+                'gallery' => ['/images/spots/spot_217_sayur_lombok_ijo_bu_nani_wonosari_g_1.webp', '/images/spots/spot_217_sayur_lombok_ijo_bu_nani_wonosari_g_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -2908,7 +2908,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Gunungkidul & Kulon Progo', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_218_geblek_senerek_nanggulan_kulon_prog_1.jpg', '/images/spots/spot_218_geblek_senerek_nanggulan_kulon_prog_2.jpg'],
+                'gallery' => ['/images/spots/spot_218_geblek_senerek_nanggulan_kulon_prog_1.webp', '/images/spots/spot_218_geblek_senerek_nanggulan_kulon_prog_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -2920,7 +2920,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Gunungkidul & Kulon Progo', 'Wedangan & Minuman Jawa', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_219_kopi_menoreh_pak_rohmat_girimulyo_k_1.jpg', '/images/spots/spot_219_kopi_menoreh_pak_rohmat_girimulyo_k_2.jpg'],
+                'gallery' => ['/images/spots/spot_219_kopi_menoreh_pak_rohmat_girimulyo_k_1.webp', '/images/spots/spot_219_kopi_menoreh_pak_rohmat_girimulyo_k_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -2932,7 +2932,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Gunungkidul & Kulon Progo', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_220_soto_bathok_entok_slenget_kulon_pro_1.jpg', '/images/spots/spot_220_soto_bathok_entok_slenget_kulon_pro_2.jpg'],
+                'gallery' => ['/images/spots/spot_220_soto_bathok_entok_slenget_kulon_pro_1.webp', '/images/spots/spot_220_soto_bathok_entok_slenget_kulon_pro_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota Surabaya (5 Tempat Makan)
@@ -2947,7 +2947,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surabaya', 'Makanan Berkuah', 'Legendaris', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/spots/spot_221_rawon_setan_embong_malang_surabaya_1.jpg', '/images/spots/spot_221_rawon_setan_embong_malang_surabaya_2.jpg'],
+                'gallery' => ['/images/spots/spot_221_rawon_setan_embong_malang_surabaya_1.webp', '/images/spots/spot_221_rawon_setan_embong_malang_surabaya_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -2959,7 +2959,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surabaya', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_222_lontong_balap_pak_gendut_kranggan_s_1.jpg', '/images/spots/spot_222_lontong_balap_pak_gendut_kranggan_s_2.jpg'],
+                'gallery' => ['/images/spots/spot_222_lontong_balap_pak_gendut_kranggan_s_1.webp', '/images/spots/spot_222_lontong_balap_pak_gendut_kranggan_s_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2971,7 +2971,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 65000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surabaya', 'Kuliner Jawa Timur', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_223_rujak_cingur_ahmad_jais_surabaya_se_1.jpg', '/images/spots/spot_223_rujak_cingur_ahmad_jais_surabaya_se_2.jpg'],
+                'gallery' => ['/images/spots/spot_223_rujak_cingur_ahmad_jais_surabaya_se_1.webp', '/images/spots/spot_223_rujak_cingur_ahmad_jais_surabaya_se_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -2983,7 +2983,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kota Surabaya', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_224_sate_klopo_ondomohen_bu_asih_suraba_1.jpg', '/images/spots/spot_224_sate_klopo_ondomohen_bu_asih_suraba_2.jpg'],
+                'gallery' => ['/images/spots/spot_224_sate_klopo_ondomohen_bu_asih_suraba_1.webp', '/images/spots/spot_224_sate_klopo_ondomohen_bu_asih_suraba_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -2995,7 +2995,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => false,
                 'tags' => ['Kota Surabaya', 'Pedas Nampol', 'Nasi & Lauk', 'Halal'],
-                'gallery' => ['/images/spots/spot_225_bebek_goreng_sinjay_kaza_surabaya_1.jpg', '/images/spots/spot_225_bebek_goreng_sinjay_kaza_surabaya_2.jpg'],
+                'gallery' => ['/images/spots/spot_225_bebek_goreng_sinjay_kaza_surabaya_1.webp', '/images/spots/spot_225_bebek_goreng_sinjay_kaza_surabaya_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Sidoarjo & Gresik (5 Tempat Makan)
@@ -3010,7 +3010,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sidoarjo & Gresik', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_226_lontong_kupang_pak_misari_sidoarjo_1.jpg', '/images/spots/spot_226_lontong_kupang_pak_misari_sidoarjo_2.jpg'],
+                'gallery' => ['/images/spots/spot_226_lontong_kupang_pak_misari_sidoarjo_1.webp', '/images/spots/spot_226_lontong_kupang_pak_misari_sidoarjo_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -3022,7 +3022,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sidoarjo & Gresik', 'Oleh-Oleh Khas', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_227_bandeng_asap_otak_otak_bu_muzanah_s_1.jpg', '/images/spots/spot_227_bandeng_asap_otak_otak_bu_muzanah_s_2.jpg'],
+                'gallery' => ['/images/spots/spot_227_bandeng_asap_otak_otak_bu_muzanah_s_1.webp', '/images/spots/spot_227_bandeng_asap_otak_otak_bu_muzanah_s_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3034,7 +3034,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Sidoarjo & Gresik', 'Kuliner Jawa Timur', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_228_nasi_krawu_suhartini_gresik_1.jpg', '/images/spots/spot_228_nasi_krawu_suhartini_gresik_2.jpg'],
+                'gallery' => ['/images/spots/spot_228_nasi_krawu_suhartini_gresik_1.webp', '/images/spots/spot_228_nasi_krawu_suhartini_gresik_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3046,7 +3046,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sidoarjo & Gresik', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_229_kue_pudak_sari_rasa_gresik_1.jpg', '/images/spots/spot_229_kue_pudak_sari_rasa_gresik_2.jpg'],
+                'gallery' => ['/images/spots/spot_229_kue_pudak_sari_rasa_gresik_1.webp', '/images/spots/spot_229_kue_pudak_sari_rasa_gresik_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3058,7 +3058,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Sidoarjo & Gresik', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_230_sego_roomo_gresik_bu_aminah_1.jpg', '/images/spots/spot_230_sego_roomo_gresik_bu_aminah_2.jpg'],
+                'gallery' => ['/images/spots/spot_230_sego_roomo_gresik_bu_aminah_1.webp', '/images/spots/spot_230_sego_roomo_gresik_bu_aminah_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Malang & Batu (5 Tempat Makan)
@@ -3073,7 +3073,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Malang & Batu', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_231_bakso_presiden_malang_sejak_1977_1.jpg', '/images/spots/spot_231_bakso_presiden_malang_sejak_1977_2.jpg'],
+                'gallery' => ['/images/spots/spot_231_bakso_presiden_malang_sejak_1977_1.webp', '/images/spots/spot_231_bakso_presiden_malang_sejak_1977_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3085,7 +3085,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Malang & Batu', 'Street Food', 'Pedas Nampol', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_232_bakso_bakar_pak_man_malang_sejak_19_1.jpg', '/images/spots/spot_232_bakso_bakar_pak_man_malang_sejak_19_2.jpg'],
+                'gallery' => ['/images/spots/spot_232_bakso_bakar_pak_man_malang_sejak_19_1.webp', '/images/spots/spot_232_bakso_bakar_pak_man_malang_sejak_19_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3097,7 +3097,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Malang & Batu', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_233_rawon_nguling_malang_sejak_1982_1.jpg', '/images/spots/spot_233_rawon_nguling_malang_sejak_1982_2.jpg'],
+                'gallery' => ['/images/spots/spot_233_rawon_nguling_malang_sejak_1982_1.webp', '/images/spots/spot_233_rawon_nguling_malang_sejak_1982_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3109,7 +3109,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Malang & Batu', 'Jajanan Tradisional', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_234_pos_ketan_legenda_1967_alun_alun_ba_1.jpg', '/images/spots/spot_234_pos_ketan_legenda_1967_alun_alun_ba_2.jpg'],
+                'gallery' => ['/images/spots/spot_234_pos_ketan_legenda_1967_alun_alun_ba_1.webp', '/images/spots/spot_234_pos_ketan_legenda_1967_alun_alun_ba_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3121,7 +3121,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Malang & Batu', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_235_orem_orem_arema_malang_bu_nanik_1.jpg', '/images/spots/spot_235_orem_orem_arema_malang_bu_nanik_2.jpg'],
+                'gallery' => ['/images/spots/spot_235_orem_orem_arema_malang_bu_nanik_1.webp', '/images/spots/spot_235_orem_orem_arema_malang_bu_nanik_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Pasuruan & Probolinggo (5 Tempat Makan)
@@ -3136,7 +3136,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Pasuruan & Probolinggo', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_236_rawon_nguling_asli_tongas_proboling_1.jpg', '/images/spots/spot_236_rawon_nguling_asli_tongas_proboling_2.jpg'],
+                'gallery' => ['/images/spots/spot_236_rawon_nguling_asli_tongas_proboling_1.webp', '/images/spots/spot_236_rawon_nguling_asli_tongas_proboling_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -3148,7 +3148,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 120000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Pasuruan & Probolinggo', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/spots/spot_237_kepiting_cak_gundul_1992_pandaan_pa_1.jpg', '/images/spots/spot_237_kepiting_cak_gundul_1992_pandaan_pa_2.jpg'],
+                'gallery' => ['/images/spots/spot_237_kepiting_cak_gundul_1992_pandaan_pa_1.webp', '/images/spots/spot_237_kepiting_cak_gundul_1992_pandaan_pa_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3160,7 +3160,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Pasuruan & Probolinggo', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_238_soto_kraksaan_bu_karyono_probolingg_1.jpg', '/images/spots/spot_238_soto_kraksaan_bu_karyono_probolingg_2.jpg'],
+                'gallery' => ['/images/spots/spot_238_soto_kraksaan_bu_karyono_probolingg_1.webp', '/images/spots/spot_238_soto_kraksaan_bu_karyono_probolingg_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3172,7 +3172,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Pasuruan & Probolinggo', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_239_bipang_jangkar_pasuruan_sejak_1949_1.jpg', '/images/spots/spot_239_bipang_jangkar_pasuruan_sejak_1949_2.jpg'],
+                'gallery' => ['/images/spots/spot_239_bipang_jangkar_pasuruan_sejak_1949_1.webp', '/images/spots/spot_239_bipang_jangkar_pasuruan_sejak_1949_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3184,7 +3184,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Pasuruan & Probolinggo', 'Nasi & Lauk', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_240_nasi_campur_warung_subuh_probolingg_1.jpg', '/images/spots/spot_240_nasi_campur_warung_subuh_probolingg_2.jpg'],
+                'gallery' => ['/images/spots/spot_240_nasi_campur_warung_subuh_probolingg_1.webp', '/images/spots/spot_240_nasi_campur_warung_subuh_probolingg_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Mojokerto & Jombang (5 Tempat Makan)
@@ -3199,7 +3199,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Mojokerto & Jombang', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_241_onde_onde_bo_liem_mojokerto_sejak_1_1.jpg', '/images/spots/spot_241_onde_onde_bo_liem_mojokerto_sejak_1_2.jpg'],
+                'gallery' => ['/images/spots/spot_241_onde_onde_bo_liem_mojokerto_sejak_1_1.webp', '/images/spots/spot_241_onde_onde_bo_liem_mojokerto_sejak_1_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3211,7 +3211,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Mojokerto & Jombang', 'Pedas Nampol', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_242_sambel_wader_segaran_trowulan_mojok_1.jpg', '/images/spots/spot_242_sambel_wader_segaran_trowulan_mojok_2.jpg'],
+                'gallery' => ['/images/spots/spot_242_sambel_wader_segaran_trowulan_mojok_1.webp', '/images/spots/spot_242_sambel_wader_segaran_trowulan_mojok_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3223,7 +3223,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Mojokerto & Jombang', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_243_rawon_rosobo_mojoagung_jombang_seja_1.jpg', '/images/spots/spot_243_rawon_rosobo_mojoagung_jombang_seja_2.jpg'],
+                'gallery' => ['/images/spots/spot_243_rawon_rosobo_mojoagung_jombang_seja_1.webp', '/images/spots/spot_243_rawon_rosobo_mojoagung_jombang_seja_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3235,7 +3235,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 26000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Mojokerto & Jombang', 'Makanan Berkuah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_244_nasi_kikil_bu_kasmini_jombang_1.jpg', '/images/spots/spot_244_nasi_kikil_bu_kasmini_jombang_2.jpg'],
+                'gallery' => ['/images/spots/spot_244_nasi_kikil_bu_kasmini_jombang_1.webp', '/images/spots/spot_244_nasi_kikil_bu_kasmini_jombang_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -3247,7 +3247,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Mojokerto & Jombang', 'Sate & Bakaran Jawa', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_245_sate_kelinci_hawa_sejuk_pacet_mojok_1.jpg', '/images/spots/spot_245_sate_kelinci_hawa_sejuk_pacet_mojok_2.jpg'],
+                'gallery' => ['/images/spots/spot_245_sate_kelinci_hawa_sejuk_pacet_mojok_1.webp', '/images/spots/spot_245_sate_kelinci_hawa_sejuk_pacet_mojok_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Kediri & Nganjuk (5 Tempat Makan)
@@ -3262,7 +3262,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Kediri & Nganjuk', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_246_tahu_kuning_bah_kacung_kediri_sejak_1.jpg', '/images/spots/spot_246_tahu_kuning_bah_kacung_kediri_sejak_2.jpg'],
+                'gallery' => ['/images/spots/spot_246_tahu_kuning_bah_kacung_kediri_sejak_1.webp', '/images/spots/spot_246_tahu_kuning_bah_kacung_kediri_sejak_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3274,7 +3274,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Kediri & Nganjuk', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_247_soto_ayam_bok_ijo_tamanan_kediri_1.jpg', '/images/spots/spot_247_soto_ayam_bok_ijo_tamanan_kediri_2.jpg'],
+                'gallery' => ['/images/spots/spot_247_soto_ayam_bok_ijo_tamanan_kediri_1.webp', '/images/spots/spot_247_soto_ayam_bok_ijo_tamanan_kediri_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3286,7 +3286,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Kediri & Nganjuk', 'Nasi & Lauk', 'Legendaris', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_248_nasi_pecel_tumpang_bu_sumi_kediri_1.jpg', '/images/spots/spot_248_nasi_pecel_tumpang_bu_sumi_kediri_2.jpg'],
+                'gallery' => ['/images/spots/spot_248_nasi_pecel_tumpang_bu_sumi_kediri_1.webp', '/images/spots/spot_248_nasi_pecel_tumpang_bu_sumi_kediri_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3298,7 +3298,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 32000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Kediri & Nganjuk', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_249_nasi_becek_bu_tatik_nganjuk_sejak_1_1.jpg', '/images/spots/spot_249_nasi_becek_bu_tatik_nganjuk_sejak_1_2.jpg'],
+                'gallery' => ['/images/spots/spot_249_nasi_becek_bu_tatik_nganjuk_sejak_1_1.webp', '/images/spots/spot_249_nasi_becek_bu_tatik_nganjuk_sejak_1_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3310,7 +3310,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Kediri & Nganjuk', 'Pedas Nampol', 'Street Food'],
-                'gallery' => ['/images/spots/spot_250_nasi_pecel_bledek_nganjuk_pedas_nam_1.jpg', '/images/spots/spot_250_nasi_pecel_bledek_nganjuk_pedas_nam_2.jpg'],
+                'gallery' => ['/images/spots/spot_250_nasi_pecel_bledek_nganjuk_pedas_nam_1.webp', '/images/spots/spot_250_nasi_pecel_bledek_nganjuk_pedas_nam_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Blitar & Tulungagung (5 Tempat Makan)
@@ -3325,7 +3325,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Blitar & Tulungagung', 'Nasi & Lauk', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_251_pecel_mbok_bari_blitar_sejak_1964_1.jpg', '/images/spots/spot_251_pecel_mbok_bari_blitar_sejak_1964_2.jpg'],
+                'gallery' => ['/images/spots/spot_251_pecel_mbok_bari_blitar_sejak_1964_1.webp', '/images/spots/spot_251_pecel_mbok_bari_blitar_sejak_1964_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3337,7 +3337,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 45000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Blitar & Tulungagung', 'Pedas Nampol', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_252_ayam_lodho_pak_yusuf_tulungagung_se_1.jpg', '/images/spots/spot_252_ayam_lodho_pak_yusuf_tulungagung_se_2.jpg'],
+                'gallery' => ['/images/spots/spot_252_ayam_lodho_pak_yusuf_tulungagung_se_1.webp', '/images/spots/spot_252_ayam_lodho_pak_yusuf_tulungagung_se_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3349,7 +3349,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Blitar & Tulungagung', 'Street Food', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_253_uceng_goreng_es_pleret_sukun_blitar_1.jpg', '/images/spots/spot_253_uceng_goreng_es_pleret_sukun_blitar_2.jpg'],
+                'gallery' => ['/images/spots/spot_253_uceng_goreng_es_pleret_sukun_blitar_1.webp', '/images/spots/spot_253_uceng_goreng_es_pleret_sukun_blitar_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3361,7 +3361,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Blitar & Tulungagung', 'Street Food', 'Buka Malam', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_254_sompil_tulungagung_bu_menik_buka_ma_1.jpg', '/images/spots/spot_254_sompil_tulungagung_bu_menik_buka_ma_2.jpg'],
+                'gallery' => ['/images/spots/spot_254_sompil_tulungagung_bu_menik_buka_ma_1.webp', '/images/spots/spot_254_sompil_tulungagung_bu_menik_buka_ma_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -3373,7 +3373,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 10000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Blitar & Tulungagung', 'Wedangan & Minuman Jawa', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_255_kopi_ijo_waris_tulungagung_tradisio_1.jpg', '/images/spots/spot_255_kopi_ijo_waris_tulungagung_tradisio_2.jpg'],
+                'gallery' => ['/images/spots/spot_255_kopi_ijo_waris_tulungagung_tradisio_1.webp', '/images/spots/spot_255_kopi_ijo_waris_tulungagung_tradisio_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Trenggalek & Pacitan (5 Tempat Makan)
@@ -3388,7 +3388,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 40000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Trenggalek & Pacitan', 'Pedas Nampol', 'Nasi & Lauk', 'Halal'],
-                'gallery' => ['/images/spots/spot_256_ayam_lodho_mak_ti_trenggalek_1.jpg', '/images/spots/spot_256_ayam_lodho_mak_ti_trenggalek_2.jpg'],
+                'gallery' => ['/images/spots/spot_256_ayam_lodho_mak_ti_trenggalek_1.webp', '/images/spots/spot_256_ayam_lodho_mak_ti_trenggalek_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3400,7 +3400,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Trenggalek & Pacitan', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_257_kupat_tahu_pasar_minulyo_pacitan_1.jpg', '/images/spots/spot_257_kupat_tahu_pasar_minulyo_pacitan_2.jpg'],
+                'gallery' => ['/images/spots/spot_257_kupat_tahu_pasar_minulyo_pacitan_1.webp', '/images/spots/spot_257_kupat_tahu_pasar_minulyo_pacitan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3412,7 +3412,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Trenggalek & Pacitan', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_258_nasi_tiwul_goreng_bu_jarno_pacitan_1.jpg', '/images/spots/spot_258_nasi_tiwul_goreng_bu_jarno_pacitan_2.jpg'],
+                'gallery' => ['/images/spots/spot_258_nasi_tiwul_goreng_bu_jarno_pacitan_1.webp', '/images/spots/spot_258_nasi_tiwul_goreng_bu_jarno_pacitan_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3424,7 +3424,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Trenggalek & Pacitan', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_259_alen_alen_tempe_keripik_trenggalek__1.jpg', '/images/spots/spot_259_alen_alen_tempe_keripik_trenggalek__2.jpg'],
+                'gallery' => ['/images/spots/spot_259_alen_alen_tempe_keripik_trenggalek__1.webp', '/images/spots/spot_259_alen_alen_tempe_keripik_trenggalek__2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3436,7 +3436,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Trenggalek & Pacitan', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_260_sale_pisang_basah_kering_pacitan_bu_1.jpg', '/images/spots/spot_260_sale_pisang_basah_kering_pacitan_bu_2.jpg'],
+                'gallery' => ['/images/spots/spot_260_sale_pisang_basah_kering_pacitan_bu_1.webp', '/images/spots/spot_260_sale_pisang_basah_kering_pacitan_bu_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kota & Kab. Madiun, Magetan & Ngawi (5 Tempat Makan)
@@ -3451,7 +3451,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Madiun, Magetan & Ngawi', 'Nasi & Lauk', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_261_nasi_pecel_yu_gembrot_madiun_sejak__1.jpg', '/images/spots/spot_261_nasi_pecel_yu_gembrot_madiun_sejak__2.jpg'],
+                'gallery' => ['/images/spots/spot_261_nasi_pecel_yu_gembrot_madiun_sejak__1.webp', '/images/spots/spot_261_nasi_pecel_yu_gembrot_madiun_sejak__2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -3463,7 +3463,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Madiun, Magetan & Ngawi', 'Sate & Bakaran Jawa', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_262_sate_kelinci_telaga_sarangan_mageta_1.jpg', '/images/spots/spot_262_sate_kelinci_telaga_sarangan_mageta_2.jpg'],
+                'gallery' => ['/images/spots/spot_262_sate_kelinci_telaga_sarangan_mageta_1.webp', '/images/spots/spot_262_sate_kelinci_telaga_sarangan_mageta_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3475,7 +3475,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 15000,
                 'is_promoted' => true,
                 'tags' => ['Kota & Kab. Madiun, Magetan & Ngawi', 'Street Food', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_263_tepo_tahu_mbah_nem_ngawi_sejak_1968_1.jpg', '/images/spots/spot_263_tepo_tahu_mbah_nem_ngawi_sejak_1968_2.jpg'],
+                'gallery' => ['/images/spots/spot_263_tepo_tahu_mbah_nem_ngawi_sejak_1968_1.webp', '/images/spots/spot_263_tepo_tahu_mbah_nem_ngawi_sejak_1968_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3487,7 +3487,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 42000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Madiun, Magetan & Ngawi', 'Nasi & Lauk', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_264_ayam_panggang_gandu_magetan_bu_setu_1.jpg', '/images/spots/spot_264_ayam_panggang_gandu_magetan_bu_setu_2.jpg'],
+                'gallery' => ['/images/spots/spot_264_ayam_panggang_gandu_magetan_bu_setu_1.webp', '/images/spots/spot_264_ayam_panggang_gandu_magetan_bu_setu_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3499,7 +3499,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kota & Kab. Madiun, Magetan & Ngawi', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_265_brem_madiun_tongkat_mas_1.jpg', '/images/spots/spot_265_brem_madiun_tongkat_mas_2.jpg'],
+                'gallery' => ['/images/spots/spot_265_brem_madiun_tongkat_mas_1.webp', '/images/spots/spot_265_brem_madiun_tongkat_mas_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Ponorogo (5 Tempat Makan)
@@ -3514,7 +3514,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Ponorogo', 'Sate & Bakaran Jawa', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_266_sate_ayam_ponorogo_h_tukri_sobikun__1.jpg', '/images/spots/spot_266_sate_ayam_ponorogo_h_tukri_sobikun__2.jpg'],
+                'gallery' => ['/images/spots/spot_266_sate_ayam_ponorogo_h_tukri_sobikun__1.webp', '/images/spots/spot_266_sate_ayam_ponorogo_h_tukri_sobikun__2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -3526,7 +3526,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 10000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Ponorogo', 'Wedangan & Minuman Jawa', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_267_dawet_jabung_bu_senik_ponorogo_1.jpg', '/images/spots/spot_267_dawet_jabung_bu_senik_ponorogo_2.jpg'],
+                'gallery' => ['/images/spots/spot_267_dawet_jabung_bu_senik_ponorogo_1.webp', '/images/spots/spot_267_dawet_jabung_bu_senik_ponorogo_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3538,7 +3538,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Ponorogo', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_268_nasi_pecel_mbok_tembel_ponorogo_1.jpg', '/images/spots/spot_268_nasi_pecel_mbok_tembel_ponorogo_2.jpg'],
+                'gallery' => ['/images/spots/spot_268_nasi_pecel_mbok_tembel_ponorogo_1.webp', '/images/spots/spot_268_nasi_pecel_mbok_tembel_ponorogo_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3550,7 +3550,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Ponorogo', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_269_jenang_mirah_ponorogo_sejak_1955_1.jpg', '/images/spots/spot_269_jenang_mirah_ponorogo_sejak_1955_2.jpg'],
+                'gallery' => ['/images/spots/spot_269_jenang_mirah_ponorogo_sejak_1955_1.webp', '/images/spots/spot_269_jenang_mirah_ponorogo_sejak_1955_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3562,7 +3562,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 12000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Ponorogo', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_270_sego_tahu_ponorogo_pasar_legi_1.jpg', '/images/spots/spot_270_sego_tahu_ponorogo_pasar_legi_2.jpg'],
+                'gallery' => ['/images/spots/spot_270_sego_tahu_ponorogo_pasar_legi_1.webp', '/images/spots/spot_270_sego_tahu_ponorogo_pasar_legi_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Bojonegoro, Tuban & Lamongan (5 Tempat Makan)
@@ -3577,7 +3577,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bojonegoro, Tuban & Lamongan', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_271_soto_ayam_lamongan_cak_har_asli_1.jpg', '/images/spots/spot_271_soto_ayam_lamongan_cak_har_asli_2.jpg'],
+                'gallery' => ['/images/spots/spot_271_soto_ayam_lamongan_cak_har_asli_1.webp', '/images/spots/spot_271_soto_ayam_lamongan_cak_har_asli_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3589,7 +3589,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 18000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bojonegoro, Tuban & Lamongan', 'Street Food', 'Legendaris', 'Pedas Nampol'],
-                'gallery' => ['/images/spots/spot_272_nasi_boran_mbak_lis_lamongan_plaza_1.jpg', '/images/spots/spot_272_nasi_boran_mbak_lis_lamongan_plaza_2.jpg'],
+                'gallery' => ['/images/spots/spot_272_nasi_boran_mbak_lis_lamongan_plaza_1.webp', '/images/spots/spot_272_nasi_boran_mbak_lis_lamongan_plaza_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -3601,7 +3601,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 75000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bojonegoro, Tuban & Lamongan', 'Pedas Nampol', 'Ramah Keluarga'],
-                'gallery' => ['/images/spots/spot_273_rajungan_manunggal_jaya_tuban_1.jpg', '/images/spots/spot_273_rajungan_manunggal_jaya_tuban_2.jpg'],
+                'gallery' => ['/images/spots/spot_273_rajungan_manunggal_jaya_tuban_1.webp', '/images/spots/spot_273_rajungan_manunggal_jaya_tuban_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3613,7 +3613,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Bojonegoro, Tuban & Lamongan', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_274_ledre_pisang_raja_bojonegoro_super_1.jpg', '/images/spots/spot_274_ledre_pisang_raja_bojonegoro_super_2.jpg'],
+                'gallery' => ['/images/spots/spot_274_ledre_pisang_raja_bojonegoro_super_1.webp', '/images/spots/spot_274_ledre_pisang_raja_bojonegoro_super_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3625,7 +3625,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 30000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Bojonegoro, Tuban & Lamongan', 'Pedas Nampol', 'Nasi & Lauk'],
-                'gallery' => ['/images/spots/spot_275_becek_mentok_belut_bojonegoro_bu_na_1.jpg', '/images/spots/spot_275_becek_mentok_belut_bojonegoro_bu_na_2.jpg'],
+                'gallery' => ['/images/spots/spot_275_becek_mentok_belut_bojonegoro_bu_na_1.webp', '/images/spots/spot_275_becek_mentok_belut_bojonegoro_bu_na_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Jember, Lumajang & Bondowoso (5 Tempat Makan)
@@ -3640,7 +3640,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Jember, Lumajang & Bondowoso', 'Jajanan Tradisional', 'Legendaris', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_276_suwar_suwir_tape_manis_jember_prima_1.jpg', '/images/spots/spot_276_suwar_suwir_tape_manis_jember_prima_2.jpg'],
+                'gallery' => ['/images/spots/spot_276_suwar_suwir_tape_manis_jember_prima_1.webp', '/images/spots/spot_276_suwar_suwir_tape_manis_jember_prima_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3652,7 +3652,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 28000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Jember, Lumajang & Bondowoso', 'Nasi & Lauk', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_277_pecel_gudeg_lumintu_jember_sejak_19_1.jpg', '/images/spots/spot_277_pecel_gudeg_lumintu_jember_sejak_19_2.jpg'],
+                'gallery' => ['/images/spots/spot_277_pecel_gudeg_lumintu_jember_sejak_19_1.webp', '/images/spots/spot_277_pecel_gudeg_lumintu_jember_sejak_19_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -3664,7 +3664,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Jember, Lumajang & Bondowoso', 'Jajanan Tradisional', 'Oleh-Oleh Khas'],
-                'gallery' => ['/images/spots/spot_278_tape_manis_madu_bondowoso_handayani_1.jpg', '/images/spots/spot_278_tape_manis_madu_bondowoso_handayani_2.jpg'],
+                'gallery' => ['/images/spots/spot_278_tape_manis_madu_bondowoso_handayani_1.webp', '/images/spots/spot_278_tape_manis_madu_bondowoso_handayani_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3676,7 +3676,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 20000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Jember, Lumajang & Bondowoso', 'Makanan Berkuah', 'Halal'],
-                'gallery' => ['/images/spots/spot_279_bakso_kabut_bu_juhairiyah_jember_1.jpg', '/images/spots/spot_279_bakso_kabut_bu_juhairiyah_jember_2.jpg'],
+                'gallery' => ['/images/spots/spot_279_bakso_kabut_bu_juhairiyah_jember_1.webp', '/images/spots/spot_279_bakso_kabut_bu_juhairiyah_jember_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3688,7 +3688,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 24000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Jember, Lumajang & Bondowoso', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_280_nasi_campur_pisang_agung_lumajang_b_1.jpg', '/images/spots/spot_280_nasi_campur_pisang_agung_lumajang_b_2.jpg'],
+                'gallery' => ['/images/spots/spot_280_nasi_campur_pisang_agung_lumajang_b_1.webp', '/images/spots/spot_280_nasi_campur_pisang_agung_lumajang_b_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Kab. Banyuwangi & Situbondo (5 Tempat Makan)
@@ -3703,7 +3703,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Banyuwangi & Situbondo', 'Pedas Nampol', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_281_sego_tempong_mbok_wah_banyuwangi_1.jpg', '/images/spots/spot_281_sego_tempong_mbok_wah_banyuwangi_2.jpg'],
+                'gallery' => ['/images/spots/spot_281_sego_tempong_mbok_wah_banyuwangi_1.webp', '/images/spots/spot_281_sego_tempong_mbok_wah_banyuwangi_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3715,7 +3715,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 26000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Banyuwangi & Situbondo', 'Makanan Berkuah', 'Legendaris'],
-                'gallery' => ['/images/spots/spot_282_rujak_soto_mbok_mbret_banyuwangi_1.jpg', '/images/spots/spot_282_rujak_soto_mbok_mbret_banyuwangi_2.jpg'],
+                'gallery' => ['/images/spots/spot_282_rujak_soto_mbok_mbret_banyuwangi_1.webp', '/images/spots/spot_282_rujak_soto_mbok_mbret_banyuwangi_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3727,7 +3727,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 16000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Banyuwangi & Situbondo', 'Nasi & Lauk', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_283_nasi_cawuk_bu_pandhit_banyuwangi_1.jpg', '/images/spots/spot_283_nasi_cawuk_bu_pandhit_banyuwangi_2.jpg'],
+                'gallery' => ['/images/spots/spot_283_nasi_cawuk_bu_pandhit_banyuwangi_1.webp', '/images/spots/spot_283_nasi_cawuk_bu_pandhit_banyuwangi_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3739,7 +3739,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 35000,
                 'is_promoted' => true,
                 'tags' => ['Kab. Banyuwangi & Situbondo', 'Pedas Nampol', 'Buka Malam'],
-                'gallery' => ['/images/spots/spot_284_ayam_pedas_rantinem_genteng_banyuwa_1.jpg', '/images/spots/spot_284_ayam_pedas_rantinem_genteng_banyuwa_2.jpg'],
+                'gallery' => ['/images/spots/spot_284_ayam_pedas_rantinem_genteng_banyuwa_1.webp', '/images/spots/spot_284_ayam_pedas_rantinem_genteng_banyuwa_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -3751,7 +3751,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 14000,
                 'is_promoted' => false,
                 'tags' => ['Kab. Banyuwangi & Situbondo', 'Street Food', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_285_nasi_karak_rujak_situbondo_bu_sri_1.jpg', '/images/spots/spot_285_nasi_karak_rujak_situbondo_bu_sri_2.jpg'],
+                'gallery' => ['/images/spots/spot_285_nasi_karak_rujak_situbondo_bu_sri_1.webp', '/images/spots/spot_285_nasi_karak_rujak_situbondo_bu_sri_2.webp'],
             ],
             // =========================================================================
             // WILAYAH: Pulau Madura (5 Tempat Makan)
@@ -3766,7 +3766,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 34000,
                 'is_promoted' => true,
                 'tags' => ['Pulau Madura', 'Pedas Nampol', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_286_bebek_sinjay_bangkalan_madura_sejak_1.jpg', '/images/spots/spot_286_bebek_sinjay_bangkalan_madura_sejak_2.jpg'],
+                'gallery' => ['/images/spots/spot_286_bebek_sinjay_bangkalan_madura_sejak_1.webp', '/images/spots/spot_286_bebek_sinjay_bangkalan_madura_sejak_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3778,7 +3778,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 36000,
                 'is_promoted' => true,
                 'tags' => ['Pulau Madura', 'Kuliner Jawa Timur', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_287_bebek_songkem_pak_salim_sampang_mad_1.jpg', '/images/spots/spot_287_bebek_songkem_pak_salim_sampang_mad_2.jpg'],
+                'gallery' => ['/images/spots/spot_287_bebek_songkem_pak_salim_sampang_mad_1.webp', '/images/spots/spot_287_bebek_songkem_pak_salim_sampang_mad_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -3790,7 +3790,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 22000,
                 'is_promoted' => true,
                 'tags' => ['Pulau Madura', 'Sate & Bakaran Jawa', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_288_sate_lalat_campor_lorjuk_pamekasan_1.jpg', '/images/spots/spot_288_sate_lalat_campor_lorjuk_pamekasan_2.jpg'],
+                'gallery' => ['/images/spots/spot_288_sate_lalat_campor_lorjuk_pamekasan_1.webp', '/images/spots/spot_288_sate_lalat_campor_lorjuk_pamekasan_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -3802,7 +3802,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 38000,
                 'is_promoted' => true,
                 'tags' => ['Pulau Madura', 'Makanan Berkuah', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/spots/spot_289_kaldu_kokot_sumenep_nikmat_sejak_19_1.jpg', '/images/spots/spot_289_kaldu_kokot_sumenep_nikmat_sejak_19_2.jpg'],
+                'gallery' => ['/images/spots/spot_289_kaldu_kokot_sumenep_nikmat_sejak_19_1.webp', '/images/spots/spot_289_kaldu_kokot_sumenep_nikmat_sejak_19_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -3814,7 +3814,7 @@ class RealSemarangDataSeeder extends Seeder
                 'price' => 25000,
                 'is_promoted' => false,
                 'tags' => ['Pulau Madura', 'Nasi & Lauk', 'Legendaris', 'Murah Meriah'],
-                'gallery' => ['/images/spots/spot_290_nasi_serpang_bangkalan_mak_romlah_1.jpg', '/images/spots/spot_290_nasi_serpang_bangkalan_mak_romlah_2.jpg'],
+                'gallery' => ['/images/spots/spot_290_nasi_serpang_bangkalan_mak_romlah_1.webp', '/images/spots/spot_290_nasi_serpang_bangkalan_mak_romlah_2.webp'],
             ],
         ];
 
@@ -3830,7 +3830,7 @@ class RealSemarangDataSeeder extends Seeder
                     'original_price' => (int) round($basePrice * 1.15),
                     'badge' => 'Ikonik',
                     'desc' => 'Racikan resep pusaka legendaris dengan bumbu rempah otentik pilihan terbaik.',
-                    'image' => $gallery[0] ?? '/images/food/default.jpg',
+                    'image' => $gallery[0] ?? '/images/food/default.webp',
                 ],
                 [
                     'name' => 'Porsi Komplit Tradisional',
@@ -3838,7 +3838,7 @@ class RealSemarangDataSeeder extends Seeder
                     'original_price' => (int) round($basePrice * 1.5),
                     'badge' => 'Porsi Puas',
                     'desc' => 'Dilengkapi lauk pendamping khas dan minuman tradisional segar.',
-                    'image' => $gallery[1] ?? $gallery[0] ?? '/images/food/default.jpg',
+                    'image' => $gallery[1] ?? $gallery[0] ?? '/images/food/default.webp',
                 ],
                 [
                     'name' => 'Paket Buah Tangan Tradisional (4 Porsi)',
@@ -3846,7 +3846,7 @@ class RealSemarangDataSeeder extends Seeder
                     'original_price' => (int) round($basePrice * 4.5),
                     'badge' => 'Buah Tangan',
                     'desc' => 'Dikemas rapi dalam besek bambu tradisional siap dibawa pulang untuk keluarga.',
-                    'image' => $gallery[0] ?? '/images/food/default.jpg',
+                    'image' => $gallery[0] ?? '/images/food/default.webp',
                 ],
             ];
 
