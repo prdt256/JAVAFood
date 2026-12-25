@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CulinarySpot;
 use App\Models\Transaction;
 use App\Support\ActivityLogger;
+use App\Support\MidtransGatewayService;
 use App\Support\PanelNotifier;
 use App\Support\TransactionApprovalService;
 use Illuminate\Http\Request;
@@ -49,6 +50,16 @@ class TransactionController extends Controller
         }
 
         $method = $validated['payment_method'] ?: 'QRIS Manual JAVAFood';
+        $isMidtrans = $method === 'Midtrans Snap';
+
+        if ($isMidtrans && ! MidtransGatewayService::isConfigured()) {
+            $message = 'Midtrans belum dikonfigurasi di server. Silakan gunakan Jalur Darurat (Verifikasi Manual Admin).';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+
+            return redirect()->back()->withErrors(['payment_method' => $message]);
+        }
 
         $transaction = Transaction::create([
             'user_id' => $request->user()->id,
@@ -62,6 +73,43 @@ class TransactionController extends Controller
             'payment_method' => $method,
             'sender_note' => $validated['sender_note'] ?? null,
         ]);
+
+        if ($isMidtrans) {
+            $snapToken = MidtransGatewayService::createSnapToken(
+                $transaction,
+                $user,
+                "{$pkg['name']} - {$spot->name}",
+                url('/merchant/payments')
+            );
+
+            if (! $snapToken) {
+                $transaction->delete();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghubungi Midtrans Snap. Silakan coba lagi atau gunakan Jalur Darurat (Manual Admin).',
+                ], 502);
+            }
+
+            ActivityLogger::record(
+                $user,
+                'transaction',
+                'promotion.snap_created',
+                "Memulai pembayaran Midtrans {$pkg['name']} untuk {$spot->name}",
+                "Order ID {$transaction->order_id} · Rp " . number_format($pkg['amount'], 0, ',', '.') . '.',
+                $user->id,
+                'Transaction',
+                $transaction->id
+            );
+
+            return response()->json([
+                'success' => true,
+                'snap_token' => $snapToken,
+                'client_key' => MidtransGatewayService::clientKey(),
+                'snap_js_url' => MidtransGatewayService::snapJsUrl(),
+                'order_id' => $transaction->order_id,
+            ]);
+        }
 
         TransactionApprovalService::insertNotification($request->user()->id, [
             'category' => 'payment_pending',
@@ -99,12 +147,63 @@ class TransactionController extends Controller
     }
 
     /**
-     * Legacy external webhook endpoint kept inert since all payments are verified by Admin.
+     * Actively verify a Midtrans transaction status from the authenticated user's checkout flow.
      */
-    public function webhookMidtrans()
+    public function verifyMidtransStatus(Request $request, string $orderId)
     {
+        $transaction = Transaction::where('order_id', $orderId)->firstOrFail();
+        $user = $request->user();
+
+        if (($user->role ?? 'user') !== 'admin' && (int) $transaction->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki akses ke transaksi ini.');
+        }
+
+        if ($transaction->status === 'paid') {
+            return response()->json(['success' => true, 'status' => 'paid']);
+        }
+
+        $payload = MidtransGatewayService::fetchTransactionStatus($orderId);
+        if (! $payload) {
+            return response()->json(['success' => false, 'status' => $transaction->status], 200);
+        }
+
+        $newStatus = MidtransGatewayService::handleStatusPayload($transaction, $payload);
+
         return response()->json([
-            'message' => 'Pembayaran kini diverifikasi langsung oleh Admin JAVAFood.',
+            'success' => true,
+            'status' => $newStatus,
+        ]);
+    }
+
+    /**
+     * Midtrans Payment Notification Webhook (SHA-512 signature verified).
+     */
+    public function webhookMidtrans(Request $request)
+    {
+        $orderId = (string) $request->input('order_id', '');
+        $statusCode = (string) $request->input('status_code', '');
+        $grossAmount = (string) $request->input('gross_amount', '');
+        $signatureKey = (string) $request->input('signature_key', '');
+
+        if ($orderId === '' || $statusCode === '' || $grossAmount === '' || $signatureKey === '') {
+            return response()->json(['message' => 'Payload webhook tidak lengkap.'], 400);
+        }
+
+        if (! MidtransGatewayService::verifySignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
+            return response()->json(['message' => 'Signature Midtrans tidak valid.'], 403);
+        }
+
+        $transaction = Transaction::where('order_id', $orderId)->first();
+        if (! $transaction) {
+            return response()->json(['message' => 'Transaksi tidak ditemukan.'], 404);
+        }
+
+        $resultStatus = MidtransGatewayService::handleStatusPayload($transaction, $request->all());
+
+        return response()->json([
+            'message' => 'Webhook Midtrans diproses.',
+            'order_id' => $orderId,
+            'status' => $resultStatus,
         ], 200);
     }
 }

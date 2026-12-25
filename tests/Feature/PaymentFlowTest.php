@@ -6,6 +6,7 @@ use App\Models\Favorite;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -299,4 +300,89 @@ test('role boundaries block cross-role membership subscriptions and merchant-onl
         ->put("/admin/users/{$legacyMismatch->id}/role", ['role' => 'merchant'])
         ->assertRedirect();
     expect($legacyMismatch->fresh()->subscription_plan)->toBe('sultan_yearly');
+});
+
+test('midtrans snap creates token and webhook settlement activates spot promotion and membership', function () {
+    config([
+        'services.midtrans.server_key' => 'SB-Mid-server-test-key-123',
+        'services.midtrans.client_key' => 'SB-Mid-client-test-key-123',
+        'services.midtrans.is_production' => false,
+    ]);
+
+    Http::fake([
+        'app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
+            'token' => 'snap-token-demo-001',
+            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-demo-001',
+        ], 201),
+        'api.sandbox.midtrans.com/v2/*/status' => Http::response([
+            'transaction_status' => 'settlement',
+            'payment_type' => 'qris',
+        ], 200),
+    ]);
+
+    $merchant = User::factory()->create(['role' => 'merchant', 'subscription_tier' => 'free']);
+    $category = Category::create(['name' => 'Soto']);
+    $spot = CulinarySpot::create([
+        'name' => 'Soto Midtrans Test',
+        'latitude' => -6.98,
+        'longitude' => 110.42,
+        'price' => 25000,
+        'category_id' => $category->id,
+        'owner_id' => $merchant->id,
+        'is_promoted' => false,
+        'status' => 'approved',
+    ]);
+
+    // 1. Spot Promotion via Midtrans Snap returns token
+    $promoRes = $this->actingAs($merchant)->postJson('/transactions', [
+        'spot_id' => $spot->id,
+        'package' => 'basic',
+        'payment_method' => 'Midtrans Snap',
+    ]);
+    $promoRes->assertOk()->assertJson([
+        'success' => true,
+        'snap_token' => 'snap-token-demo-001',
+    ]);
+    $promoOrderId = $promoRes->json('order_id');
+
+    // Invalid webhook signature is rejected with 403
+    $this->postJson('/api/webhook/payment/midtrans', [
+        'order_id' => $promoOrderId,
+        'status_code' => '200',
+        'gross_amount' => '50000.00',
+        'signature_key' => 'invalid-signature',
+        'transaction_status' => 'settlement',
+    ])->assertStatus(403);
+
+    // Valid SHA-512 webhook signature settles and promotes the spot immediately
+    $validSignature = hash('sha512', $promoOrderId . '200' . '50000.00' . 'SB-Mid-server-test-key-123');
+    $this->postJson('/api/webhook/payment/midtrans', [
+        'order_id' => $promoOrderId,
+        'status_code' => '200',
+        'gross_amount' => '50000.00',
+        'signature_key' => $validSignature,
+        'transaction_status' => 'settlement',
+        'payment_type' => 'qris',
+    ])->assertOk()->assertJson(['status' => 'paid']);
+
+    expect($spot->fresh()->is_promoted)->toBeTrue();
+
+    // 2. Membership via Midtrans Snap + active status verification
+    $mbrRes = $this->actingAs($merchant)->postJson('/membership/subscribe', [
+        'plan' => 'ningrat_monthly',
+        'payment_method' => 'Midtrans Snap',
+    ]);
+    $mbrRes->assertOk()->assertJson([
+        'success' => true,
+        'snap_token' => 'snap-token-demo-001',
+    ]);
+    $mbrOrderId = $mbrRes->json('order_id');
+
+    $this->actingAs($merchant)
+        ->postJson("/payments/{$mbrOrderId}/verify-midtrans")
+        ->assertOk()
+        ->assertJson(['status' => 'paid']);
+
+    expect($merchant->fresh()->subscription_tier)->toBe('paid')
+        ->and($merchant->fresh()->subscription_plan)->toBe('ningrat_monthly');
 });

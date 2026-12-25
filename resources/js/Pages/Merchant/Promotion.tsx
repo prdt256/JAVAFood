@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import axios from 'axios';
 import MerchantLayout from '@/Layouts/MerchantLayout';
+import { openMidtransSnap } from '@/utils/midtrans';
 
 interface PromoMeta {
     order_id: string;
@@ -74,28 +76,39 @@ const packages = [
 
 const paymentMethods = [
     {
+        id: 'Midtrans Snap',
+        name: 'Bayar Otomatis (Midtrans Snap)',
+        detail: 'QRIS, Virtual Account (BCA/BRI/BNI/Mandiri), GoPay — aktif instan',
+        icon: 'bolt',
+        isEmergency: false,
+    },
+    {
         id: 'QRIS Manual JAVAFood',
-        name: 'QRIS Resmi JAVAFood',
+        name: 'QRIS Resmi JAVAFood (Darurat)',
         detail: 'NMID: ID102600882910 (a.n. JAVAFood)',
         icon: 'qr_code_2',
+        isEmergency: true,
     },
     {
         id: 'Transfer Bank BCA',
-        name: 'Transfer Bank BCA',
+        name: 'Transfer Bank BCA (Darurat)',
         detail: '8801 2994 0221 (a.n. JAVAFood Nusantara)',
         icon: 'account_balance',
+        isEmergency: true,
     },
     {
         id: 'Transfer Bank Mandiri',
-        name: 'Transfer Bank Mandiri',
+        name: 'Transfer Bank Mandiri (Darurat)',
         detail: '1360 0812 9940 2 (a.n. JAVAFood Nusantara)',
         icon: 'account_balance',
+        isEmergency: true,
     },
     {
         id: 'E-Wallet (DANA / GoPay)',
-        name: 'E-Wallet (DANA / GoPay)',
+        name: 'E-Wallet Manual (Darurat)',
         detail: '0815-7588-5658 (a.n. JAVAFood Official)',
         icon: 'account_balance_wallet',
+        isEmergency: true,
     },
 ];
 
@@ -113,6 +126,8 @@ export default function Promotion() {
 
     const [wizardOpen, setWizardOpen] = useState(false);
     const [step, setStep] = useState(1);
+    const [snapSubmitting, setSnapSubmitting] = useState(false);
+    const [snapError, setSnapError] = useState<string | null>(null);
 
     const promotedSpots = spots.filter((s) => s.is_promoted);
     const unpromotedSpots = spots.filter((s) => !s.is_promoted);
@@ -121,7 +136,7 @@ export default function Promotion() {
     const { data, setData, post, processing } = useForm({
         spot_id: (unpromotedSpots[0]?.id ?? spots[0]?.id ?? '') as number | string,
         package: 'premium',
-        payment_method: 'QRIS Manual JAVAFood',
+        payment_method: 'Midtrans Snap',
         sender_note: '',
     });
 
@@ -139,8 +154,54 @@ export default function Promotion() {
         setWizardOpen(true);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setSnapError(null);
+
+        if (data.payment_method === 'Midtrans Snap') {
+            setSnapSubmitting(true);
+            try {
+                const res = await axios.post('/transactions', {
+                    spot_id: data.spot_id,
+                    package: data.package,
+                    payment_method: 'Midtrans Snap',
+                });
+
+                const { snap_token, client_key, snap_js_url, order_id } = res.data || {};
+                if (!snap_token || !client_key || !snap_js_url) {
+                    setSnapError('Token Midtrans gagal dibuat. Gunakan Jalur Darurat (Manual Admin) bila perlu.');
+                    setSnapSubmitting(false);
+                    return;
+                }
+
+                setSnapSubmitting(false);
+                setWizardOpen(false);
+
+                await openMidtransSnap({
+                    snapToken: snap_token,
+                    clientKey: client_key,
+                    snapJsUrl: snap_js_url,
+                    onSuccess: async () => {
+                        try {
+                            await axios.post(`/payments/${encodeURIComponent(order_id)}/verify-midtrans`);
+                        } finally {
+                            router.visit('/merchant/payments');
+                        }
+                    },
+                    onPending: () => router.visit('/merchant/payments'),
+                    onError: () => router.visit('/merchant/payments'),
+                    onClose: () => router.visit('/merchant/payments'),
+                });
+            } catch (err: any) {
+                setSnapError(
+                    err?.response?.data?.message ||
+                        'Gagal memulai Midtrans Snap. Silakan pilih Jalur Darurat (Manual Admin).'
+                );
+                setSnapSubmitting(false);
+            }
+            return;
+        }
+
         post('/transactions', {
             onSuccess: () => setWizardOpen(false),
         });
@@ -676,14 +737,21 @@ export default function Promotion() {
                                 {step === 3 && (
                                     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                                         <div className="lg:col-span-3 bg-surface rounded-2xl border border-ink-300 p-5 space-y-5">
-                                            <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-3">
-                                                <span className="material-symbols-outlined text-amber-700 text-xl mt-0.5">
-                                                    admin_panel_settings
+                                            {snapError && (
+                                                <div className="rounded-xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-700 font-semibold flex items-start gap-2">
+                                                    <span className="material-symbols-outlined text-base shrink-0">error</span>
+                                                    <span>{snapError}</span>
+                                                </div>
+                                            )}
+
+                                            <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3">
+                                                <span className="material-symbols-outlined text-emerald-700 text-xl mt-0.5">
+                                                    bolt
                                                 </span>
-                                                <div className="text-xs text-amber-950 leading-relaxed">
-                                                    <p className="font-extrabold mb-0.5">Verifikasi Langsung oleh Admin JAVAFood</p>
+                                                <div className="text-xs text-emerald-950 leading-relaxed">
+                                                    <p className="font-extrabold mb-0.5">Pembayaran Otomatis via Midtrans Snap</p>
                                                     <p>
-                                                        Pilih jalur pembayaran di bawah, sertakan catatan pengirim bila perlu, lalu klik <strong>Ajukan ke Admin</strong>.
+                                                        Promosi toko langsung aktif seketika setelah pembayaran QRIS / Virtual Account / E-Wallet selesai. Jalur manual Admin tersedia di bawah khusus kondisi darurat.
                                                     </p>
                                                 </div>
                                             </div>
@@ -710,7 +778,14 @@ export default function Promotion() {
                                                                         </span>
                                                                     </div>
                                                                     <div>
-                                                                        <p className="font-bold text-xs text-ink-900">{method.name}</p>
+                                                                        <div className="flex items-center gap-2 flex-wrap">
+                                                                            <p className="font-bold text-xs text-ink-900">{method.name}</p>
+                                                                            {!method.isEmergency && (
+                                                                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+                                                                                    Utama &amp; Instan
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
                                                                         <p className="text-[11px] text-ink-600 font-mono mt-0.5">
                                                                             {method.detail}
                                                                         </p>
@@ -729,19 +804,21 @@ export default function Promotion() {
                                                 </div>
                                             </div>
 
-                                            <div>
-                                                <label className="block text-xs font-bold text-ink-800 mb-1.5">
-                                                    Nama Pengirim / Catatan Konfirmasi untuk Admin (Opsional)
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    value={data.sender_note}
-                                                    onChange={(e) => setData('sender_note', e.target.value)}
-                                                    placeholder="Contoh: a.n. Pak Lumpia - Transfer BCA jam 10:15"
-                                                    maxLength={180}
-                                                    className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 bg-background-light/50 focus:bg-white focus:border-primary text-xs text-ink-900 outline-none transition-colors"
-                                                />
-                                            </div>
+                                            {data.payment_method !== 'Midtrans Snap' && (
+                                                <div>
+                                                    <label className="block text-xs font-bold text-ink-800 mb-1.5">
+                                                        Nama Pengirim / Catatan Konfirmasi untuk Admin (Opsional)
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={data.sender_note}
+                                                        onChange={(e) => setData('sender_note', e.target.value)}
+                                                        placeholder="Contoh: a.n. Pak Lumpia - Transfer BCA jam 10:15"
+                                                        maxLength={180}
+                                                        className="w-full px-3.5 py-2.5 rounded-xl border border-ink-300 bg-background-light/50 focus:bg-white focus:border-primary text-xs text-ink-900 outline-none transition-colors"
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="lg:col-span-2 bg-surface border border-ink-300 p-5 rounded-2xl h-fit">
@@ -778,11 +855,17 @@ export default function Promotion() {
                                             </div>
                                             <button
                                                 type="submit"
-                                                disabled={processing || spots.length === 0}
+                                                disabled={processing || snapSubmitting || spots.length === 0}
                                                 className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer text-sm"
                                             >
-                                                <span className="material-symbols-outlined text-lg">send</span>
-                                                {processing ? 'Mengirim ke Admin...' : 'Ajukan ke Admin & Selesai'}
+                                                <span className="material-symbols-outlined text-lg">
+                                                    {data.payment_method === 'Midtrans Snap' ? 'bolt' : 'send'}
+                                                </span>
+                                                {snapSubmitting || processing
+                                                    ? 'Memproses Pembayaran...'
+                                                    : data.payment_method === 'Midtrans Snap'
+                                                      ? 'Bayar Sekarang via Midtrans'
+                                                      : 'Ajukan Manual ke Admin'}
                                             </button>
                                         </div>
 

@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Support\ActivityLogger;
 use App\Support\CatalogCache;
 use App\Support\MembershipPlanCatalog;
+use App\Support\MidtransGatewayService;
 use App\Support\PanelNotifier;
 use App\Support\TransactionApprovalService;
 use Illuminate\Http\Request;
@@ -216,6 +217,52 @@ class MembershipController extends Controller
                 'success',
                 "{$planMeta['name']} berhasil diaktifkan langsung oleh Admin ({$transaction->order_id})."
             );
+        }
+
+        if ($paymentMethod === 'Midtrans Snap') {
+            if (! MidtransGatewayService::isConfigured()) {
+                $transaction->delete();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Midtrans belum dikonfigurasi di server. Silakan gunakan Jalur Darurat (Manual Admin).',
+                ], 422);
+            }
+
+            $snapToken = MidtransGatewayService::createSnapToken(
+                $transaction,
+                $user,
+                $planMeta['name'],
+                $role === 'merchant' ? url('/merchant/membership') : url('/membership')
+            );
+
+            if (! $snapToken) {
+                $transaction->delete();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghubungi Midtrans Snap. Silakan coba lagi atau gunakan Jalur Darurat (Manual Admin).',
+                ], 502);
+            }
+
+            ActivityLogger::record(
+                $user,
+                'membership',
+                'membership.snap_created',
+                "Memulai pembayaran Midtrans {$planMeta['name']}",
+                "Order ID {$transaction->order_id} · {$planMeta['price']}.",
+                $user->id,
+                'Transaction',
+                $transaction->id
+            );
+
+            return response()->json([
+                'success' => true,
+                'snap_token' => $snapToken,
+                'client_key' => MidtransGatewayService::clientKey(),
+                'snap_js_url' => MidtransGatewayService::snapJsUrl(),
+                'order_id' => $transaction->order_id,
+            ]);
         }
 
         $this->createUserNotification($user->id, [

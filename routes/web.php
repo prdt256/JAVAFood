@@ -62,8 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/spot/submit', [CulinarySpotController::class, 'submit'])->middleware('role:admin')->name('spot.submit.store');
     Route::post('/spot/{id}/report-close', [CulinarySpotController::class, 'reportClose'])->middleware('role:admin')->name('spot.report-close');
 
-    // Transactions (Promoted Culinary — verified & approved by Admin)
+    // Transactions (Promoted Culinary & Midtrans status verification)
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::post('/payments/{orderId}/verify-midtrans', [TransactionController::class, 'verifyMidtransStatus'])->name('payments.verify-midtrans');
 
     // Favorites (and Member-only Folder organization)
     Route::post('/favorites/{id}', [\App\Http\Controllers\FavoriteController::class, 'toggle'])->name('favorites.toggle');
