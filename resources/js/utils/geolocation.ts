@@ -1,7 +1,9 @@
 /**
  * Global session-cached browser Geolocation helper:
- * - Requests high-accuracy GPS first (maximumAge: 0) with automatic network fallback on timeout/unavailable
- * - Tracks accuracy so coarse IP/Wi-Fi fixes never lock out high-accuracy requests (e.g. LocationPickerMap)
+ * - Supports watchPosition best-fix refinement (waits briefly for a sharper Wi-Fi/GPS lock
+ *   instead of stopping at the first coarse IP/cache reading)
+ * - Automatic network fallback on timeout/unavailable
+ * - Tracks accuracy so coarse IP/Wi-Fi fixes never lock out high-accuracy requests
  * - Syncs with navigator.permissions so granting permission clears stale session denial flags
  */
 
@@ -25,6 +27,7 @@ export const FALLBACK_COORDS: UserCoords = {
 };
 
 export const ACCURATE_THRESHOLD_METERS = 1500;
+export const PIN_ACCURATE_THRESHOLD_METERS = 300;
 
 const COORDS_STORAGE_KEY = 'javafood:user_coords:v2';
 const DENIED_STORAGE_KEY = 'javafood:gps_denied:v2';
@@ -33,12 +36,25 @@ export const COORDS_UPDATED_EVENT = 'javafood:coords-updated';
 
 let inFlightRequest: Promise<GeolocationResult> | null = null;
 
-export function isAccurateCoords(coords: UserCoords | null | undefined): boolean {
+export function isAccurateCoords(
+    coords: UserCoords | null | undefined,
+    thresholdMeters = ACCURATE_THRESHOLD_METERS
+): boolean {
     if (!coords) return false;
     if (typeof coords.accuracy !== 'number' || !Number.isFinite(coords.accuracy)) {
         return true;
     }
-    return coords.accuracy <= ACCURATE_THRESHOLD_METERS;
+    return coords.accuracy <= thresholdMeters;
+}
+
+export function formatAccuracyLabel(accuracy?: number | null): string {
+    if (typeof accuracy !== 'number' || !Number.isFinite(accuracy) || accuracy <= 0) {
+        return '';
+    }
+    if (accuracy < 1000) {
+        return `±${Math.max(5, Math.round(accuracy))} m`;
+    }
+    return `±${(accuracy / 1000).toFixed(1).replace('.', ',')} km`;
 }
 
 export function getCachedUserCoords(): UserCoords | null {
@@ -105,6 +121,102 @@ function getPositionOnce(options: PositionOptions): Promise<GeolocationPosition>
     });
 }
 
+/**
+ * Sample multiple readings via watchPosition for a short window and pick the lowest-accuracy (sharpest) fix.
+ * Resolves immediately as soon as a reading achieves <= targetAccuracyMeters (default 50 m).
+ */
+function getBestPositionViaWatch(params: {
+    targetAccuracyMeters?: number;
+    settleMs?: number;
+    timeoutMs?: number;
+}): Promise<GeolocationPosition> {
+    const targetAccuracy = params.targetAccuracyMeters ?? 50;
+    const settleMs = params.settleMs ?? 3500;
+    const timeoutMs = params.timeoutMs ?? 10000;
+
+    return new Promise((resolve, reject) => {
+        let bestPos: GeolocationPosition | null = null;
+        let finished = false;
+        let settleTimer: number | null = null;
+        let hardTimer: number | null = null;
+        let watchId: number | null = null;
+
+        const cleanup = () => {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            if (settleTimer !== null) {
+                window.clearTimeout(settleTimer);
+                settleTimer = null;
+            }
+            if (hardTimer !== null) {
+                window.clearTimeout(hardTimer);
+                hardTimer = null;
+            }
+        };
+
+        const finishSuccess = (pos: GeolocationPosition) => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            resolve(pos);
+        };
+
+        const finishError = (err: unknown) => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            if (bestPos) {
+                resolve(bestPos);
+            } else {
+                reject(err);
+            }
+        };
+
+        hardTimer = window.setTimeout(() => {
+            if (bestPos) {
+                finishSuccess(bestPos);
+            } else {
+                finishError({ code: 3, message: 'Timeout' });
+            }
+        }, timeoutMs);
+
+        watchId = navigator.geolocation.watchPosition(
+            (pos) => {
+                if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) {
+                    bestPos = pos;
+                }
+
+                if (pos.coords.accuracy <= targetAccuracy) {
+                    finishSuccess(bestPos);
+                    return;
+                }
+
+                if (settleTimer === null) {
+                    settleTimer = window.setTimeout(() => {
+                        if (bestPos) finishSuccess(bestPos);
+                    }, settleMs);
+                }
+            },
+            (err) => {
+                // Permission denied should abort immediately; transient errors allow waiting for timeout/bestPos
+                if (err.code === err.PERMISSION_DENIED) {
+                    bestPos = null;
+                    finishError(err);
+                } else if (!bestPos) {
+                    finishError(err);
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: timeoutMs,
+            }
+        );
+    });
+}
+
 async function queryPermissionState(): Promise<PermissionState | null> {
     if (typeof navigator === 'undefined' || !navigator.permissions?.query) {
         return null;
@@ -120,10 +232,12 @@ async function queryPermissionState(): Promise<PermissionState | null> {
 export function requestUserLocation(options?: {
     force?: boolean;
     highAccuracy?: boolean;
+    refine?: boolean;
     timeoutMs?: number;
 }): Promise<GeolocationResult> {
     const force = options?.force ?? false;
     const highAccuracy = options?.highAccuracy ?? true;
+    const refine = options?.refine ?? false;
     const timeoutMs = options?.timeoutMs ?? 10000;
 
     if (typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -136,7 +250,8 @@ export function requestUserLocation(options?: {
 
     if (!force) {
         const cached = getCachedUserCoords();
-        if (cached && (!highAccuracy || isAccurateCoords(cached))) {
+        const threshold = refine ? PIN_ACCURATE_THRESHOLD_METERS : ACCURATE_THRESHOLD_METERS;
+        if (cached && (!highAccuracy || isAccurateCoords(cached, threshold))) {
             return Promise.resolve({ coords: cached, live: true });
         }
         if (inFlightRequest) {
@@ -174,11 +289,18 @@ export function requestUserLocation(options?: {
         }
 
         try {
-            const pos = await getPositionOnce({
-                enableHighAccuracy: highAccuracy,
-                maximumAge: force || highAccuracy ? 0 : 60000,
-                timeout: timeoutMs,
-            });
+            const pos = refine && highAccuracy
+                ? await getBestPositionViaWatch({
+                      targetAccuracyMeters: 50,
+                      settleMs: 3500,
+                      timeoutMs,
+                  })
+                : await getPositionOnce({
+                      enableHighAccuracy: highAccuracy,
+                      maximumAge: force || highAccuracy ? 0 : 60000,
+                      timeout: timeoutMs,
+                  });
+
             const saved = saveUserCoords(
                 pos.coords.latitude,
                 pos.coords.longitude,

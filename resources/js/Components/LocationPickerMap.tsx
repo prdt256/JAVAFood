@@ -1,8 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { getCachedUserCoords, isAccurateCoords, requestUserLocation, saveUserCoords } from '@/utils/geolocation';
+import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import {
+    PIN_ACCURATE_THRESHOLD_METERS,
+    formatAccuracyLabel,
+    getCachedUserCoords,
+    isAccurateCoords,
+    requestUserLocation,
+    saveUserCoords,
+} from '@/utils/geolocation';
 
 export interface ReverseGeocodeInfo {
     address: string;
@@ -32,18 +39,26 @@ const pinIcon = L.divIcon({
 
 function MapClickAndSync({
     position,
+    accuracy,
     onSelect,
 }: {
     position: [number, number] | null;
+    accuracy?: number | null;
     onSelect: (lat: number, lng: number) => void;
 }) {
     const map = useMap();
 
     useEffect(() => {
         if (position) {
-            map.flyTo(position, Math.max(map.getZoom(), 16), { duration: 0.45 });
+            const targetZoom =
+                accuracy && accuracy > 1500
+                    ? 13
+                    : accuracy && accuracy > 400
+                      ? 14
+                      : Math.max(map.getZoom(), 16);
+            map.flyTo(position, targetZoom, { duration: 0.45 });
         }
-    }, [position?.[0], position?.[1]]);
+    }, [position?.[0], position?.[1], accuracy]);
 
     useMapEvents({
         click(e) {
@@ -69,6 +84,7 @@ export default function LocationPickerMap({
     const [locating, setLocating] = useState(false);
     const [resolvingAddress, setResolvingAddress] = useState(false);
     const [detectedAddress, setDetectedAddress] = useState<string>('');
+    const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
     const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err' | 'info'; text: string } | null>(null);
 
     const reverseTimerRef = useRef<number | null>(null);
@@ -153,13 +169,35 @@ export default function LocationPickerMap({
     }, []);
 
     const applyCoordinates = useCallback(
-        (lat: number, lng: number, message: string, immediateReverse = false) => {
+        (
+            lat: number,
+            lng: number,
+            message: string,
+            immediateReverse = false,
+            options?: { accuracy?: number | null; statusType?: 'ok' | 'err' | 'info' }
+        ) => {
             onChangeCoordsRef.current(lat.toFixed(6), lng.toFixed(6));
-            setStatusMsg({ type: 'ok', text: message });
+            setGpsAccuracy(options?.accuracy ?? null);
+            setStatusMsg({ type: options?.statusType ?? 'ok', text: message });
             runReverseGeocode(lat, lng, immediateReverse);
         },
         [runReverseGeocode]
     );
+
+    const buildGpsStatus = useCallback((lat: number, lng: number, accuracy?: number) => {
+        const accLabel = formatAccuracyLabel(accuracy);
+        const isCoarse = typeof accuracy === 'number' && accuracy > PIN_ACCURATE_THRESHOLD_METERS;
+        if (isCoarse) {
+            return {
+                statusType: 'info' as const,
+                text: `Browser hanya mendeteksi perkiraan jaringan/IP (${accLabel}) sehingga titik bisa meleset. Geser pin merah, cari nama jalan di atas, atau buka dari HP untuk GPS satelit.`,
+            };
+        }
+        return {
+            statusType: 'ok' as const,
+            text: `Lokasi GPS terdeteksi (${lat.toFixed(5)}, ${lng.toFixed(5)}${accLabel ? ` · akurasi ${accLabel}` : ''}). Geser pin bila perlu disesuaikan.`,
+        };
+    }, []);
 
     // Auto-fill from user's GPS when creating a new shop (autoLocate=true and coords are still empty)
     useEffect(() => {
@@ -167,30 +205,28 @@ export default function LocationPickerMap({
         autoLocatedRef.current = true;
 
         const cached = getCachedUserCoords();
-        if (cached && isAccurateCoords(cached)) {
-            applyCoordinates(
-                cached.lat,
-                cached.lng,
-                `Lokasi GPS otomatis terdeteksi (${cached.lat.toFixed(5)}, ${cached.lng.toFixed(5)}). Geser pin bila perlu disesuaikan.`,
-                true
-            );
+        if (cached && isAccurateCoords(cached, PIN_ACCURATE_THRESHOLD_METERS)) {
+            const st = buildGpsStatus(cached.lat, cached.lng, cached.accuracy);
+            applyCoordinates(cached.lat, cached.lng, st.text, true, {
+                accuracy: cached.accuracy ?? null,
+                statusType: st.statusType,
+            });
             return;
         }
 
         let cancelled = false;
         setLocating(true);
-        setStatusMsg({ type: 'info', text: 'Mendeteksi lokasi GPS akurat Anda secara otomatis...' });
+        setStatusMsg({ type: 'info', text: 'Mencari titik GPS paling akurat (±3 detik)...' });
 
-        requestUserLocation({ force: Boolean(cached), highAccuracy: true, timeoutMs: 10000 }).then((res) => {
+        requestUserLocation({ force: Boolean(cached), highAccuracy: true, refine: true, timeoutMs: 10000 }).then((res) => {
             if (cancelled) return;
             setLocating(false);
             if (res.live) {
-                applyCoordinates(
-                    res.coords.lat,
-                    res.coords.lng,
-                    `Lokasi GPS otomatis terdeteksi (${res.coords.lat.toFixed(5)}, ${res.coords.lng.toFixed(5)}). Geser pin bila perlu disesuaikan.`,
-                    true
-                );
+                const st = buildGpsStatus(res.coords.lat, res.coords.lng, res.coords.accuracy);
+                applyCoordinates(res.coords.lat, res.coords.lng, st.text, true, {
+                    accuracy: res.coords.accuracy ?? null,
+                    statusType: st.statusType,
+                });
             } else {
                 setStatusMsg({
                     type: 'info',
@@ -202,7 +238,7 @@ export default function LocationPickerMap({
         return () => {
             cancelled = true;
         };
-    }, [autoLocate, parsedPosition, applyCoordinates]);
+    }, [autoLocate, parsedPosition, applyCoordinates, buildGpsStatus]);
 
     const handleSelectPoint = (lat: number, lng: number) => {
         applyCoordinates(
@@ -223,6 +259,7 @@ export default function LocationPickerMap({
             if (res.success && res.data) {
                 const lat = Number(res.data.latitude);
                 const lng = Number(res.data.longitude);
+                setGpsAccuracy(null);
                 onChangeCoords(lat.toFixed(6), lng.toFixed(6));
                 const resolvedAddr = String(res.data.short_address || q).trim();
                 setDetectedAddress(resolvedAddr);
@@ -258,17 +295,16 @@ export default function LocationPickerMap({
             return;
         }
         setLocating(true);
-        setStatusMsg({ type: 'info', text: 'Mengambil koordinat GPS terkini...' });
-        requestUserLocation({ force: true, highAccuracy: true, timeoutMs: 10000 }).then((res) => {
+        setStatusMsg({ type: 'info', text: 'Mencari titik GPS paling akurat (±3 detik)...' });
+        requestUserLocation({ force: true, highAccuracy: true, refine: true, timeoutMs: 10000 }).then((res) => {
             setLocating(false);
             if (res.live) {
-                saveUserCoords(res.coords.lat, res.coords.lng, res.coords.accuracy);
-                applyCoordinates(
-                    res.coords.lat,
-                    res.coords.lng,
-                    `Lokasi GPS aktif: ${res.coords.lat.toFixed(6)}, ${res.coords.lng.toFixed(6)}. Geser pin bila perlu disesuaikan.`,
-                    true
-                );
+                saveUserCoords(res.coords.lat, res.coords.lng, res.coords.accuracy, true);
+                const st = buildGpsStatus(res.coords.lat, res.coords.lng, res.coords.accuracy);
+                applyCoordinates(res.coords.lat, res.coords.lng, st.text, true, {
+                    accuracy: res.coords.accuracy ?? null,
+                    statusType: st.statusType,
+                });
             } else {
                 setStatusMsg({
                     type: 'err',
@@ -383,7 +419,19 @@ export default function LocationPickerMap({
                         attribution="&copy; Google Maps"
                         url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
                     />
-                    <MapClickAndSync position={parsedPosition} onSelect={handleSelectPoint} />
+                    <MapClickAndSync position={parsedPosition} accuracy={gpsAccuracy} onSelect={handleSelectPoint} />
+                    {parsedPosition && gpsAccuracy && gpsAccuracy > 15 && (
+                        <Circle
+                            center={parsedPosition}
+                            radius={Math.min(gpsAccuracy, 5000)}
+                            pathOptions={{
+                                color: gpsAccuracy > PIN_ACCURATE_THRESHOLD_METERS ? '#d97706' : '#2563eb',
+                                fillColor: gpsAccuracy > PIN_ACCURATE_THRESHOLD_METERS ? '#f59e0b' : '#3b82f6',
+                                fillOpacity: 0.12,
+                                weight: 1.5,
+                            }}
+                        />
+                    )}
                     {parsedPosition && (
                         <Marker
                             position={parsedPosition}
