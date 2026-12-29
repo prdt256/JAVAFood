@@ -89,15 +89,15 @@ export function isGpsDeniedInSession(): boolean {
 
 export function saveUserCoords(lat: number, lng: number, accuracy?: number, forceOverwrite = false): UserCoords {
     const existing = getCachedUserCoords();
-    // Never downgrade a fresh accurate fix to a coarse IP fix unless explicitly forced
+    // Never downgrade a fresh accurate fix to a coarse IP/network fix (> 1.5 km)
     if (
-        !forceOverwrite &&
         existing &&
         isAccurateCoords(existing) &&
         typeof accuracy === 'number' &&
         accuracy > ACCURATE_THRESHOLD_METERS &&
         existing.timestamp &&
-        Date.now() - existing.timestamp < 5 * 60 * 1000
+        Date.now() - existing.timestamp < CACHE_TTL_MS &&
+        (!forceOverwrite || (typeof existing.accuracy === 'number' && existing.accuracy <= PIN_ACCURATE_THRESHOLD_METERS))
     ) {
         return existing;
     }
@@ -200,11 +200,9 @@ function getBestPositionViaWatch(params: {
                 }
             },
             (err) => {
-                // Permission denied should abort immediately; transient errors allow waiting for timeout/bestPos
+                // Permission denied should abort immediately; transient errors wait for timeout/bestPos
                 if (err.code === err.PERMISSION_DENIED) {
                     bestPos = null;
-                    finishError(err);
-                } else if (!bestPos) {
                     finishError(err);
                 }
             },
@@ -297,7 +295,7 @@ export function requestUserLocation(options?: {
                   })
                 : await getPositionOnce({
                       enableHighAccuracy: highAccuracy,
-                      maximumAge: force || highAccuracy ? 0 : 60000,
+                      maximumAge: force ? 0 : 30000,
                       timeout: timeoutMs,
                   });
 

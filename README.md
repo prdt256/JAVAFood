@@ -186,6 +186,8 @@ Lihat [.env.production.example](.env.production.example) untuk contoh lengkap de
 | `SCOUT_DRIVER` | Search driver | `database` atau `meilisearch` |
 | `CACHE_STORE` | Driver cache | `database` |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | Alert Telegram persetujuan transaksi *(opsional)* | — |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | Login & Daftar dengan Akun Google (OAuth 2.0) | `${APP_URL}/auth/google/callback` |
+| `MAIL_MAILER` / `RESEND_API_KEY` / `MAIL_FROM_ADDRESS` | Pengiriman email bukti struk transaksi (Resend API / SMTP) | `resend` / `noreply@javafood.my.id` |
 | `SENTRY_LARAVEL_DSN` | Error monitoring Sentry *(opsional)* | — |
 
 ---

@@ -14,9 +14,11 @@ use Laravel\Sanctum\HasApiTokens;
 #[Fillable([
     'name',
     'email',
+    'google_id',
     'password',
     'role',
     'avatar',
+    'email_verified_at',
     'subscription_tier',
     'subscription_plan',
     'subscription_expires_at',
@@ -29,14 +31,30 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
 
-    protected $appends = ['avatar_url'];
+    protected $appends = ['avatar_url', 'has_password', 'is_google_connected'];
 
     public function getAvatarUrlAttribute(): ?string
     {
-        if ($this->avatar) {
-            return '/storage/' . ltrim($this->avatar, '/');
+        $avatar = $this->attributes['avatar'] ?? null;
+        if (! $avatar) {
+            return null;
         }
-        return null;
+
+        if (str_starts_with($avatar, 'http://') || str_starts_with($avatar, 'https://')) {
+            return $avatar;
+        }
+
+        return '/storage/' . ltrim($avatar, '/');
+    }
+
+    public function getHasPasswordAttribute(): bool
+    {
+        return array_key_exists('password', $this->attributes) && filled($this->attributes['password']);
+    }
+
+    public function getIsGoogleConnectedAttribute(): bool
+    {
+        return array_key_exists('google_id', $this->attributes) && filled($this->attributes['google_id']);
     }
 
     /**

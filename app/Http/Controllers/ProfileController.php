@@ -52,16 +52,27 @@ class ProfileController extends Controller
 
     public function updatePassword(Request $request)
     {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'min:8'],
-        ]);
+        $user = $request->user();
+        $hasPassword = filled($user->getRawOriginal('password'));
 
-        $request->user()->update([
+        $rules = [
+            'password' => ['required', 'confirmed', 'min:8'],
+        ];
+
+        if ($hasPassword) {
+            $rules['current_password'] = ['required', 'current_password'];
+        }
+
+        $validated = $request->validate($rules);
+
+        $user->update([
             'password' => Hash::make($validated['password']),
         ]);
 
-        return redirect()->back()->with('success', 'Password berhasil diubah!');
+        return redirect()->back()->with(
+            'success',
+            $hasPassword ? 'Password berhasil diubah!' : 'Password berhasil dibuat! Kini Anda juga bisa login memakai email & password.'
+        );
     }
 
     public function notifications()

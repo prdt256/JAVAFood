@@ -206,4 +206,53 @@ class TransactionController extends Controller
             'status' => $resultStatus,
         ], 200);
     }
+
+    /**
+     * Resend an official receipt email for a paid transaction (owner or admin only).
+     */
+    public function resendReceipt(Request $request, string $orderId)
+    {
+        $transaction = Transaction::with(['user', 'culinarySpot', 'approvedBy'])
+            ->where('order_id', $orderId)
+            ->firstOrFail();
+
+        $actor = $request->user();
+        if (($actor->role ?? 'user') !== 'admin' && (int) $transaction->user_id !== (int) $actor->id) {
+            abort(403, 'Anda tidak memiliki akses ke transaksi ini.');
+        }
+
+        if ($transaction->status !== 'paid') {
+            $message = 'Hanya transaksi berstatus lunas yang dapat dikirimkan struknya.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+
+            return redirect()->back()->with('error', $message);
+        }
+
+        $sent = TransactionApprovalService::sendReceiptEmail(
+            $transaction,
+            $transaction->approvedBy,
+            null,
+            true
+        );
+
+        if (! $sent) {
+            $message = 'Gagal mengirim email struk saat ini. Silakan periksa konfigurasi mail server atau coba lagi nanti.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 502);
+            }
+
+            return redirect()->back()->with('error', $message);
+        }
+
+        $recipient = $transaction->user?->email ?? 'email akun Anda';
+        $message = "Salinan struk #{$transaction->order_id} berhasil dikirim ulang ke {$recipient}.";
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => $message]);
+        }
+
+        return redirect()->back()->with('success', $message);
+    }
 }

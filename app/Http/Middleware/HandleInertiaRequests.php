@@ -111,6 +111,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
                 'pending_order_id' => $request->session()->get('pending_order_id'),
             ],
         ];

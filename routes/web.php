@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CulinarySpotController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MerchantDashboardController;
 use App\Http\Controllers\ReviewController;
@@ -35,6 +36,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+
+    // Google OAuth 2.0
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
 /*
@@ -62,8 +67,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/spot/submit', [CulinarySpotController::class, 'submit'])->middleware('role:admin')->name('spot.submit.store');
     Route::post('/spot/{id}/report-close', [CulinarySpotController::class, 'reportClose'])->middleware('role:admin')->name('spot.report-close');
 
-    // Transactions (Promoted Culinary & Midtrans status verification)
+    // Transactions (Promoted Culinary, Midtrans status verification & receipt resend)
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::post('/transactions/{orderId}/resend-receipt', [TransactionController::class, 'resendReceipt'])
+        ->middleware('throttle:5,1')
+        ->name('transactions.resend-receipt');
     Route::post('/payments/{orderId}/verify-midtrans', [TransactionController::class, 'verifyMidtransStatus'])->name('payments.verify-midtrans');
 
     // Favorites (and Member-only Folder organization)

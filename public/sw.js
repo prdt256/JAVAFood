@@ -1,10 +1,10 @@
-const CACHE_NAME = 'javafood-cache-v8';
+const CACHE_NAME = 'javafood-cache-v9';
 const MAP_CACHE_NAME = 'javafood-map-tiles-v2';
 const IMG_CACHE_NAME = 'javafood-images-v3';
 const VALID_CACHES = new Set([CACHE_NAME, MAP_CACHE_NAME, IMG_CACHE_NAME]);
 const MAX_TILE_ENTRIES = 250;
 const MAX_IMAGE_ENTRIES = 350;
-const SENSITIVE_PATH_PREFIXES = ['/admin', '/merchant', '/profile', '/favorites', '/login', '/register', '/logout', '/api', '/spot/submit'];
+const SENSITIVE_PATH_PREFIXES = ['/admin', '/merchant', '/profile', '/favorites', '/login', '/register', '/logout', '/auth', '/api', '/spot/submit'];
 
 async function putWithCap(cacheName, request, response, maxEntries) {
     const cache = await caches.open(cacheName);

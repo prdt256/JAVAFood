@@ -3,11 +3,24 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 
 export default function Notifications() {
-    const { auth } = usePage<any>().props;
+    const { auth, flash } = usePage<any>().props;
     const notifications: any[] = auth?.notifications || [];
     const unreadCount: number = auth?.unread_notifications_count || 0;
     const user = auth?.user;
     const isPaid = user?.subscription_tier === 'paid';
+    const [resendingInvoiceId, setResendingInvoiceId] = useState<string | null>(null);
+
+    const handleResendReceipt = (invoiceId: string) => {
+        setResendingInvoiceId(invoiceId);
+        router.post(
+            `/transactions/${invoiceId}/resend-receipt`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setResendingInvoiceId(null),
+            }
+        );
+    };
 
     const [settings, setSettings] = useState(() => {
         if (typeof window !== 'undefined') {
@@ -73,6 +86,20 @@ export default function Notifications() {
                         </button>
                     )}
                 </div>
+
+                {flash?.success && (
+                    <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                        <span className="material-symbols-outlined text-emerald-600 text-xl shrink-0">check_circle</span>
+                        <span>{flash.success}</span>
+                    </div>
+                )}
+
+                {flash?.error && (
+                    <div className="p-4 rounded-2xl bg-red-50 border border-red-300 text-red-900 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                        <span className="material-symbols-outlined text-red-600 text-xl shrink-0">error</span>
+                        <span>{flash.error}</span>
+                    </div>
+                )}
 
                 {/* Daftar Tanda Terima & Riwayat Status */}
                 <div className="bg-surface rounded-3xl border border-ink-300 p-6 shadow-sm space-y-4">
@@ -146,41 +173,61 @@ export default function Notifications() {
                                         </div>
 
                                         {d.invoice_id && (
-                                            <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white p-3 rounded-xl border border-ink-200">
-                                                <div>
-                                                    <span className="text-[10px] uppercase font-bold text-ink-400 block">
-                                                        No. Tanda Terima
-                                                    </span>
-                                                    <span className="font-mono font-bold text-ink-900">
-                                                        {d.invoice_id}
-                                                    </span>
+                                            <div className="mt-3 space-y-2.5">
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white p-3 rounded-xl border border-ink-200">
+                                                    <div>
+                                                        <span className="text-[10px] uppercase font-bold text-ink-400 block">
+                                                            No. Tanda Terima
+                                                        </span>
+                                                        <span className="font-mono font-bold text-ink-900">
+                                                            {d.invoice_id}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-[10px] uppercase font-bold text-ink-400 block">
+                                                            Paket / Item
+                                                        </span>
+                                                        <span className="font-bold text-primary">
+                                                            {d.plan_name || '-'}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-[10px] uppercase font-bold text-ink-400 block">
+                                                            Pembayaran
+                                                        </span>
+                                                        <span className="font-bold text-emerald-700">
+                                                            {d.amount
+                                                                ? `${typeof d.amount === 'number' ? `Rp ${d.amount.toLocaleString('id-ID')}` : d.amount} (${d.payment_method || 'QRIS'})`
+                                                                : d.payment_method || 'Gratis'}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-[10px] uppercase font-bold text-ink-400 block">
+                                                            Berlaku Hingga
+                                                        </span>
+                                                        <span className="font-bold text-ink-800">
+                                                            {d.expires_at || '-'}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <span className="text-[10px] uppercase font-bold text-ink-400 block">
-                                                        Paket / Item
-                                                    </span>
-                                                    <span className="font-bold text-primary">
-                                                        {d.plan_name || '-'}
-                                                    </span>
-                                                </div>
-                                                <div>
-                                                    <span className="text-[10px] uppercase font-bold text-ink-400 block">
-                                                        Pembayaran
-                                                    </span>
-                                                    <span className="font-bold text-emerald-700">
-                                                        {d.amount
-                                                            ? `${typeof d.amount === 'number' ? `Rp ${d.amount.toLocaleString('id-ID')}` : d.amount} (${d.payment_method || 'QRIS'})`
-                                                            : d.payment_method || 'Gratis'}
-                                                    </span>
-                                                </div>
-                                                <div>
-                                                    <span className="text-[10px] uppercase font-bold text-ink-400 block">
-                                                        Berlaku Hingga
-                                                    </span>
-                                                    <span className="font-bold text-ink-800">
-                                                        {d.expires_at || '-'}
-                                                    </span>
-                                                </div>
+
+                                                {isReceipt && (
+                                                    <div className="flex justify-end">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleResendReceipt(d.invoice_id)}
+                                                            disabled={resendingInvoiceId === d.invoice_id}
+                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                                        >
+                                                            <span className="material-symbols-outlined text-[15px]">mail</span>
+                                                            <span>
+                                                                {resendingInvoiceId === d.invoice_id
+                                                                    ? 'Mengirim Struk...'
+                                                                    : 'Kirim Ulang Struk ke Email'}
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>

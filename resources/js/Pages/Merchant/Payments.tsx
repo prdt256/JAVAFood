@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import MerchantLayout from '@/Layouts/MerchantLayout';
 
 interface TransactionEntry {
@@ -20,9 +20,22 @@ interface TransactionEntry {
 export default function Payments() {
     const { transactions, flash } = usePage<{
         transactions: TransactionEntry[];
-        flash?: { success?: string };
+        flash?: { success?: string; error?: string };
     }>().props;
     const [filterStatus, setFilterStatus] = useState<string>('all');
+    const [resendingOrderId, setResendingOrderId] = useState<string | null>(null);
+
+    const handleResendReceipt = (orderId: string) => {
+        setResendingOrderId(orderId);
+        router.post(
+            `/transactions/${orderId}/resend-receipt`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setResendingOrderId(null),
+            }
+        );
+    };
 
     const filtered =
         filterStatus === 'all'
@@ -51,10 +64,10 @@ export default function Payments() {
     };
 
     const statusLabels: Record<string, string> = {
-        paid: 'Disetujui Admin',
-        pending: 'Menunggu Admin',
-        rejected: 'Ditolak Admin',
-        failed: 'Ditolak',
+        paid: 'Lunas / Aktif',
+        pending: 'Menunggu Verifikasi',
+        rejected: 'Ditolak',
+        failed: 'Gagal',
     };
 
     return (
@@ -81,6 +94,13 @@ export default function Payments() {
                     <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm font-bold flex items-center gap-2.5">
                         <span className="material-symbols-outlined text-emerald-600 text-xl shrink-0">check_circle</span>
                         <span>{flash.success}</span>
+                    </div>
+                )}
+
+                {flash?.error && (
+                    <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-300 text-red-900 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                        <span className="material-symbols-outlined text-red-600 text-xl shrink-0">error</span>
+                        <span>{flash.error}</span>
                     </div>
                 )}
 
@@ -144,7 +164,7 @@ export default function Payments() {
                                         <th className="py-4 px-5">Layanan / Toko</th>
                                         <th className="py-4 px-5">Metode</th>
                                         <th className="py-4 px-5">Nominal</th>
-                                        <th className="py-4 px-5 text-right">Tanggal</th>
+                                        <th className="py-4 px-5 text-right">Tanggal &amp; Struk</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -195,11 +215,28 @@ export default function Payments() {
                                                     Rp {Number(tx.amount).toLocaleString('id-ID')}
                                                 </td>
                                                 <td className="py-4 px-5 text-ink-500 text-right text-xs">
-                                                    {new Date(tx.created_at).toLocaleDateString('id-ID', {
-                                                        day: 'numeric',
-                                                        month: 'short',
-                                                        year: 'numeric',
-                                                    })}
+                                                    <div>
+                                                        {new Date(tx.created_at).toLocaleDateString('id-ID', {
+                                                            day: 'numeric',
+                                                            month: 'short',
+                                                            year: 'numeric',
+                                                        })}
+                                                    </div>
+                                                    {tx.status === 'paid' && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleResendReceipt(tx.order_id)}
+                                                            disabled={resendingOrderId === tx.order_id}
+                                                            className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-bold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                                                        >
+                                                            <span className="material-symbols-outlined text-[14px]">mail</span>
+                                                            <span>
+                                                                {resendingOrderId === tx.order_id
+                                                                    ? 'Mengirim...'
+                                                                    : 'Kirim Struk'}
+                                                            </span>
+                                                        </button>
+                                                    )}
                                                 </td>
                                             </tr>
                                         );

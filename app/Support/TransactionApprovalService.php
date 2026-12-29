@@ -2,14 +2,17 @@
 
 namespace App\Support;
 
+use App\Mail\TransactionReceiptMail;
 use App\Models\CulinarySpot;
 use App\Models\SupportMessage;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\PaymentConfirmationNotification;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class TransactionApprovalService
@@ -26,8 +29,9 @@ class TransactionApprovalService
         }
 
         $transaction->loadMissing(['user', 'culinarySpot']);
+        $membershipExpiresAt = null;
 
-        DB::transaction(function () use ($transaction, $admin, $adminNote) {
+        DB::transaction(function () use ($transaction, $admin, $adminNote, &$membershipExpiresAt) {
             $transaction->update([
                 'status' => 'paid',
                 'paid_at' => now(),
@@ -37,13 +41,51 @@ class TransactionApprovalService
             ]);
 
             if ($transaction->type === 'membership') {
-                self::activateMembership($transaction, $admin);
+                $membershipExpiresAt = self::activateMembership($transaction, $admin);
             } else {
-                self::activateSpotPromotion($transaction);
+                self::activateSpotPromotion($transaction, $admin);
             }
         });
 
+        self::sendReceiptEmail($transaction, $admin, $membershipExpiresAt);
         self::sendTelegramAlert($transaction, $admin);
+    }
+
+    /**
+     * Send official transaction receipt email via configured mail transport (Resend / SMTP).
+     * Never throws so payment activation & webhooks remain resilient during mail outages.
+     */
+    public static function sendReceiptEmail(
+        Transaction $transaction,
+        ?User $admin = null,
+        ?CarbonInterface $expiresAt = null,
+        bool $isResend = false
+    ): bool {
+        $transaction->loadMissing(['user', 'culinarySpot', 'approvedBy']);
+        $recipient = trim((string) ($transaction->user?->email ?? ''));
+
+        if ($recipient === '' || ! filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        try {
+            Mail::to($recipient)->send(new TransactionReceiptMail(
+                $transaction,
+                $admin,
+                $expiresAt,
+                $isResend
+            ));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email struk transaksi: ' . $e->getMessage(), [
+                'order_id' => $transaction->order_id,
+                'recipient' => $recipient,
+                'mailer' => config('mail.default'),
+            ]);
+
+            return false;
+        }
     }
 
     /**
@@ -102,7 +144,7 @@ class TransactionApprovalService
         ]);
     }
 
-    private static function activateSpotPromotion(Transaction $transaction): void
+    private static function activateSpotPromotion(Transaction $transaction, ?User $admin = null): void
     {
         if ($transaction->spot_id) {
             $spot = CulinarySpot::find($transaction->spot_id);
@@ -113,15 +155,15 @@ class TransactionApprovalService
         }
 
         if ($transaction->user) {
-            $transaction->user->notify(new PaymentConfirmationNotification($transaction));
+            $transaction->user->notify(new PaymentConfirmationNotification($transaction, $admin));
         }
     }
 
-    private static function activateMembership(Transaction $transaction, ?User $admin = null): void
+    private static function activateMembership(Transaction $transaction, ?User $admin = null): ?CarbonInterface
     {
         $user = $transaction->user;
         if (! $user) {
-            return;
+            return null;
         }
 
         $defaultPlan = ($user->role ?? 'user') === 'merchant' ? 'ningrat_monthly' : 'food_monthly';
@@ -173,6 +215,8 @@ class TransactionApprovalService
             'topic' => $admin ? 'Balasan Kurator / Admin' : 'Konfirmasi Pembayaran Otomatis',
             'message' => "Halo Kak {$user->name}! Pembayaran {$planDisplay} Anda (Order ID: {$transaction->order_id}) telah {$verifierLabel}. Seluruh benefit Membership sudah aktif hingga " . $expiresAt->format('d M Y') . '.',
         ]);
+
+        return $expiresAt;
     }
 
     private static function sendTelegramAlert(Transaction $transaction, ?User $admin): void

@@ -1,7 +1,31 @@
 import React, { FormEvent, useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+
+function GoogleLogo() {
+    return (
+        <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+                fill="#4285F4"
+                d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"
+            />
+            <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24z"
+            />
+            <path
+                fill="#FBBC05"
+                d="M5.28 14.29A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"
+            />
+            <path
+                fill="#EA4335"
+                d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09c.95-2.84 3.6-4.95 6.72-4.95z"
+            />
+        </svg>
+    );
+}
 
 export default function Register() {
+    const { flash } = usePage<{ flash?: { error?: string; success?: string } }>().props;
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',
@@ -63,6 +87,13 @@ export default function Register() {
                         <h2 className="font-display text-xl font-bold text-ink-900 mb-1">Buat akun baru</h2>
                         <p className="text-sm text-ink-500 mb-5">Pilih peran akun Anda di ekosistem kuliner JAVAFood.</p>
 
+                        {flash?.error && (
+                            <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2.5">
+                                <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">error</span>
+                                <span>{flash.error}</span>
+                            </div>
+                        )}
+
                         <form onSubmit={submit} className="space-y-4">
                             {/* Role Picker: Penikmat Kuliner vs Pemilik Warung */}
                             <div className="grid grid-cols-2 gap-2.5">
@@ -107,6 +138,25 @@ export default function Register() {
                                     <p className="text-xs font-extrabold text-ink-900">Mitra Warung</p>
                                     <p className="text-[11px] text-ink-500 leading-snug mt-0.5">Daftarkan &amp; kelola menu warung Anda</p>
                                 </button>
+                            </div>
+
+                            {/* Google Quick Sign-Up inheriting selected role */}
+                            <a
+                                href={`/auth/google/redirect?role=${data.role}`}
+                                className="w-full py-3.5 px-4 bg-surface border border-ink-300 text-ink-800 rounded-full font-bold text-sm hover:bg-ink-100/60 hover:border-ink-400 transition-all duration-300 hover:-translate-y-0.5 shadow-xs hover:shadow-md flex items-center justify-center gap-3"
+                            >
+                                <GoogleLogo />
+                                <span>
+                                    Daftar dengan Google ({data.role === 'merchant' ? 'Mitra Warung' : 'Penikmat Kuliner'})
+                                </span>
+                            </a>
+
+                            <div className="relative flex items-center justify-center">
+                                <div className="border-t border-ink-200 w-full" />
+                                <span className="bg-background-light px-3 text-xs font-semibold text-ink-400 whitespace-nowrap">
+                                    atau daftar manual
+                                </span>
+                                <div className="border-t border-ink-200 w-full" />
                             </div>
                             {/* Name */}
                             <div>
