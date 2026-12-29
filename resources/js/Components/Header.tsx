@@ -45,6 +45,32 @@ export default function Header({ showSearch = true, activeTab = 'home' }: Header
     );
     const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
     const [notifOpen, setNotifOpen] = React.useState(false);
+    const notifRef = React.useRef<HTMLDivElement>(null);
+
+    React.useEffect(() => {
+        if (!notifOpen) return;
+
+        const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+            if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+                setNotifOpen(false);
+            }
+        };
+
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setNotifOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleOutsideClick);
+        document.addEventListener('touchstart', handleOutsideClick, { passive: true });
+        document.addEventListener('keydown', handleEscape);
+        return () => {
+            document.removeEventListener('mousedown', handleOutsideClick);
+            document.removeEventListener('touchstart', handleOutsideClick);
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [notifOpen]);
 
     const notifications: any[] = auth?.notifications || [];
     const unreadCount: number = auth?.unread_notifications_count || 0;
@@ -171,12 +197,14 @@ export default function Header({ showSearch = true, activeTab = 'home' }: Header
                     )}
 
                     {/* Notifications Bell */}
-                    <div className="relative">
+                    <div ref={notifRef} className="relative">
                         <button
                             type="button"
                             onClick={() => setNotifOpen((prev) => !prev)}
                             className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-primary/10 transition-colors cursor-pointer"
                             title="Notifikasi & Balasan CS"
+                            aria-expanded={notifOpen}
+                            aria-haspopup="true"
                         >
                             <span className="material-symbols-outlined text-ink-600">notifications</span>
                             {unreadCount > 0 && (
@@ -187,9 +215,7 @@ export default function Header({ showSearch = true, activeTab = 'home' }: Header
                         </button>
 
                         {notifOpen && (
-                            <>
-                                <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-                                <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-surface border border-ink-300 rounded-2xl shadow-2xl overflow-hidden z-50">
+                            <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-surface border border-ink-300 rounded-2xl shadow-2xl overflow-hidden z-50">
                                     <div className="px-4 py-3 border-b border-ink-200 bg-ink-100/60 flex items-center justify-between">
                                         <div>
                                             <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-900">
@@ -299,8 +325,7 @@ export default function Header({ showSearch = true, activeTab = 'home' }: Header
                                             </Link>
                                         </div>
                                     )}
-                                </div>
-                            </>
+                            </div>
                         )}
                     </div>
 

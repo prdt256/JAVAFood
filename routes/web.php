@@ -17,9 +17,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/', [CulinarySpotController::class, 'landing'])->name('home');
 Route::get('/jelajah', [CulinarySpotController::class, 'index'])->name('explore');
-Route::get('/about', function () {
-    return \Inertia\Inertia::render('About');
-})->name('about');
+Route::get('/about', [CulinarySpotController::class, 'about'])->name('about');
 Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
 Route::get('/spot/submit', [CulinarySpotController::class, 'createSubmission'])->middleware(['auth', 'role:admin'])->name('spot.submit');
 Route::get('/spot/{id}', [CulinarySpotController::class, 'show']);
@@ -160,3 +158,44 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/tags', [\App\Http\Controllers\AdminTagController::class, 'store'])->name('admin.tags.store');
     Route::delete('/tags/{id}', [\App\Http\Controllers\AdminTagController::class, 'destroy'])->name('admin.tags.destroy');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Local-Only Email Receipt Preview Route
+|--------------------------------------------------------------------------
+*/
+if (app()->isLocal()) {
+    Route::get('/dev/preview-receipt', function (\Illuminate\Http\Request $request) {
+        $isPromotion = $request->query('type') === 'promotion';
+        $user = new \App\Models\User([
+            'name' => 'Budi Santoso',
+            'email' => 'budi@javafood.my.id',
+            'role' => $isPromotion ? 'merchant' : 'user',
+        ]);
+
+        $tx = new \App\Models\Transaction([
+            'order_id' => $isPromotion ? 'JF-PRM-8K2M9X1Q' : 'JF-MBR-BGCZKICT',
+            'type' => $isPromotion ? 'spot_promotion' : 'membership',
+            'package_key' => $isPromotion ? 'premium' : 'food_monthly',
+            'package_name' => $isPromotion ? 'Promosi Gold (15 Hari)' : 'Paket Pencicip (1 Bulan)',
+            'status' => 'paid',
+            'amount' => $isPromotion ? 150000 : 12000,
+            'payment_method' => 'Midtrans (QRIS)',
+            'paid_at' => now(),
+        ]);
+        $tx->setRelation('user', $user);
+
+        if ($isPromotion) {
+            $tx->setRelation('culinarySpot', new \App\Models\CulinarySpot([
+                'name' => 'Lumpia Gang Lombok Semarang',
+            ]));
+        }
+
+        return (new \App\Mail\TransactionReceiptMail(
+            $tx,
+            null,
+            $isPromotion ? null : now()->addMonth(),
+            $request->boolean('resend')
+        ))->render();
+    });
+}

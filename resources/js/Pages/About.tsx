@@ -100,36 +100,6 @@ const HERITAGE_REALMS: HeritageRealm[] = [
     },
 ];
 
-const IMPACT_STATS = [
-    { value: '290+', label: 'Spot Kuliner Otentik', sub: 'Terkurasi dari warung tenda hingga depot bersejarah.' },
-    { value: '58', label: 'Kabupaten & Kota', sub: 'Menjangkau 6 provinsi dari Banten hingga Banyuwangi.' },
-    { value: '12', label: 'Klaster Warisan Rasa', sub: 'Makanan berkuah, sate bakar, keraton, mie, & jajanan.' },
-    { value: '100%', label: 'Harga Riil Warung', sub: 'Tanpa biaya mark-up terselubung atau rating berbayar.' },
-];
-
-const VALUES_PILLARS = [
-    {
-        title: 'Harga Warung Asli (0% Mark-up)',
-        desc: 'Seluruh daftar menu dan kisaran harga yang tertera di JAVAFood adalah harga riil sesuai papan menu warung di lokasi, tanpa biaya tambahan terselubung.',
-        icon: 'payments',
-    },
-    {
-        title: 'Kurasi Lapangan Nyata, Bukan Rating Palsu',
-        desc: 'Tempat makan masuk ke direktori JAVAFood karena konsistensi racikan bumbu, sejarah panjang, dan pengakuan warga lokal—bukan hasil endorse instan.',
-        icon: 'verified',
-    },
-    {
-        title: 'Peta GPS Presisi Lintas 58 Wilayah',
-        desc: 'Dilengkapi koordinat GPS akurat agar penikmat kuliner mudah menemukan warung gang sempit hingga depot bersejarah dari Banten hingga Banyuwangi.',
-        icon: 'share_location',
-    },
-    {
-        title: 'Dukungan Langsung UMKM & Warung Sepuh',
-        desc: 'Banyak warung legendaris belum memiliki tim digital. JAVAFood menjembatani mereka agar ditemukan generasi muda tanpa memotong komisi penjualan harian.',
-        icon: 'diversity_3',
-    },
-];
-
 const JAVAFOOD_HQ = {
     name: 'Studio Kurasi & Pusat Operasional JAVAFood',
     street: 'Jl. Pandanaran No. 78, Kawasan Simpang Lima, Kec. Semarang Tengah',
@@ -155,7 +125,44 @@ interface ContactCardItem {
 }
 
 export default function About() {
-    const { auth } = usePage<any>().props;
+    const { auth, stats } = usePage<{
+        auth?: any;
+        stats?: { totalSpots?: number; totalRegions?: number; totalCategories?: number };
+    }>().props;
+    const totalSpots = stats?.totalSpots ?? 342;
+    const totalRegions = stats?.totalRegions ?? 58;
+    const totalCategories = stats?.totalCategories ?? 12;
+
+    const impactStats = [
+        { value: totalSpots.toLocaleString('id-ID'), label: 'Spot Kuliner Otentik', sub: 'Terkurasi dari warung tenda hingga depot bersejarah.' },
+        { value: totalRegions.toLocaleString('id-ID'), label: 'Kabupaten & Kota', sub: 'Menjangkau 6 provinsi dari Banten hingga Banyuwangi.' },
+        { value: totalCategories.toLocaleString('id-ID'), label: 'Klaster Warisan Rasa', sub: 'Makanan berkuah, sate bakar, keraton, mie, & jajanan.' },
+        { value: '100%', label: 'Harga Riil Warung', sub: 'Tanpa biaya mark-up terselubung atau rating berbayar.' },
+    ];
+
+    const valuesPillars = [
+        {
+            title: 'Harga Warung Asli (0% Mark-up)',
+            desc: 'Seluruh daftar menu dan kisaran harga yang tertera di JAVAFood adalah harga riil sesuai papan menu warung di lokasi, tanpa biaya tambahan terselubung.',
+            icon: 'payments',
+        },
+        {
+            title: 'Kurasi Lapangan Nyata, Bukan Rating Palsu',
+            desc: 'Tempat makan masuk ke direktori JAVAFood karena konsistensi racikan bumbu, sejarah panjang, dan pengakuan warga lokal—bukan hasil endorse instan.',
+            icon: 'verified',
+        },
+        {
+            title: `Peta GPS Presisi Lintas ${totalRegions} Wilayah`,
+            desc: 'Dilengkapi koordinat GPS akurat agar penikmat kuliner mudah menemukan warung gang sempit hingga depot bersejarah dari Banten hingga Banyuwangi.',
+            icon: 'share_location',
+        },
+        {
+            title: 'Dukungan Langsung UMKM & Warung Sepuh',
+            desc: 'Banyak warung legendaris belum memiliki tim digital. JAVAFood menjembatani mereka agar ditemukan generasi muda tanpa memotong komisi penjualan harian.',
+            icon: 'diversity_3',
+        },
+    ];
+
     const [activeRealmId, setActiveRealmId] = useState<string>('pesisir');
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const revealRef = useScrollReveal([activeRealmId]);
@@ -218,7 +225,7 @@ export default function About() {
                 <title>Tentang &amp; Kontak JAVAFood</title>
                 <meta
                     name="description"
-                    content="Kisah pelestarian 290 kuliner otentik Pulau Jawa di 58 kabupaten/kota serta direktori kontak langsung tim kurator JAVAFood."
+                    content={`Kisah pelestarian ${totalSpots} kuliner otentik Pulau Jawa di ${totalRegions} kabupaten/kota serta direktori kontak langsung tim kurator JAVAFood.`}
                 />
             </Head>
 
@@ -236,7 +243,7 @@ export default function About() {
                         </h1>
 
                         <p className="font-sans text-sm sm:text-base md:text-lg text-ink-600 leading-relaxed max-w-2xl mx-auto mb-9 font-medium">
-                            Dari gang sempit belakang keraton, kepulan asap pesisir Pantura, keasrian Parahyangan, hingga kuah rempah Madura—kami memetakan <strong className="text-ink-900">290+ warung legendaris</strong> dengan cerita nyata di balik tiap hidangannya.
+                            Dari gang sempit belakang keraton, kepulan asap pesisir Pantura, keasrian Parahyangan, hingga kuah rempah Madura—kami memetakan <strong className="text-ink-900">{totalSpots} warung legendaris</strong> dengan cerita nyata di balik tiap hidangannya.
                         </p>
 
                         <div className="flex flex-wrap items-center justify-center gap-3.5">
@@ -262,7 +269,7 @@ export default function About() {
                 {/* 2. METRIK KURASI */}
                 <section className="px-5 py-14 lg:px-12 max-w-6xl mx-auto">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-reveal="waiting">
-                        {IMPACT_STATS.map((stat, idx) => (
+                        {impactStats.map((stat, idx) => (
                             <div
                                 key={idx}
                                 className="p-5 sm:p-6 rounded-3xl bg-background-light/65 border border-ink-200/90 flex flex-col justify-between"
@@ -388,7 +395,7 @@ export default function About() {
                     </div>
 
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" data-reveal="waiting">
-                        {VALUES_PILLARS.map((pillar, idx) => (
+                        {valuesPillars.map((pillar, idx) => (
                             <div
                                 key={idx}
                                 className="p-6 rounded-3xl bg-surface border border-ink-300/80 shadow-xs flex flex-col gap-3"

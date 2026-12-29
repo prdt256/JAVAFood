@@ -120,6 +120,45 @@ class CulinarySpotController extends Controller
     }
 
     /**
+     * About & Contact Page (`/about`) with live cached database statistics.
+     */
+    public function about()
+    {
+        $stats = CatalogCache::remember('about:stats', 1800, function () {
+            $regionCount = Tag::query()
+                ->where(function ($q) {
+                    $q->where('slug', 'like', 'kota-%')
+                        ->orWhere('slug', 'like', 'kab-%')
+                        ->orWhere('slug', 'like', 'jakarta-%')
+                        ->orWhere('slug', 'like', 'pulau-%')
+                        ->orWhereIn('slug', [
+                            'yogyakarta',
+                            'kudus-pati',
+                            'magelang-wonosobo',
+                            'banyumas-tegal',
+                            'pekalongan-cirebon',
+                            'surabaya-madura',
+                            'malang-batu',
+                            'madiun-kediri',
+                            'pandeglang-lebak',
+                            'tangerang-selatan',
+                        ]);
+                })
+                ->count();
+
+            return [
+                'totalSpots' => CulinarySpot::approved()->active()->count(),
+                'totalRegions' => $regionCount,
+                'totalCategories' => Category::count(),
+            ];
+        });
+
+        return Inertia::render('About', [
+            'stats' => $stats,
+        ]);
+    }
+
+    /**
      * Interactive Map & Split Explorer (`/jelajah`): List all approved spots with search, filters, and pagination.
      */
     public function index(Request $request)

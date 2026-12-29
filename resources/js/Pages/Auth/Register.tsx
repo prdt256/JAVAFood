@@ -43,107 +43,264 @@ export default function Register() {
     return (
         <>
             <Head title="Daftar Akun" />
-            <div className="min-h-screen bg-background-light flex flex-col">
-                {/* Hero — mirrors Login, plain warm gradient so text stays legible */}
-                <div className="relative h-56 sm:h-64 shrink-0 overflow-hidden bg-[linear-gradient(160deg,var(--color-primary-100)_0%,var(--color-background-light)_65%)]">
-                    {/* Top Navigation: Back / Close button */}
-                    <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
-                        <Link
-                            href="/"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/90 hover:bg-surface text-ink-700 hover:text-ink-950 font-bold text-xs shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95"
-                            aria-label="Kembali ke Beranda"
-                        >
-                            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-                            <span>Kembali</span>
-                        </Link>
-                        <Link
-                            href="/"
-                            className="w-8 h-8 rounded-full bg-surface/90 hover:bg-surface text-ink-500 hover:text-ink-900 flex items-center justify-center shadow-sm backdrop-blur-md transition-all hover:scale-105 active:scale-95"
-                            aria-label="Tutup"
-                            title="Tutup & Kembali ke Beranda"
-                        >
-                            <span className="material-symbols-outlined text-[18px]">close</span>
-                        </Link>
-                    </div>
+            <div className="relative min-h-screen bg-[#f4ece5] flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8 overflow-hidden">
+                {/* Soft organic decorative accents */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-28 -right-20 h-[28rem] w-[28rem] rounded-full bg-[#e8a838]/15 blur-3xl"
+                />
 
-                    <Link href="/" className="absolute inset-x-0 bottom-5 text-center px-10 flex flex-col items-center">
-                        <img
-                            src="/images/javafood-logo.png?v=3"
-                            alt="JAVAFood Logo"
-                            className="h-16 w-16 rounded-2xl object-contain bg-white border border-primary/20 p-1 shadow-md mb-2"
-                        />
-                        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink-900">
-                            JAVA<span className="text-primary">Food</span> Explorer
-                        </h1>
-                        <p className="text-xs font-medium text-ink-500 mt-1 leading-relaxed">
-                            Temukan kuliner otentik Jawa — lintas Kota & Kabupaten.
-                        </p>
+                {/* Top Floating Back Button */}
+                <div className="fixed top-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none max-w-6xl mx-auto">
+                    <Link
+                        href="/"
+                        className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface/90 hover:bg-surface text-ink-700 hover:text-ink-950 font-bold text-xs shadow-sm border border-ink-200/80 backdrop-blur-md transition-all hover:-translate-x-0.5"
+                        aria-label="Kembali ke Beranda"
+                    >
+                        <span className="material-symbols-outlined text-[17px]">arrow_back</span>
+                        <span>Beranda</span>
                     </Link>
                 </div>
 
-                {/* Card */}
-                <div className="flex-1 bg-background-light relative z-10 px-5 pt-7 pb-10">
-                    <div className="w-full max-w-md mx-auto">
-                        <h2 className="font-display text-xl font-bold text-ink-900 mb-1">Buat akun baru</h2>
-                        <p className="text-sm text-ink-500 mb-5">Pilih peran akun Anda di ekosistem kuliner JAVAFood.</p>
+                {/* Main Split Card */}
+                <div className="relative z-10 w-full max-w-5xl bg-surface rounded-[2rem] shadow-[0_24px_70px_-24px_rgba(38,28,23,0.18)] border border-ink-200/90 overflow-hidden grid lg:grid-cols-12">
+                    {/* Left Panel: Editorial Copy + Custom Culinary Illustration */}
+                    <div className="hidden lg:flex lg:col-span-6 flex-col justify-between bg-[#faf7f2] p-10 xl:p-12 border-r border-ink-200/70">
+                        <div>
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wider mb-4">
+                                <span className="material-symbols-outlined text-[14px]">auto_stories</span>
+                                <span>Bergabung dengan JAVAFood</span>
+                            </span>
+                            <h1 className="font-editorial text-3xl xl:text-[34px] text-ink-900 leading-[1.14]">
+                                Satu akun untuk <em className="serif-accent text-primary">penikmat</em> &amp; mitra warung Jawa.
+                            </h1>
+                            <p className="text-sm text-ink-500 mt-3 leading-relaxed">
+                                Simpan folder favorit, tulis ulasan jujur, atau daftarkan warung tradisional Anda agar lebih mudah ditemukan wisatawan kuliner.
+                            </p>
+                        </div>
 
-                        {flash?.error && (
-                            <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2.5">
-                                <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">error</span>
-                                <span>{flash.error}</span>
+                        <div className="my-6 flex items-center justify-center">
+                            <img
+                                src="/images/auth-illustration.webp"
+                                alt="Ilustrasi Komunitas Kuliner JAVAFood"
+                                className="w-full max-w-[380px] h-auto object-contain rounded-2xl mix-blend-multiply select-none"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+                            <div className="p-3 rounded-2xl bg-white border border-ink-200/80 shadow-2xs">
+                                <p className="font-extrabold text-ink-900 flex items-center gap-1.5">
+                                    <span className="material-symbols-outlined text-primary text-[16px]">explore</span>
+                                    Penikmat Kuliner
+                                </p>
+                                <p className="text-ink-500 mt-0.5 leading-snug">Favorit, ulasan foto, rute wisata &amp; voucher mitra.</p>
                             </div>
-                        )}
+                            <div className="p-3 rounded-2xl bg-white border border-ink-200/80 shadow-2xs">
+                                <p className="font-extrabold text-ink-900 flex items-center gap-1.5">
+                                    <span className="material-symbols-outlined text-emerald-700 text-[16px]">storefront</span>
+                                    Mitra Warung
+                                </p>
+                                <p className="text-ink-500 mt-0.5 leading-snug">Kelola profil toko, daftar menu &amp; promosi resmi.</p>
+                            </div>
+                        </div>
+                    </div>
 
-                        <form onSubmit={submit} className="space-y-4">
-                            {/* Role Picker: Penikmat Kuliner vs Pemilik Warung */}
-                            <div className="grid grid-cols-2 gap-2.5">
-                                <button
-                                    type="button"
-                                    onClick={() => setData('role', 'user')}
-                                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                                        data.role === 'user'
-                                            ? 'border-primary bg-primary/8 ring-1 ring-primary/30 shadow-xs'
-                                            : 'border-ink-300 bg-surface hover:border-ink-400'
-                                    }`}
-                                >
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className={`material-symbols-outlined text-[20px] ${data.role === 'user' ? 'text-primary fill-icon' : 'text-ink-500'}`}>
-                                            explore
-                                        </span>
-                                        {data.role === 'user' && (
-                                            <span className="text-[10px] font-extrabold text-primary uppercase">Dipilih</span>
-                                        )}
+                    {/* Right Panel: Registration Form on Top + Google Sign-Up Below */}
+                    <div className="lg:col-span-6 p-7 sm:p-10 xl:p-11 flex flex-col justify-center bg-surface">
+                        <div className="w-full max-w-md mx-auto">
+                            <Link href="/" className="inline-flex items-center gap-2.5 mb-5 group">
+                                <img
+                                    src="/images/javafood-logo.png?v=3"
+                                    alt="JAVAFood Logo"
+                                    className="h-10 w-10 rounded-xl object-contain bg-white border border-primary/20 p-1 shadow-xs group-hover:scale-105 transition-transform"
+                                />
+                                <div>
+                                    <div className="font-display text-lg font-extrabold tracking-tight text-ink-900 leading-none">
+                                        JAVA<span className="text-primary">Food</span> Explorer
                                     </div>
-                                    <p className="text-xs font-extrabold text-ink-900">Penikmat Kuliner</p>
-                                    <p className="text-[11px] text-ink-500 leading-snug mt-0.5">Simpan favorit, ulasan &amp; buah tangan</p>
-                                </button>
+                                    <p className="text-[11px] font-medium text-ink-400 mt-1">
+                                        Buat akun baru dalam hitungan detik
+                                    </p>
+                                </div>
+                            </Link>
+
+                            <h2 className="font-display text-2xl font-extrabold text-ink-900 mb-1">Buat akun baru</h2>
+                            <p className="text-sm text-ink-500 mb-5">Pilih peran akun Anda di ekosistem kuliner JAVAFood.</p>
+
+                            {flash?.error && (
+                                <div className="mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2.5">
+                                    <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">error</span>
+                                    <span>{flash.error}</span>
+                                </div>
+                            )}
+
+                            <form onSubmit={submit} className="space-y-3.5">
+                                {/* Role Picker */}
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('role', 'user')}
+                                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                                            data.role === 'user'
+                                                ? 'border-primary bg-primary/8 ring-1 ring-primary/30 shadow-2xs'
+                                                : 'border-ink-300 bg-background-light/40 hover:border-ink-400'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between mb-1">
+                                            <span className={`material-symbols-outlined text-[19px] ${data.role === 'user' ? 'text-primary fill-icon' : 'text-ink-500'}`}>
+                                                explore
+                                            </span>
+                                            {data.role === 'user' && (
+                                                <span className="text-[10px] font-extrabold text-primary uppercase">Dipilih</span>
+                                            )}
+                                        </div>
+                                        <p className="text-xs font-extrabold text-ink-900">Penikmat Kuliner</p>
+                                        <p className="text-[11px] text-ink-500 leading-snug mt-0.5">Simpan favorit &amp; ulasan</p>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setData('role', 'merchant')}
+                                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                                            data.role === 'merchant'
+                                                ? 'border-primary bg-primary/8 ring-1 ring-primary/30 shadow-2xs'
+                                                : 'border-ink-300 bg-background-light/40 hover:border-ink-400'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between mb-1">
+                                            <span className={`material-symbols-outlined text-[19px] ${data.role === 'merchant' ? 'text-primary fill-icon' : 'text-ink-500'}`}>
+                                                storefront
+                                            </span>
+                                            {data.role === 'merchant' && (
+                                                <span className="text-[10px] font-extrabold text-primary uppercase">Dipilih</span>
+                                            )}
+                                        </div>
+                                        <p className="text-xs font-extrabold text-ink-900">Mitra Warung</p>
+                                        <p className="text-[11px] text-ink-500 leading-snug mt-0.5">Kelola warung &amp; menu</p>
+                                    </button>
+                                </div>
+
+                                {/* Name */}
+                                <div>
+                                    <label className="block text-xs font-bold text-ink-700 mb-1 uppercase tracking-wide">
+                                        Nama Lengkap
+                                    </label>
+                                    <div className="relative">
+                                        <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-[19px] pointer-events-none">
+                                            person
+                                        </span>
+                                        <input
+                                            type="text"
+                                            value={data.name}
+                                            onChange={(e) => setData('name', e.target.value)}
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-ink-300 bg-background-light/40 focus:bg-surface text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                                            placeholder="Nama lengkap Anda"
+                                            required
+                                        />
+                                    </div>
+                                    {errors.name && <p className="text-red-600 text-xs mt-1">{errors.name}</p>}
+                                </div>
+
+                                {/* Email */}
+                                <div>
+                                    <label className="block text-xs font-bold text-ink-700 mb-1 uppercase tracking-wide">
+                                        Email
+                                    </label>
+                                    <div className="relative">
+                                        <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-[19px] pointer-events-none">
+                                            mail
+                                        </span>
+                                        <input
+                                            type="email"
+                                            value={data.email}
+                                            onChange={(e) => setData('email', e.target.value)}
+                                            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-ink-300 bg-background-light/40 focus:bg-surface text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                                            placeholder="contoh@email.com"
+                                            required
+                                        />
+                                    </div>
+                                    {errors.email && <p className="text-red-600 text-xs mt-1">{errors.email}</p>}
+                                </div>
+
+                                {/* Password + Confirm side-by-side on sm+ */}
+                                <div className="grid sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-xs font-bold text-ink-700 mb-1 uppercase tracking-wide">
+                                            Password
+                                        </label>
+                                        <div className="relative">
+                                            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-[18px] pointer-events-none">
+                                                lock
+                                            </span>
+                                            <input
+                                                type={showPassword ? 'text' : 'password'}
+                                                value={data.password}
+                                                onChange={(e) => setData('password', e.target.value)}
+                                                className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-ink-300 bg-background-light/40 focus:bg-surface text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                                                placeholder="Min. 8 karakter"
+                                                required
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword((s) => !s)}
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700 cursor-pointer"
+                                                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                            >
+                                                <span className="material-symbols-outlined text-[18px]">
+                                                    {showPassword ? 'visibility' : 'visibility_off'}
+                                                </span>
+                                            </button>
+                                        </div>
+                                        {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-bold text-ink-700 mb-1 uppercase tracking-wide">
+                                            Konfirmasi
+                                        </label>
+                                        <div className="relative">
+                                            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 text-[18px] pointer-events-none">
+                                                lock
+                                            </span>
+                                            <input
+                                                type={showPassword ? 'text' : 'password'}
+                                                value={data.password_confirmation}
+                                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                                className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-ink-300 bg-background-light/40 focus:bg-surface text-sm font-medium focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                                                placeholder="Ulangi password"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
 
                                 <button
-                                    type="button"
-                                    onClick={() => setData('role', 'merchant')}
-                                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                                        data.role === 'merchant'
-                                            ? 'border-primary bg-primary/8 ring-1 ring-primary/30 shadow-xs'
-                                            : 'border-ink-300 bg-surface hover:border-ink-400'
-                                    }`}
+                                    type="submit"
+                                    disabled={processing}
+                                    className="w-full py-3.5 bg-primary text-white rounded-xl font-bold text-sm hover:bg-primary/90 transition-all duration-200 hover:-translate-y-0.5 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25 disabled:opacity-50 disabled:transform-none flex items-center justify-center gap-2 cursor-pointer"
                                 >
-                                    <div className="flex items-center justify-between mb-1">
-                                        <span className={`material-symbols-outlined text-[20px] ${data.role === 'merchant' ? 'text-primary fill-icon' : 'text-ink-500'}`}>
-                                            storefront
-                                        </span>
-                                        {data.role === 'merchant' && (
-                                            <span className="text-[10px] font-extrabold text-primary uppercase">Dipilih</span>
-                                        )}
-                                    </div>
-                                    <p className="text-xs font-extrabold text-ink-900">Mitra Warung</p>
-                                    <p className="text-[11px] text-ink-500 leading-snug mt-0.5">Daftarkan &amp; kelola menu warung Anda</p>
+                                    <span>{processing ? 'Memproses...' : 'Daftar Sekarang'}</span>
+                                    {!processing && <span className="material-symbols-outlined text-[18px]">arrow_forward</span>}
                                 </button>
+                            </form>
+
+                            {/* Divider */}
+                            <div className="relative flex items-center justify-center my-4">
+                                <div className="border-t border-ink-200 w-full" />
+                                <span className="bg-surface px-3 text-[11px] font-bold uppercase tracking-wider text-ink-400 whitespace-nowrap">
+                                    atau daftar cepat dengan
+                                </span>
+                                <div className="border-t border-ink-200 w-full" />
                             </div>
 
-                            {/* Google Quick Sign-Up inheriting selected role */}
+                            {/* Google Sign-Up Button (Bottom, inheriting selected role) */}
                             <a
                                 href={`/auth/google/redirect?role=${data.role}`}
-                                className="w-full py-3.5 px-4 bg-surface border border-ink-300 text-ink-800 rounded-full font-bold text-sm hover:bg-ink-100/60 hover:border-ink-400 transition-all duration-300 hover:-translate-y-0.5 shadow-xs hover:shadow-md flex items-center justify-center gap-3"
+                                className="w-full py-3 px-4 bg-surface border border-ink-300 text-ink-800 rounded-xl font-bold text-sm hover:bg-background-light hover:border-ink-400 transition-all duration-200 shadow-2xs flex items-center justify-center gap-3"
                             >
                                 <GoogleLogo />
                                 <span>
@@ -151,114 +308,13 @@ export default function Register() {
                                 </span>
                             </a>
 
-                            <div className="relative flex items-center justify-center">
-                                <div className="border-t border-ink-200 w-full" />
-                                <span className="bg-background-light px-3 text-xs font-semibold text-ink-400 whitespace-nowrap">
-                                    atau daftar manual
-                                </span>
-                                <div className="border-t border-ink-200 w-full" />
-                            </div>
-                            {/* Name */}
-                            <div>
-                                <label className="block text-sm font-bold text-ink-700 mb-2">Nama Lengkap</label>
-                                <div className="relative">
-                                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 text-[20px] pointer-events-none">
-                                        person
-                                    </span>
-                                    <input
-                                        type="text"
-                                        value={data.name}
-                                        onChange={(e) => setData('name', e.target.value)}
-                                        className="w-full pl-11 pr-4 py-3.5 rounded-full border border-ink-300 bg-surface text-sm font-medium focus:border-primary appearance-none outline-none transition-all duration-300 focus:-translate-y-0.5 focus:shadow-md"
-                                        placeholder="Nama Anda"
-                                        required
-                                    />
-                                </div>
-                                {errors.name && <p className="text-red-600 text-xs mt-1">{errors.name}</p>}
-                            </div>
-
-                            {/* Email */}
-                            <div>
-                                <label className="block text-sm font-bold text-ink-700 mb-2">Email</label>
-                                <div className="relative">
-                                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 text-[20px] pointer-events-none">
-                                        mail
-                                    </span>
-                                    <input
-                                        type="email"
-                                        value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
-                                        className="w-full pl-11 pr-4 py-3.5 rounded-full border border-ink-300 bg-surface text-sm font-medium focus:border-primary appearance-none outline-none transition-all duration-300 focus:-translate-y-0.5 focus:shadow-md"
-                                        placeholder="contoh@email.com"
-                                        required
-                                    />
-                                </div>
-                                {errors.email && <p className="text-red-600 text-xs mt-1">{errors.email}</p>}
-                            </div>
-
-                            {/* Password */}
-                            <div>
-                                <label className="block text-sm font-bold text-ink-700 mb-2">Password</label>
-                                <div className="relative">
-                                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 text-[20px] pointer-events-none">
-                                        lock
-                                    </span>
-                                    <input
-                                        type={showPassword ? 'text' : 'password'}
-                                        value={data.password}
-                                        onChange={(e) => setData('password', e.target.value)}
-                                        className="w-full pl-11 pr-11 py-3.5 rounded-full border border-ink-300 bg-surface text-sm font-medium focus:border-primary appearance-none outline-none transition-all duration-300 focus:-translate-y-0.5 focus:shadow-md"
-                                        placeholder="Minimal 8 karakter"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword((s) => !s)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-400"
-                                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                                    >
-                                        <span className="material-symbols-outlined text-[20px]">
-                                            {showPassword ? 'visibility' : 'visibility_off'}
-                                        </span>
-                                    </button>
-                                </div>
-                                {errors.password && <p className="text-red-600 text-xs mt-1">{errors.password}</p>}
-                            </div>
-
-                            {/* Confirm Password */}
-                            <div>
-                                <label className="block text-sm font-bold text-ink-700 mb-2">Konfirmasi Password</label>
-                                <div className="relative">
-                                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 text-[20px] pointer-events-none">
-                                        lock
-                                    </span>
-                                    <input
-                                        type={showPassword ? 'text' : 'password'}
-                                        value={data.password_confirmation}
-                                        onChange={(e) => setData('password_confirmation', e.target.value)}
-                                        className="w-full pl-11 pr-4 py-3.5 rounded-full border border-ink-300 bg-surface text-sm font-medium focus:border-primary appearance-none outline-none transition-all duration-300 focus:-translate-y-0.5 focus:shadow-md"
-                                        placeholder="Ulangi password"
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Submit */}
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="w-full py-3.5 bg-primary text-white rounded-full font-bold text-sm hover:bg-primary/90 transition-all duration-300 hover:-translate-y-0.5 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 disabled:opacity-50 disabled:transform-none"
-                            >
-                                {processing ? 'Memproses...' : 'Daftar'}
-                            </button>
-                        </form>
-
-                        <p className="text-sm text-ink-500 text-center mt-6">
-                            Sudah punya akun?{' '}
-                            <Link href="/login" className="text-primary font-bold hover:underline">
-                                Masuk di sini
-                            </Link>
-                        </p>
+                            <p className="text-sm text-ink-500 text-center mt-5">
+                                Sudah punya akun?{' '}
+                                <Link href="/login" className="text-primary font-bold hover:underline">
+                                    Masuk di sini
+                                </Link>
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

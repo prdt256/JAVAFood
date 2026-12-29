@@ -7,6 +7,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -29,6 +30,8 @@ class TransactionReceiptMail extends Mailable
     public ?string $expiresAtFormatted;
     public string $actionLabel;
     public string $actionUrl;
+    public string $notificationsUrl;
+    public string $logoUrl;
     public bool $isResend;
 
     public function __construct(
@@ -75,15 +78,28 @@ class TransactionReceiptMail extends Mailable
             $this->actionUrl = url('/merchant/promotion');
         }
 
+        $this->notificationsUrl = url(($user?->role ?? 'user') === 'merchant' ? '/merchant/payments' : '/profile/notifications');
+
+        $appUrl = rtrim((string) config('app.url', ''), '/');
+        $publicAssetBase = (str_starts_with($appUrl, 'https://') && ! str_contains($appUrl, 'localhost'))
+            ? $appUrl
+            : 'https://javafood.my.id';
+        $this->logoUrl = $publicAssetBase . '/images/javafood-logo.png';
+
         $this->isResend = $isResend;
     }
 
     public function envelope(): Envelope
     {
         $prefix = $this->isResend ? '[Salinan] ' : '';
+        $replyToAddress = (string) config('mail.from.address');
+        $replyToName = (string) config('mail.from.name', 'JAVAFood Explorer');
 
         return new Envelope(
             subject: "{$prefix}Struk Pembayaran #{$this->orderId} — JAVAFood Explorer",
+            replyTo: filter_var($replyToAddress, FILTER_VALIDATE_EMAIL)
+                ? [new Address($replyToAddress, $replyToName)]
+                : [],
         );
     }
 
@@ -91,6 +107,7 @@ class TransactionReceiptMail extends Mailable
     {
         return new Content(
             view: 'emails.transaction-receipt',
+            text: 'emails.transaction-receipt-text',
         );
     }
 }

@@ -24,6 +24,25 @@ class MidtransGatewayService
         return (bool) config('services.midtrans.is_production', false);
     }
 
+    /**
+     * Optional comma-separated list of Snap payment channel codes from MIDTRANS_ENABLED_PAYMENTS
+     * (e.g. "other_qris,gopay,bca_va,bni_va,bri_va,echannel"). Empty = follow Midtrans Dashboard settings.
+     *
+     * @return list<string>
+     */
+    public static function enabledPayments(): array
+    {
+        $raw = trim((string) config('services.midtrans.enabled_payments', ''));
+        if ($raw === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (string $channel) => strtolower(trim($channel)),
+            explode(',', $raw)
+        )));
+    }
+
     public static function isConfigured(): bool
     {
         $server = self::serverKey();
@@ -91,6 +110,11 @@ class MidtransGatewayService
                 'finish' => $finishUrl,
             ],
         ];
+
+        $enabledPayments = self::enabledPayments();
+        if ($enabledPayments !== []) {
+            $payload['enabled_payments'] = $enabledPayments;
+        }
 
         try {
             $response = Http::timeout(12)

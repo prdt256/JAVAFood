@@ -665,7 +665,7 @@ export default function UserMembershipHub({
                     {!isUnlocked && !isAdmin && (
                         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-3">
                             <p className="text-xs font-bold text-amber-950">
-                                Preview perbandingan aktif. Aktifkan <strong>Paket Pencicip (Rp 12.000/bln)</strong> untuk bebas membandingkan seluruh 290+ warung.
+                                Preview perbandingan aktif. Aktifkan <strong>Paket Pencicip (Rp 12.000/bln)</strong> untuk bebas membandingkan seluruh 340+ warung.
                             </p>
                             <button
                                 type="button"

@@ -34,7 +34,7 @@ export const FREE_PLAN: PlanDetail = {
     badge: 'Standar',
     audience: 'all',
     highlights: [
-        'Eksplorasi 290+ kuliner & ulasan se-Pulau Jawa',
+        'Eksplorasi 340+ kuliner & ulasan se-Pulau Jawa',
         'Simpan tempat makan ke daftar Favorit standar',
         'Bantuan CS hingga 3 pesan/hari',
     ],

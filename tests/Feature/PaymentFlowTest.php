@@ -386,3 +386,33 @@ test('midtrans snap creates token and webhook settlement activates spot promotio
     expect($merchant->fresh()->subscription_tier)->toBe('paid')
         ->and($merchant->fresh()->subscription_plan)->toBe('ningrat_monthly');
 });
+
+test('midtrans snap forwards MIDTRANS_ENABLED_PAYMENTS when configured', function () {
+    config([
+        'services.midtrans.server_key' => 'SB-Mid-server-test-key-123',
+        'services.midtrans.client_key' => 'SB-Mid-client-test-key-123',
+        'services.midtrans.is_production' => false,
+        'services.midtrans.enabled_payments' => 'other_qris, gopay, bca_va',
+    ]);
+
+    Http::fake([
+        'app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
+            'token' => 'snap-token-filtered-001',
+        ], 201),
+    ]);
+
+    $user = User::factory()->create(['role' => 'user']);
+
+    $this->actingAs($user)
+        ->postJson('/membership/subscribe', [
+            'plan' => 'food_monthly',
+            'payment_method' => 'Midtrans Snap',
+        ])
+        ->assertOk()
+        ->assertJson(['snap_token' => 'snap-token-filtered-001']);
+
+    Http::assertSent(function ($request) {
+        return str_contains($request->url(), '/snap/v1/transactions')
+            && $request['enabled_payments'] === ['other_qris', 'gopay', 'bca_va'];
+    });
+});
