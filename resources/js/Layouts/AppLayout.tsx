@@ -49,11 +49,11 @@ export default function AppLayout({
         return () => window.clearTimeout(timer);
     }, [paymentPopup]);
 
-    // Option B: Request browser location early once per session so Explorer & Add Shop
-    // have live user coordinates ready immediately without repeated permission prompts.
+    // Option B: Request browser location early once per session with high accuracy first
+    // (automatic network fallback on timeout) so Explorer & Add Shop get accurate coordinates.
     useEffect(() => {
         if (!getCachedUserCoords() && !isGpsDeniedInSession()) {
-            void requestUserLocation({ highAccuracy: false, timeoutMs: 8000 });
+            void requestUserLocation({ highAccuracy: true, timeoutMs: 10000 });
         }
     }, []);
 

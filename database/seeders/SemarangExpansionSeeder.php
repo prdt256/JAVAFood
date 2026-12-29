@@ -156,7 +156,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Melati Selatan, Brumbungan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.982510, 'lng' => 110.425640, 'price' => 20000, 'hours' => '15:30 - 22:30',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/nasi.webp', '/images/food/ayam.webp'],
+                'gallery' => ['/images/spots/spot_293_nasi_ayam_bu_wido_semarang_1.webp', '/images/spots/spot_293_nasi_ayam_bu_wido_semarang_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -167,7 +167,7 @@ class SemarangExpansionSeeder extends Seeder
                 'lat' => -6.968740, 'lng' => 110.425490, 'price' => 28000, 'hours' => '08:00 - 22:30',
                 'is_promoted' => true,
                 'tags' => ['Kota Semarang', 'Legendaris', 'Buka Malam', 'Pedas Nampol', 'Halal'],
-                'gallery' => ['/images/food/nasi_detail.webp', '/images/food/daging.webp'],
+                'gallery' => ['/images/spots/spot_294_nasi_goreng_babat_pak_karmin_mberok_1.webp', '/images/spots/spot_294_nasi_goreng_babat_pak_karmin_mberok_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -177,7 +177,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Stadion Selatan, Karangkidul, Semarang Tengah, Kota Semarang',
                 'lat' => -6.988820, 'lng' => 110.427250, 'price' => 30000, 'hours' => '17:00 - 23:00',
                 'tags' => ['Kota Semarang', 'Buka Malam', 'Pedas Nampol', 'Halal'],
-                'gallery' => ['/images/food/daging.webp', '/images/food/nasi.webp'],
+                'gallery' => ['/images/spots/spot_295_babat_gongso_pak_taman_semarang_1.webp', '/images/spots/spot_295_babat_gongso_pak_taman_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -187,7 +187,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Plampitan No. 55, Bangunharjo, Semarang Tengah, Kota Semarang',
                 'lat' => -6.979420, 'lng' => 110.424310, 'price' => 22000, 'hours' => '06:00 - 14:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/soto.webp', '/images/food/soto_detail.webp'],
+                'gallery' => ['/images/spots/spot_296_soto_bokoran_1949_semarang_1.webp', '/images/spots/spot_296_soto_bokoran_1949_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -197,7 +197,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pamularsih Raya No. 32, Salamanmloyo, Semarang Barat, Kota Semarang',
                 'lat' => -6.988510, 'lng' => 110.397620, 'price' => 22000, 'hours' => '07:00 - 19:00',
                 'tags' => ['Kota Semarang', 'Ramah Keluarga', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/soto_detail.webp', '/images/food/soto.webp'],
+                'gallery' => ['/images/spots/spot_297_soto_ayam_pak_man_pamularsih_1.webp', '/images/spots/spot_297_soto_ayam_pak_man_pamularsih_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -207,7 +207,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pringgading No. 54, Brumbungan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.981880, 'lng' => 110.427810, 'price' => 18000, 'hours' => '18:00 - 23:30',
                 'tags' => ['Kota Semarang', 'Buka Malam', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/soto.webp', '/images/food/nasi.webp'],
+                'gallery' => ['/images/spots/spot_298_soto_neon_pak_djamin_semarang_1.webp', '/images/spots/spot_298_soto_neon_pak_djamin_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -217,7 +217,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Karanganyar No. 28, Gabahan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.981190, 'lng' => 110.422280, 'price' => 38000, 'hours' => '07:00 - 17:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah', 'Ramah Keluarga'],
-                'gallery' => ['/images/food/daging_detail.webp', '/images/food/soto.webp'],
+                'gallery' => ['/images/spots/spot_299_warung_asem_asem_koh_liem_semarang_1.webp', '/images/spots/spot_299_warung_asem_asem_koh_liem_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -227,7 +227,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Belakang Gereja Blenduk, Kota Lama, Tanjung Mas, Semarang Utara, Kota Semarang',
                 'lat' => -6.968450, 'lng' => 110.427920, 'price' => 30000, 'hours' => '08:00 - 15:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/daging.webp', '/images/food/soto_detail.webp'],
+                'gallery' => ['/images/spots/spot_300_gulai_kambing_bustaman_pak_sabar_1.webp', '/images/spots/spot_300_gulai_kambing_bustaman_pak_sabar_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -238,7 +238,7 @@ class SemarangExpansionSeeder extends Seeder
                 'lat' => -6.973620, 'lng' => 110.397410, 'price' => 45000, 'hours' => '07:00 - 20:00',
                 'is_promoted' => true,
                 'tags' => ['Kota Semarang', 'Legendaris', 'Pedas Nampol', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/ikan.webp', '/images/food/seafood.webp'],
+                'gallery' => ['/images/spots/spot_301_kepala_manyung_bu_fat_krobokan_1.webp', '/images/spots/spot_301_kepala_manyung_bu_fat_krobokan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -248,7 +248,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Wonodri Krajan No. 1, Wonodri, Semarang Selatan, Kota Semarang',
                 'lat' => -6.996340, 'lng' => 110.429210, 'price' => 32000, 'hours' => '17:00 - 23:30',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/nasi_detail.webp', '/images/food/daging.webp'],
+                'gallery' => ['/images/spots/spot_302_gudeg_koyor_mbak_tum_peterongan_1.webp', '/images/spots/spot_302_gudeg_koyor_mbak_tum_peterongan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -258,7 +258,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Abimanyu VII No. 6, Pindrikan Lor, Semarang Tengah, Kota Semarang',
                 'lat' => -6.982760, 'lng' => 110.406820, 'price' => 28000, 'hours' => '06:00 - 13:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/food/nasi.webp', '/images/food/daging.webp'],
+                'gallery' => ['/images/spots/spot_303_gudeg_abimanyu_semarang_1.webp', '/images/spots/spot_303_gudeg_abimanyu_semarang_2.webp'],
             ],
             [
                 'cat' => 'Oleh-Oleh & Buah Tangan Jawa',
@@ -268,7 +268,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pandanaran No. 57, Randusari, Semarang Selatan, Kota Semarang',
                 'lat' => -6.986920, 'lng' => 110.415280, 'price' => 45000, 'hours' => '07:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Oleh-Oleh Khas', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/ikan.webp', '/images/food/jajan.webp'],
+                'gallery' => ['/images/spots/spot_304_bandeng_juwana_elrina_pandanaran_1.webp', '/images/spots/spot_304_bandeng_juwana_elrina_pandanaran_2.webp'],
             ],
             [
                 'cat' => 'Oleh-Oleh & Buah Tangan Jawa',
@@ -278,7 +278,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Cendrawasih No. 14, Purwodinatan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.968210, 'lng' => 110.431050, 'price' => 35000, 'hours' => '07:00 - 19:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Oleh-Oleh Khas', 'Halal'],
-                'gallery' => ['/images/food/jajan.webp', '/images/food/jajan_detail.webp'],
+                'gallery' => ['/images/spots/spot_305_wingko_babat_cap_kereta_api_semaran_1.webp', '/images/spots/spot_305_wingko_babat_cap_kereta_api_semaran_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -288,7 +288,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pemuda Gang Grajen No. 1, Pandansari, Semarang Tengah, Kota Semarang',
                 'lat' => -6.979780, 'lng' => 110.419350, 'price' => 23000, 'hours' => '08:30 - 21:30',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Oleh-Oleh Khas', 'Halal'],
-                'gallery' => ['/images/food/jajan_detail.webp', '/images/food/jajan.webp'],
+                'gallery' => ['/images/spots/spot_306_lumpia_mbak_lien_pemuda_semarang_1.webp', '/images/spots/spot_306_lumpia_mbak_lien_pemuda_semarang_2.webp'],
             ],
             [
                 'cat' => 'Jajanan Tradisional',
@@ -298,7 +298,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. MT Haryono No. 533A, Karangkidul, Semarang Tengah, Kota Semarang',
                 'lat' => -6.989620, 'lng' => 110.431650, 'price' => 21000, 'hours' => '07:00 - 20:00',
                 'tags' => ['Kota Semarang', 'Oleh-Oleh Khas', 'Halal'],
-                'gallery' => ['/images/food/jajan.webp', '/images/food/jajan_detail.webp'],
+                'gallery' => ['/images/spots/spot_307_lumpia_mataram_semarang_1.webp', '/images/spots/spot_307_lumpia_mataram_semarang_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -308,7 +308,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Gajahmada No. 63B, Kembangsari, Semarang Tengah, Kota Semarang',
                 'lat' => -6.982050, 'lng' => 110.418890, 'price' => 26000, 'hours' => '11:00 - 21:30',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Street Food', 'Halal'],
-                'gallery' => ['/images/food/pecel.webp', '/images/food/jajan.webp'],
+                'gallery' => ['/images/spots/spot_308_tahu_pong_gajah_mada_semarang_1.webp', '/images/spots/spot_308_tahu_pong_gajah_mada_semarang_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -318,7 +318,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pleburan Barat No. 18, Pleburan, Semarang Selatan, Kota Semarang',
                 'lat' => -6.995180, 'lng' => 110.424150, 'price' => 22000, 'hours' => '11:00 - 21:00',
                 'tags' => ['Kota Semarang', 'Street Food', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/pecel_detail.webp', '/images/food/pecel.webp'],
+                'gallery' => ['/images/spots/spot_309_tahu_gimbal_haji_edy_pleburan_1.webp', '/images/spots/spot_309_tahu_gimbal_haji_edy_pleburan_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -328,7 +328,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Kawasan Simpang Lima (Depan Masjid Baiturrahman), Semarang Tengah, Kota Semarang',
                 'lat' => -6.990150, 'lng' => 110.422920, 'price' => 12000, 'hours' => '16:30 - 23:00',
                 'tags' => ['Kota Semarang', 'Street Food', 'Buka Malam', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/jajan.webp', '/images/food/pecel.webp'],
+                'gallery' => ['/images/spots/spot_310_tahu_petis_prasojo_simpang_lima_1.webp', '/images/spots/spot_310_tahu_petis_prasojo_simpang_lima_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -338,7 +338,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pemuda No. 33, Pandansari, Semarang Tengah, Kota Semarang',
                 'lat' => -6.976540, 'lng' => 110.422090, 'price' => 14000, 'hours' => '10:30 - 17:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Street Food', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/jajan_detail.webp', '/images/food/jajan.webp'],
+                'gallery' => ['/images/spots/spot_311_pisang_plenet_pak_yuli_pemuda_1.webp', '/images/spots/spot_311_pisang_plenet_pak_yuli_pemuda_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -348,7 +348,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. KH Ahmad Dahlan No. 11, Karangkidul, Semarang Tengah, Kota Semarang',
                 'lat' => -6.988560, 'lng' => 110.425620, 'price' => 20000, 'hours' => '18:00 - 23:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/wedang.webp', '/images/food/wedang_detail.webp'],
+                'gallery' => ['/images/spots/spot_312_es_puter_cong_lik_kh_ahmad_dahlan_1.webp', '/images/spots/spot_312_es_puter_cong_lik_kh_ahmad_dahlan_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -358,7 +358,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Wotgandul Timur No. 12, Kranggan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.977610, 'lng' => 110.425980, 'price' => 15000, 'hours' => '10:00 - 17:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/wedang_detail.webp', '/images/food/wedang.webp'],
+                'gallery' => ['/images/spots/spot_313_es_pankuk_pak_yono_pecinan_1.webp', '/images/spots/spot_313_es_pankuk_pak_yono_pecinan_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -368,7 +368,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pekojan No. 34, Purwodinatan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.973950, 'lng' => 110.426850, 'price' => 12000, 'hours' => '06:30 - 16:00',
                 'tags' => ['Kota Semarang', 'Murah Meriah', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/wedang.webp', '/images/food/jajan.webp'],
+                'gallery' => ['/images/spots/spot_314_wedang_tahu_bu_kardi_pekojan_1.webp', '/images/spots/spot_314_wedang_tahu_bu_kardi_pekojan_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -378,7 +378,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Wotgandul Dalam No. 171, Gabahan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.979120, 'lng' => 110.424890, 'price' => 28000, 'hours' => '11:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Masak Anglo Arang', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/mie.webp', '/images/food/mie_detail.webp'],
+                'gallery' => ['/images/spots/spot_315_bakmi_jowo_pak_gareng_wotgandul_1.webp', '/images/spots/spot_315_bakmi_jowo_pak_gareng_wotgandul_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -388,7 +388,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pemuda No. 117, Sekayu, Semarang Tengah, Kota Semarang',
                 'lat' => -6.981340, 'lng' => 110.414920, 'price' => 27000, 'hours' => '16:00 - 23:00',
                 'tags' => ['Kota Semarang', 'Masak Anglo Arang', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/mie_detail.webp', '/images/food/mie.webp'],
+                'gallery' => ['/images/spots/spot_316_bakmi_jowo_pak_doel_noemani_semaran_1.webp', '/images/spots/spot_316_bakmi_jowo_pak_doel_noemani_semaran_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -398,7 +398,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. MT Haryono No. 312, Jagalan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.982290, 'lng' => 110.431020, 'price' => 26000, 'hours' => '09:00 - 20:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah'],
-                'gallery' => ['/images/food/mie.webp', '/images/food/soto.webp'],
+                'gallery' => ['/images/spots/spot_317_mie_titee_grajen_semarang_1.webp', '/images/spots/spot_317_mie_titee_grajen_semarang_2.webp'],
             ],
             [
                 'cat' => 'Mie Khas Daerah',
@@ -408,7 +408,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Setiabudi No. 112, Srondol Kulon, Banyumanik, Kota Semarang',
                 'lat' => -7.062850, 'lng' => 110.413920, 'price' => 17000, 'hours' => '08:00 - 17:00',
                 'tags' => ['Kota Semarang', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/mie_detail.webp', '/images/food/mie.webp'],
+                'gallery' => ['/images/spots/spot_318_mie_kopyok_pak_dhuwur_cabang_banyum_1.webp', '/images/spots/spot_318_mie_kopyok_pak_dhuwur_cabang_banyum_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -418,7 +418,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Letjen Suprapto No. 29, Purwodinatan, Semarang Utara, Kota Semarang',
                 'lat' => -6.968120, 'lng' => 110.427250, 'price' => 48000, 'hours' => '08:00 - 21:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/sate.webp', '/images/food/sate_detail.webp'],
+                'gallery' => ['/images/spots/spot_319_sate_gule_kambing_29_kota_lama_1.webp', '/images/spots/spot_319_sate_gule_kambing_29_kota_lama_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -428,7 +428,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Jati Raya No. 18, Srondol Wetan, Banyumanik, Kota Semarang',
                 'lat' => -7.067420, 'lng' => 110.418250, 'price' => 42000, 'hours' => '09:00 - 21:00',
                 'tags' => ['Kota Semarang', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/sate_detail.webp', '/images/food/sate.webp'],
+                'gallery' => ['/images/spots/spot_320_sate_kambing_pak_kempleng_banyumani_1.webp', '/images/spots/spot_320_sate_kambing_pak_kempleng_banyumani_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -438,7 +438,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Moh. Suyudi No. 48, Miroto, Semarang Tengah, Kota Semarang',
                 'lat' => -6.984480, 'lng' => 110.414050, 'price' => 35000, 'hours' => '10:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/ayam.webp', '/images/food/ayam_detail.webp'],
+                'gallery' => ['/images/spots/spot_321_ayam_goreng_pak_supar_semarang_1.webp', '/images/spots/spot_321_ayam_goreng_pak_supar_semarang_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -448,7 +448,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Gajahmada No. 98B, Miroto, Semarang Tengah, Kota Semarang',
                 'lat' => -6.984120, 'lng' => 110.418950, 'price' => 26000, 'hours' => '06:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/soto_detail.webp', '/images/food/nasi.webp'],
+                'gallery' => ['/images/spots/spot_322_nasi_pindang_kudus_soto_sapi_gajah__1.webp', '/images/spots/spot_322_nasi_pindang_kudus_soto_sapi_gajah__2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -458,7 +458,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Pojok Simpang Lima (Samping Mall Ciputra), Pekunden, Semarang Tengah, Kota Semarang',
                 'lat' => -6.989510, 'lng' => 110.423450, 'price' => 19000, 'hours' => '22:00 - 05:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Buka Malam', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/nasi.webp', '/images/food/ayam_detail.webp'],
+                'gallery' => ['/images/spots/spot_323_nasi_ayam_bu_sami_pojok_matahari_1.webp', '/images/spots/spot_323_nasi_ayam_bu_sami_pojok_matahari_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -468,7 +468,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Kyai Saleh No. 10, Mugassari, Semarang Selatan, Kota Semarang',
                 'lat' => -6.992210, 'lng' => 110.416340, 'price' => 24000, 'hours' => '06:00 - 16:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Halal'],
-                'gallery' => ['/images/food/pecel.webp', '/images/food/pecel_detail.webp'],
+                'gallery' => ['/images/spots/spot_324_pecel_bu_sumo_kyai_saleh_semarang_1.webp', '/images/spots/spot_324_pecel_bu_sumo_kyai_saleh_semarang_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -478,7 +478,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Pahlawan No. 1 (Kawasan Simpang Lima), Pleburan, Semarang Selatan, Kota Semarang',
                 'lat' => -6.991250, 'lng' => 110.422710, 'price' => 22000, 'hours' => '17:30 - 22:30',
                 'tags' => ['Kota Semarang', 'Buka Malam', 'Street Food', 'Halal'],
-                'gallery' => ['/images/food/pecel_detail.webp', '/images/food/pecel.webp'],
+                'gallery' => ['/images/spots/spot_325_pecel_mbok_sador_simpang_lima_1.webp', '/images/spots/spot_325_pecel_mbok_sador_simpang_lima_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -488,7 +488,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Citarum No. 40, Mlatiharjo, Semarang Timur, Kota Semarang',
                 'lat' => -6.976240, 'lng' => 110.439850, 'price' => 23000, 'hours' => '09:00 - 21:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/bakso.webp', '/images/food/soto.webp'],
+                'gallery' => ['/images/spots/spot_326_bakso_mawardi_citarum_semarang_1.webp', '/images/spots/spot_326_bakso_mawardi_citarum_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -498,7 +498,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Sompok Baru No. 57, Peterongan, Semarang Selatan, Kota Semarang',
                 'lat' => -7.001850, 'lng' => 110.433720, 'price' => 22000, 'hours' => '10:00 - 21:00',
                 'tags' => ['Kota Semarang', 'Murah Meriah', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/bakso.webp', '/images/food/soto_detail.webp'],
+                'gallery' => ['/images/spots/spot_327_bakso_doa_ibu_sompok_semarang_1.webp', '/images/spots/spot_327_bakso_doa_ibu_sompok_semarang_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -508,7 +508,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Prof. Soedarto SH No. 24, Tembalang, Kota Semarang',
                 'lat' => -7.053180, 'lng' => 110.435620, 'price' => 26000, 'hours' => '08:00 - 20:30',
                 'tags' => ['Kota Semarang', 'Kuah Rempah', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/ayam.webp', '/images/food/soto.webp'],
+                'gallery' => ['/images/spots/spot_328_garang_asem_sari_rasa_tembalang_1.webp', '/images/spots/spot_328_garang_asem_sari_rasa_tembalang_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -518,7 +518,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Raya Sekaran No. 15, Sekaran, Gunungpati, Kota Semarang',
                 'lat' => -7.054820, 'lng' => 110.391750, 'price' => 27000, 'hours' => '10:00 - 21:30',
                 'tags' => ['Kota Semarang', 'Pedas Nampol', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/bebek.webp', '/images/food/bebek_detail.webp'],
+                'gallery' => ['/images/spots/spot_329_bebek_goreng_pak_thori_gunungpati_1.webp', '/images/spots/spot_329_bebek_goreng_pak_thori_gunungpati_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -528,7 +528,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Banjarsari Selatan No. 41, Tembalang, Kota Semarang',
                 'lat' => -7.058740, 'lng' => 110.439820, 'price' => 23000, 'hours' => '10:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Pedas Nampol', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/bebek_detail.webp', '/images/food/ayam.webp'],
+                'gallery' => ['/images/spots/spot_330_ayam_bebek_penyet_mas_kobis_tembala_1.webp', '/images/spots/spot_330_ayam_bebek_penyet_mas_kobis_tembala_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -538,7 +538,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Marina Raya No. 8, Tawangsari, Semarang Barat, Kota Semarang',
                 'lat' => -6.952410, 'lng' => 110.391180, 'price' => 55000, 'hours' => '11:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Ramah Keluarga', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/seafood.webp', '/images/food/ikan.webp'],
+                'gallery' => ['/images/spots/spot_331_seafood_pak_sangklak_pantai_marina_1.webp', '/images/spots/spot_331_seafood_pak_sangklak_pantai_marina_2.webp'],
             ],
             [
                 'cat' => 'Seafood & Olahan Laut',
@@ -548,7 +548,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Brigjen Sudiarto (Majapahit) No. 285, Palebon, Pedurungan, Kota Semarang',
                 'lat' => -7.004620, 'lng' => 110.463810, 'price' => 40000, 'hours' => '10:00 - 21:30',
                 'tags' => ['Kota Semarang', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/ikan.webp', '/images/food/seafood.webp'],
+                'gallery' => ['/images/spots/spot_332_warung_ikan_bakar_cianjur_mangut_pe_1.webp', '/images/spots/spot_332_warung_ikan_bakar_cianjur_mangut_pe_2.webp'],
             ],
             [
                 'cat' => 'Restoran Kolonial',
@@ -558,7 +558,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Letjen Suprapto No. 34, Tanjung Mas, Semarang Utara, Kota Semarang',
                 'lat' => -6.968390, 'lng' => 110.427580, 'price' => 65000, 'hours' => '10:00 - 23:00',
                 'tags' => ['Kota Semarang', 'Ramah Keluarga', 'Buka Malam'],
-                'gallery' => ['/images/food/kolonial.webp', '/images/food/daging.webp'],
+                'gallery' => ['/images/spots/spot_333_spiegel_bar_bistro_kota_lama_1.webp', '/images/spots/spot_333_spiegel_bar_bistro_kota_lama_2.webp'],
             ],
             [
                 'cat' => 'Kuliner Keraton & Tradisional',
@@ -568,7 +568,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Puri Maerokoco Tawang Mas, Semarang Barat, Kota Semarang',
                 'lat' => -6.959850, 'lng' => 110.388640, 'price' => 58000, 'hours' => '11:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/seafood.webp', '/images/food/nasi.webp'],
+                'gallery' => ['/images/spots/spot_334_kampung_laut_resto_pemancingan_sema_1.webp', '/images/spots/spot_334_kampung_laut_resto_pemancingan_sema_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -578,7 +578,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Prof. Dr. Hamka No. 68, Tambakaji, Ngaliyan, Kota Semarang',
                 'lat' => -6.998540, 'lng' => 110.348920, 'price' => 16000, 'hours' => '06:00 - 20:00',
                 'tags' => ['Kota Semarang', 'Murah Meriah', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/soto.webp', '/images/food/soto_detail.webp'],
+                'gallery' => ['/images/spots/spot_335_soto_seger_mbok_giyem_ngaliyan_1.webp', '/images/spots/spot_335_soto_seger_mbok_giyem_ngaliyan_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -588,7 +588,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. MT Haryono No. 712, Karangturi, Semarang Timur, Kota Semarang',
                 'lat' => -6.995720, 'lng' => 110.432180, 'price' => 30000, 'hours' => '09:00 - 20:30',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Kuah Rempah'],
-                'gallery' => ['/images/food/soto_detail.webp', '/images/food/daging.webp'],
+                'gallery' => ['/images/spots/spot_336_swike_kuah_goreng_karangturi_semara_1.webp', '/images/spots/spot_336_swike_kuah_goreng_karangturi_semara_2.webp'],
             ],
             [
                 'cat' => 'Street Food',
@@ -598,7 +598,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Gang Warung No. 50, Kranggan, Semarang Tengah, Kota Semarang',
                 'lat' => -6.976890, 'lng' => 110.425420, 'price' => 20000, 'hours' => '18:00 - 23:00',
                 'tags' => ['Kota Semarang', 'Street Food', 'Buka Malam', 'Ramah Keluarga'],
-                'gallery' => ['/images/food/jajan.webp', '/images/food/sate.webp'],
+                'gallery' => ['/images/spots/spot_337_pasar_semawis_pecinan_night_market_1.webp', '/images/spots/spot_337_pasar_semawis_pecinan_night_market_2.webp'],
             ],
             [
                 'cat' => 'Nasi & Lauk',
@@ -608,7 +608,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Inspeksi Kali Semarang (Dekat Gajahmada), Kembangsari, Semarang Tengah, Kota Semarang',
                 'lat' => -6.981580, 'lng' => 110.420120, 'price' => 12000, 'hours' => '23:00 - 04:00',
                 'tags' => ['Kota Semarang', 'Legendaris', 'Buka Malam', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/nasi.webp', '/images/food/wedang.webp'],
+                'gallery' => ['/images/spots/spot_338_nasi_kucing_pak_gik_gajahmada_1.webp', '/images/spots/spot_338_nasi_kucing_pak_gik_gajahmada_2.webp'],
             ],
             [
                 'cat' => 'Sate & Bakaran Jawa',
@@ -618,7 +618,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. S. Parman No. 42, Bendungan, Gajahmungkur, Kota Semarang',
                 'lat' => -7.003420, 'lng' => 110.411280, 'price' => 25000, 'hours' => '16:00 - 22:00',
                 'tags' => ['Kota Semarang', 'Buka Malam', 'Halal'],
-                'gallery' => ['/images/food/sate.webp', '/images/food/ayam_detail.webp'],
+                'gallery' => ['/images/spots/spot_339_sate_ayam_ponorogo_pak_pono_gajahmu_1.webp', '/images/spots/spot_339_sate_ayam_ponorogo_pak_pono_gajahmu_2.webp'],
             ],
             [
                 'cat' => 'Makanan Berkuah',
@@ -628,7 +628,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Sultan Agung No. 96, Wonotingal, Candisari, Kota Semarang',
                 'lat' => -7.015480, 'lng' => 110.421620, 'price' => 18000, 'hours' => '06:00 - 15:00',
                 'tags' => ['Kota Semarang', 'Murah Meriah', 'Kuah Rempah', 'Halal'],
-                'gallery' => ['/images/food/soto.webp', '/images/food/soto_detail.webp'],
+                'gallery' => ['/images/spots/spot_340_soto_ayam_mbak_lin_candisari_1.webp', '/images/spots/spot_340_soto_ayam_mbak_lin_candisari_2.webp'],
             ],
             [
                 'cat' => 'Kuliner Keraton & Tradisional',
@@ -638,7 +638,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Raya Cangkiran-Mijen No. 22, Mijen, Kota Semarang',
                 'lat' => -7.068920, 'lng' => 110.314250, 'price' => 28000, 'hours' => '09:00 - 20:00',
                 'tags' => ['Kota Semarang', 'Pedas Nampol', 'Ramah Keluarga', 'Halal'],
-                'gallery' => ['/images/food/ayam_detail.webp', '/images/food/nasi.webp'],
+                'gallery' => ['/images/spots/spot_341_warung_makan_mbah_jingkrak_mijen_1.webp', '/images/spots/spot_341_warung_makan_mbah_jingkrak_mijen_2.webp'],
             ],
             [
                 'cat' => 'Wedangan & Minuman Jawa',
@@ -648,7 +648,7 @@ class SemarangExpansionSeeder extends Seeder
                 'address' => 'Jl. Majapahit No. 142, Gayamsari, Kota Semarang',
                 'lat' => -6.999820, 'lng' => 110.448950, 'price' => 15000, 'hours' => '15:00 - 23:00',
                 'tags' => ['Kota Semarang', 'Buka Malam', 'Murah Meriah', 'Halal'],
-                'gallery' => ['/images/food/wedang.webp', '/images/food/jajan.webp'],
+                'gallery' => ['/images/spots/spot_342_kopi_wedangan_gula_jawa_gayamsari_1.webp', '/images/spots/spot_342_kopi_wedangan_gula_jawa_gayamsari_2.webp'],
             ],
         ];
     }

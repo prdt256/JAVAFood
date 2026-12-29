@@ -64,6 +64,7 @@ interface SpotCardProps {
     spot: CulinarySpot;
     isFavorite?: boolean;
     onToggleFavorite?: (e: React.MouseEvent, id: number) => void;
+    eager?: boolean;
 }
 
 /**
@@ -71,11 +72,11 @@ interface SpotCardProps {
  * Inner-framed rounded photo, warm peach rating pill, zero multi-row chip/story bloat,
  * and crisp 3-line typography for effortless scanning.
  */
-function SpotCardComponent({ spot, isFavorite = false, onToggleFavorite }: SpotCardProps) {
+function SpotCardComponent({ spot, isFavorite = false, onToggleFavorite, eager = false }: SpotCardProps) {
     const defaultFallback = getCategoryFallbackImage(spot.tags?.join(' '), spot.name);
     const activeImage =
-        (spot.galleryUrls && spot.galleryUrls.length > 0 && spot.galleryUrls[0]) ||
         spot.imageUrl ||
+        (spot.galleryUrls && spot.galleryUrls.length > 0 && spot.galleryUrls[0]) ||
         defaultFallback;
 
     const primaryCategory = spot.tags?.[0] || 'Kuliner Jawa';
@@ -93,7 +94,8 @@ function SpotCardComponent({ spot, isFavorite = false, onToggleFavorite }: SpotC
                 <img
                     alt={spot.imageAlt}
                     src={activeImage}
-                    loading="lazy"
+                    loading={eager ? 'eager' : 'lazy'}
+                    fetchPriority={eager ? 'high' : 'auto'}
                     decoding="async"
                     className="absolute inset-0 w-full h-full object-cover md:transition-transform md:duration-500 md:ease-out md:group-hover:scale-[1.04]"
                     onError={(e) => {

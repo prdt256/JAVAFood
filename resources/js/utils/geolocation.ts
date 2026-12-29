@@ -1,6 +1,8 @@
 /**
- * Global session-cached browser Geolocation helper (Option B: request early on site load,
- * reuse immediately across Explorer, LocationPickerMap, and SubmitSpot without repeated prompts).
+ * Global session-cached browser Geolocation helper:
+ * - Requests high-accuracy GPS first (maximumAge: 0) with automatic network fallback on timeout/unavailable
+ * - Tracks accuracy so coarse IP/Wi-Fi fixes never lock out high-accuracy requests (e.g. LocationPickerMap)
+ * - Syncs with navigator.permissions so granting permission clears stale session denial flags
  */
 
 export interface UserCoords {
@@ -22,12 +24,22 @@ export const FALLBACK_COORDS: UserCoords = {
     lng: 110.4091,
 };
 
-const COORDS_STORAGE_KEY = 'javafood:user_coords:v1';
-const DENIED_STORAGE_KEY = 'javafood:gps_denied:v1';
+export const ACCURATE_THRESHOLD_METERS = 1500;
+
+const COORDS_STORAGE_KEY = 'javafood:user_coords:v2';
+const DENIED_STORAGE_KEY = 'javafood:gps_denied:v2';
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes per session
 export const COORDS_UPDATED_EVENT = 'javafood:coords-updated';
 
 let inFlightRequest: Promise<GeolocationResult> | null = null;
+
+export function isAccurateCoords(coords: UserCoords | null | undefined): boolean {
+    if (!coords) return false;
+    if (typeof coords.accuracy !== 'number' || !Number.isFinite(coords.accuracy)) {
+        return true;
+    }
+    return coords.accuracy <= ACCURATE_THRESHOLD_METERS;
+}
 
 export function getCachedUserCoords(): UserCoords | null {
     if (typeof window === 'undefined') return null;
@@ -59,7 +71,21 @@ export function isGpsDeniedInSession(): boolean {
     }
 }
 
-export function saveUserCoords(lat: number, lng: number, accuracy?: number): UserCoords {
+export function saveUserCoords(lat: number, lng: number, accuracy?: number, forceOverwrite = false): UserCoords {
+    const existing = getCachedUserCoords();
+    // Never downgrade a fresh accurate fix to a coarse IP fix unless explicitly forced
+    if (
+        !forceOverwrite &&
+        existing &&
+        isAccurateCoords(existing) &&
+        typeof accuracy === 'number' &&
+        accuracy > ACCURATE_THRESHOLD_METERS &&
+        existing.timestamp &&
+        Date.now() - existing.timestamp < 5 * 60 * 1000
+    ) {
+        return existing;
+    }
+
     const entry: UserCoords = { lat, lng, accuracy, timestamp: Date.now() };
     if (typeof window !== 'undefined') {
         try {
@@ -73,14 +99,32 @@ export function saveUserCoords(lat: number, lng: number, accuracy?: number): Use
     return entry;
 }
 
+function getPositionOnce(options: PositionOptions): Promise<GeolocationPosition> {
+    return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options);
+    });
+}
+
+async function queryPermissionState(): Promise<PermissionState | null> {
+    if (typeof navigator === 'undefined' || !navigator.permissions?.query) {
+        return null;
+    }
+    try {
+        const status = await navigator.permissions.query({ name: 'geolocation' });
+        return status.state;
+    } catch {
+        return null;
+    }
+}
+
 export function requestUserLocation(options?: {
     force?: boolean;
     highAccuracy?: boolean;
     timeoutMs?: number;
 }): Promise<GeolocationResult> {
     const force = options?.force ?? false;
-    const highAccuracy = options?.highAccuracy ?? false;
-    const timeoutMs = options?.timeoutMs ?? 8000;
+    const highAccuracy = options?.highAccuracy ?? true;
+    const timeoutMs = options?.timeoutMs ?? 10000;
 
     if (typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.geolocation) {
         return Promise.resolve({
@@ -92,53 +136,102 @@ export function requestUserLocation(options?: {
 
     if (!force) {
         const cached = getCachedUserCoords();
-        if (cached) {
+        if (cached && (!highAccuracy || isAccurateCoords(cached))) {
             return Promise.resolve({ coords: cached, live: true });
-        }
-        if (isGpsDeniedInSession()) {
-            return Promise.resolve({
-                coords: FALLBACK_COORDS,
-                live: false,
-                denied: true,
-                error: 'Izin lokasi sebelumnya ditolak di sesi ini.',
-            });
         }
         if (inFlightRequest) {
             return inFlightRequest;
         }
     }
 
-    const promise = new Promise<GeolocationResult>((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const saved = saveUserCoords(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
-                resolve({ coords: saved, live: true });
-            },
-            (err) => {
-                const denied = err.code === err.PERMISSION_DENIED;
-                if (denied) {
-                    try {
-                        window.sessionStorage.setItem(DENIED_STORAGE_KEY, '1');
-                    } catch {
-                        // Ignore storage errors
-                    }
+    const promise = (async (): Promise<GeolocationResult> => {
+        const permState = await queryPermissionState();
+        if (permState === 'granted') {
+            try {
+                window.sessionStorage.removeItem(DENIED_STORAGE_KEY);
+            } catch {
+                // Ignore storage errors
+            }
+        } else if (permState === 'denied' && !force) {
+            try {
+                window.sessionStorage.setItem(DENIED_STORAGE_KEY, '1');
+            } catch {
+                // Ignore storage errors
+            }
+            return {
+                coords: getCachedUserCoords() || FALLBACK_COORDS,
+                live: false,
+                denied: true,
+                error: 'Izin lokasi ditolak di browser. Aktifkan izin lokasi pada ikon gembok/info di bilah alamat.',
+            };
+        } else if (!force && isGpsDeniedInSession()) {
+            return {
+                coords: FALLBACK_COORDS,
+                live: false,
+                denied: true,
+                error: 'Izin lokasi sebelumnya ditolak di sesi ini.',
+            };
+        }
+
+        try {
+            const pos = await getPositionOnce({
+                enableHighAccuracy: highAccuracy,
+                maximumAge: force || highAccuracy ? 0 : 60000,
+                timeout: timeoutMs,
+            });
+            const saved = saveUserCoords(
+                pos.coords.latitude,
+                pos.coords.longitude,
+                pos.coords.accuracy,
+                force
+            );
+            return { coords: saved, live: true };
+        } catch (err) {
+            const geoErr = err as GeolocationPositionError;
+            if (geoErr?.code === geoErr?.PERMISSION_DENIED) {
+                try {
+                    window.sessionStorage.setItem(DENIED_STORAGE_KEY, '1');
+                } catch {
+                    // Ignore storage errors
                 }
-                resolve({
+                return {
                     coords: getCachedUserCoords() || FALLBACK_COORDS,
                     live: false,
-                    denied,
-                    error: denied
-                        ? 'Izin lokasi ditolak. Aktifkan izin lokasi di browser atau pilih titik langsung di peta.'
-                        : 'Gagal mendeteksi lokasi GPS secara otomatis. Anda tetap bisa klik langsung di peta.',
-                });
-            },
-            {
-                enableHighAccuracy: highAccuracy,
-                maximumAge: force ? 0 : 120000,
-                timeout: timeoutMs,
+                    denied: true,
+                    error: 'Izin lokasi ditolak. Aktifkan izin lokasi di browser atau pilih titik langsung di peta.',
+                };
             }
-        );
-    }).finally(() => {
+
+            // Automatic fallback: if highAccuracy timed out or unavailable (common indoors/desktop),
+            // retry once with network/coarse location so user still gets a working nearby fix.
+            if (highAccuracy) {
+                try {
+                    const fallbackPos = await getPositionOnce({
+                        enableHighAccuracy: false,
+                        maximumAge: 60000,
+                        timeout: 6000,
+                    });
+                    const saved = saveUserCoords(
+                        fallbackPos.coords.latitude,
+                        fallbackPos.coords.longitude,
+                        fallbackPos.coords.accuracy,
+                        force
+                    );
+                    return { coords: saved, live: true };
+                } catch {
+                    // Fall through to error return below
+                }
+            }
+
+            const existing = getCachedUserCoords();
+            return {
+                coords: existing || FALLBACK_COORDS,
+                live: Boolean(existing),
+                denied: false,
+                error: 'Gagal mendeteksi lokasi GPS secara otomatis. Anda tetap bisa klik langsung di peta.',
+            };
+        }
+    })().finally(() => {
         if (!force) {
             inFlightRequest = null;
         }

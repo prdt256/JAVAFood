@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
-import { getCachedUserCoords, requestUserLocation, saveUserCoords } from '@/utils/geolocation';
+import { getCachedUserCoords, isAccurateCoords, requestUserLocation, saveUserCoords } from '@/utils/geolocation';
 
 export interface ReverseGeocodeInfo {
     address: string;
@@ -167,7 +167,7 @@ export default function LocationPickerMap({
         autoLocatedRef.current = true;
 
         const cached = getCachedUserCoords();
-        if (cached) {
+        if (cached && isAccurateCoords(cached)) {
             applyCoordinates(
                 cached.lat,
                 cached.lng,
@@ -179,9 +179,9 @@ export default function LocationPickerMap({
 
         let cancelled = false;
         setLocating(true);
-        setStatusMsg({ type: 'info', text: 'Mendeteksi lokasi GPS Anda secara otomatis...' });
+        setStatusMsg({ type: 'info', text: 'Mendeteksi lokasi GPS akurat Anda secara otomatis...' });
 
-        requestUserLocation({ force: false, highAccuracy: true, timeoutMs: 9000 }).then((res) => {
+        requestUserLocation({ force: Boolean(cached), highAccuracy: true, timeoutMs: 10000 }).then((res) => {
             if (cancelled) return;
             setLocating(false);
             if (res.live) {

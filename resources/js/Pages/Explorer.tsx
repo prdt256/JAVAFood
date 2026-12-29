@@ -7,6 +7,7 @@ import {
     COORDS_UPDATED_EVENT,
     FALLBACK_COORDS,
     getCachedUserCoords,
+    isAccurateCoords,
     requestUserLocation,
     type UserCoords,
 } from '@/utils/geolocation';
@@ -301,8 +302,8 @@ export default function Explorer() {
         };
         window.addEventListener(COORDS_UPDATED_EVENT, onCoordsUpdated);
 
-        if (!initialCachedCoords) {
-            requestUserLocation({ highAccuracy: false, timeoutMs: 8000 }).then((res) => {
+        if (!initialCachedCoords || !isAccurateCoords(initialCachedCoords)) {
+            requestUserLocation({ highAccuracy: true, timeoutMs: 10000 }).then((res) => {
                 if (res.live) {
                     setUserCoords(res.coords);
                     setHasLiveGps(true);
@@ -312,6 +313,13 @@ export default function Explorer() {
 
         return () => window.removeEventListener(COORDS_UPDATED_EVENT, onCoordsUpdated);
     }, [initialCachedCoords]);
+
+    // Keep bottom map centered on user's live GPS when no province/city filter is selected
+    useEffect(() => {
+        if (hasLiveGps && activeProvince === 'Semua' && activeCity === 'Semua Kota') {
+            mapHandleRef.current?.flyTo([userCoords.lat, userCoords.lng], 12);
+        }
+    }, [hasLiveGps, userCoords.lat, userCoords.lng, activeProvince, activeCity]);
 
     const handleRequestGpsNow = () => {
         setLocatingGps(true);
@@ -344,7 +352,12 @@ export default function Explorer() {
         }));
         withDistance.sort((a, b) => a.dist - b.dist);
 
-        const nearbyPool = withDistance.slice(0, Math.min(DAILY_POOL_SIZE, withDistance.length));
+        // Prefer genuinely local spots (within 25 km) when available; gracefully expand if sparser
+        const within25km = withDistance.filter((item) => item.dist <= 25000);
+        const nearbyPool = (within25km.length >= 8 ? within25km : withDistance).slice(
+            0,
+            Math.min(DAILY_POOL_SIZE, withDistance.length)
+        );
         const todayKey = new Date().toISOString().slice(0, 10);
         const rng = createDailySeededRng(`javafood-${todayKey}-n${dailyShuffleNonce}`);
 
@@ -877,23 +890,34 @@ export default function Explorer() {
                                         italicAccent="Hari Ini"
                                         subtitle={
                                             hasLiveGps
-                                                ? `Dipilih secara acak & variatif dari ${dailyRecommendationPool.poolCount} tempat kuliner terdekat di sekitar lokasi GPS Anda saat ini.`
+                                                ? !isAccurateCoords(userCoords) && userCoords.accuracy
+                                                    ? `Dipilih dari ${dailyRecommendationPool.poolCount} tempat kuliner terdekat di sekitar lokasi Anda (perkiraan jaringan ±${Math.max(1, Math.round(userCoords.accuracy / 1000))} km — klik Perbarui GPS untuk menyegarkan).`
+                                                    : `Dipilih secara acak & variatif dari ${dailyRecommendationPool.poolCount} tempat kuliner terdekat di sekitar lokasi GPS Anda saat ini.`
                                                 : `Dipilih secara acak & variatif dari ${dailyRecommendationPool.poolCount} tempat kuliner terkurasi di sekitar Semarang (aktifkan GPS untuk akurasi posisi Anda).`
                                         }
                                         countText={`${dailyRecommendations.length} pilihan dari ${dailyRecommendationPool.poolCount} terdekat`}
                                         rightAction={
                                             <div className="flex items-center gap-1.5">
-                                                {!hasLiveGps && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={handleRequestGpsNow}
-                                                        disabled={locatingGps}
-                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pastel-peach text-pastel-peach-ink text-[11px] font-extrabold hover:opacity-90 cursor-pointer disabled:opacity-50"
-                                                    >
-                                                        <span className="material-symbols-outlined text-[13px]">my_location</span>
-                                                        <span>{locatingGps ? 'Mendeteksi...' : 'Pakai GPS'}</span>
-                                                    </button>
-                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={handleRequestGpsNow}
+                                                    disabled={locatingGps}
+                                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold hover:opacity-90 cursor-pointer disabled:opacity-50 ${
+                                                        hasLiveGps
+                                                            ? 'border border-ink-300 bg-surface text-ink-700 hover:border-primary hover:text-primary'
+                                                            : 'bg-pastel-peach text-pastel-peach-ink'
+                                                    }`}
+                                                    title="Deteksi ulang lokasi GPS akurat saat ini"
+                                                >
+                                                    <span className="material-symbols-outlined text-[13px]">my_location</span>
+                                                    <span>
+                                                        {locatingGps
+                                                            ? 'Mendeteksi...'
+                                                            : hasLiveGps
+                                                              ? 'Perbarui GPS'
+                                                              : 'Pakai GPS'}
+                                                    </span>
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setDailyShuffleNonce((n) => n + 1)}
@@ -908,12 +932,13 @@ export default function Explorer() {
                                     />
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-                                        {dailyRecommendations.slice(0, dailyVisibleCount).map((spot) => (
+                                        {dailyRecommendations.slice(0, dailyVisibleCount).map((spot, idx) => (
                                             <SpotCard
                                                 key={`daily-${spot.id}`}
                                                 spot={spot}
                                                 isFavorite={favoriteSet.has(spot.id)}
                                                 onToggleFavorite={toggleFavorite}
+                                                eager={idx < 4}
                                             />
                                         ))}
                                     </div>
